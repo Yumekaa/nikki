@@ -1,0 +1,30 @@
+# AGENTS.md
+
+## ドキュメント優先
+
+- プロダクト上の判断、実装上の判断、タスク分解はできるだけドキュメントに残す。
+- 作業前に `docs/README.md` の「作業タイプ別の参照先」を確認し、作業内容に必要なドキュメントだけを読む。
+- 明確な理由なく `docs/` 配下を総なめしない。
+- 実装中に新しい仕様判断が発生した場合は、チャットやコード内だけに残さず、関連ドキュメントを更新する。
+- `docs/spec/life_log_app_spec.md` は要求仕様書として扱う。
+- `docs/spec/life_log_app_technical_design.md` は詳細設計書として扱う。
+- `docs/domain.md`、`docs/architecture.md`、`docs/ui-guidelines.md`、`docs/api-contract.md`、`docs/testing.md` を実装時の参照ドキュメントとして扱う。
+
+## イシュー単位の作業
+
+- 小さな修正を超える実装では、コードを書く前に作業をイシュー単位へ分解する。
+- イシューの構成と受け入れ条件は `docs/issue-guidelines.md` に従う。
+- MVPまでのロードマップとして `docs/issues/README.md` を使う。
+- 各イシューは単独で実行できる粒度にし、対象範囲、対象外、受け入れ条件、確認方法を明確に書く。
+
+## Git操作
+
+- CodexはこのリポジトリでGitコマンドを実行しない。
+- Git操作が必要な場合は、必要なコマンドを説明し、ユーザに手動実行を依頼する。
+- 禁止対象には、`git status`、`git add`、`git commit`、`git push`、`git pull`、`git branch`、`git checkout`、`git reset` などを含む。
+
+## フォーマットとLint
+
+- コードを書いたり変更したりした後は、プロジェクトにPrettierのコマンドまたは設定がある場合、Prettierでフォーマットする。
+- コードを書いたり変更したりした後は、プロジェクトにESLintのコマンドまたは設定がある場合、ESLintチェックを実行する。
+- 必要なスクリプトや設定がまだ定義されていない場合は、フォーマットやLintチェックを実行できなかったことと、不足しているものを報告する。
