@@ -74,7 +74,8 @@
 - Jetpack Compose
 - Room
 - WorkManager
-- RetrofitまたはKtor Client
+- Retrofit
+- 初期はDIライブラリを導入せず、手動DIで始める
 
 ### Backend
 
@@ -104,7 +105,6 @@
 
 ## ■ 未決事項
 
-- HTTPクライアントにRetrofitとKtor Clientのどちらを使うか
 - Backendの初期デプロイ先
 - 将来DBにRDS PostgreSQL、Lightsail PostgreSQL、その他のどれを使うか
 - サマリー生成をMVP内に含める範囲
