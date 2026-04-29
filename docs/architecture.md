@@ -21,13 +21,15 @@ Android App
   - Backend API Client
 
 Backend
+  - API Gateway
+  - Lambda Handlers
   - AI API Proxy
   - Prompt Management
   - Future Sync API
-  - Future Server DB
+  - DynamoDB
 ```
 
-初期データの正本はAndroid端末内のRoomです。将来的にはBackendとAWS上のDBを追加し、Roomを端末内キャッシュ兼オフライン保存として扱います。
+初期データの正本はAndroid端末内のRoomです。BackendはAPI Gateway / Lambda / DynamoDBの土台を先に用意し、初期はAI APIキーをAndroidアプリへ持たせないための境界として扱います。将来的にはDynamoDBをサーバー側の正本にし、Roomを端末内キャッシュ兼オフライン保存として扱います。
 
 ---
 
@@ -129,16 +131,32 @@ app/data/mapper
 
 ## Backend レイヤー
 
-Backendは、初期ではAI APIキーをAndroidアプリに持たせないための中継役として始めます。
+Backendは、初期ではAI APIキーをAndroidアプリに持たせないためのLambda中継として始めます。常駐サーバーではなく、API GatewayからLambda handlerを呼び出す構成にします。
 
-### Controller
+ローカル開発ツールチェーンはNode.js 22 LTS / pnpm / Voltaで固定します。Lambda runtimeも初期実装では `nodejs22.x` を使い、ローカルとAWS上の実行環境を揃えます。
+
+### API Gateway
 
 責務:
 
 - HTTPリクエストを受ける
+- パスとHTTPメソッドをLambda handlerへルーティングする
+- 将来的な認証やレート制限の入口になる
+
+### Lambda Handler
+
+責務:
+
+- API Gatewayのイベントを受ける
 - 入力DTOのバリデーションを行う
 - Serviceを呼び出す
-- レスポンスDTOを返す
+- HTTPレスポンスを返す
+
+想定配置:
+
+```text
+backend/src/handlers
+```
 
 ### Service
 
@@ -149,6 +167,12 @@ Backendは、初期ではAI APIキーをAndroidアプリに持たせないため
 - 出力形式の整形
 - エラーの分類
 
+想定配置:
+
+```text
+backend/src/services
+```
+
 ### Provider / Gateway
 
 責務:
@@ -156,15 +180,43 @@ Backendは、初期ではAI APIキーをAndroidアプリに持たせないため
 - OpenAIなど外部AI APIとの通信
 - 外部API固有のリクエスト・レスポンス形式を閉じ込める
 
-### Future Repository
+想定配置:
 
-将来のDB同期時に追加します。
+```text
+backend/src/providers
+```
+
+### Repository
+
+将来のDynamoDB保存・同期時に追加します。
 
 責務:
 
-- サーバーDBへの保存
+- DynamoDBへの保存
 - Androidとの同期API
 - 同期状態、競合、削除状態の管理
+
+想定配置:
+
+```text
+backend/src/repositories
+```
+
+### CDK Stack
+
+責務:
+
+- API Gatewayを定義する
+- Lambdaを定義する
+- DynamoDBテーブルを定義する
+- Lambdaに必要な権限を付与する
+
+想定配置:
+
+```text
+backend/src/stacks
+backend/src/app.ts
+```
 
 ---
 
@@ -224,8 +276,9 @@ Backend APIとの通信に使う型です。
 - UI: 入力内容と返信不要トグルを受け取る
 - Presentation: 入力状態を検証し、送信ユースケースを呼ぶ
 - Domain: 返信あり/返信不要の挙動を判断する
-- Data: MessageをRoomへ保存し、必要ならBackendへAI応答を要求する
-- Backend: AI APIを呼び、応答を返す
+- Data: MessageをRoomへ保存し、必要ならAPI GatewayへAI応答を要求する
+- API Gateway: リクエストをLambdaへルーティングする
+- Lambda: AI APIを呼び、応答を返す
 
 ### 日付別履歴
 
@@ -237,8 +290,8 @@ Backend APIとの通信に使う型です。
 ### サマリー生成
 
 - Domain: 対象期間と未生成状態を判定する
-- Data: 対象期間のMessageを取得し、Backendへ生成要求を送る
-- Backend: AI APIでSummary、AI Comment、Summary Metricを生成する
+- Data: 対象期間のMessageを取得し、API Gatewayへ生成要求を送る
+- Lambda: AI APIでSummary、AI Comment、Summary Metricを生成する
 - Data: 生成結果をRoomへ保存する
 - UI: サマリー一覧・詳細を表示する
 
@@ -264,7 +317,4 @@ Backend APIとの通信に使う型です。
 
 ## 未決事項
 
-- Androidプロジェクトの実際のパッケージ名
-- HTTPクライアントにRetrofitとKtor Clientのどちらを使うか
-- Backendの初期デプロイ先
-- 将来DBにRDS PostgreSQL、Lightsail PostgreSQL、その他のどれを使うか
+- AWSアカウント、リージョン、デプロイ環境名

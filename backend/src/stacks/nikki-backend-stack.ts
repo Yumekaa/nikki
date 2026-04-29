@@ -1,0 +1,41 @@
+import { Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
+import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
+import { Runtime } from "aws-cdk-lib/aws-lambda";
+import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import { LambdaRestApi } from "aws-cdk-lib/aws-apigateway";
+import type { Construct } from "constructs";
+import { tableNames } from "../infrastructure/table-names.js";
+
+export class NikkiBackendStack extends Stack {
+  constructor(scope: Construct, id: string, props?: StackProps) {
+    super(scope, id, props);
+
+    new Table(this, "LifeLogTable", {
+      tableName: tableNames.lifeLog,
+      partitionKey: {
+        name: "pk",
+        type: AttributeType.STRING
+      },
+      sortKey: {
+        name: "sk",
+        type: AttributeType.STRING
+      },
+      billingMode: BillingMode.PAY_PER_REQUEST,
+      removalPolicy: RemovalPolicy.RETAIN
+    });
+
+    const healthFunction = new NodejsFunction(this, "HealthFunction", {
+      entry: "src/handlers/health.ts",
+      handler: "handler",
+      runtime: Runtime.NODEJS_22_X,
+      timeout: Duration.seconds(5)
+    });
+
+    new LambdaRestApi(this, "NikkiApi", {
+      handler: healthFunction,
+      proxy: false
+    }).root
+      .addResource("health")
+      .addMethod("GET");
+  }
+}

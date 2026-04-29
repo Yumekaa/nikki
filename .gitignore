@@ -1,0 +1,22 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Node / build outputs
+node_modules/
+dist/
+coverage/
+cdk.out/
+.pnpm-store/
+
+# Android Studio local device settings
+android/.idea/deploymentTargetSelector.xml
+android/.idea/deviceManager.xml
+
+# Environment variables
+.env
+.env.*
+!.env.example

@@ -4,7 +4,7 @@
 
 このドキュメントは、AndroidアプリとBackendのAPI契約を定義します。
 
-初期Backendは、AndroidアプリからAI APIキーを隠すための中継役として始めます。将来的にはサーバーDB同期APIも追加します。
+初期Backendは、AndroidアプリからAI APIキーを隠すためのAPI Gateway / Lambda中継として始めます。将来的にはDynamoDBを使った同期APIも追加します。
 
 ---
 
@@ -12,7 +12,8 @@
 
 - AndroidアプリはAI APIを直接呼ばない
 - AndroidアプリはBackend APIを呼ぶ
-- BackendはAI APIを呼び、Androidアプリ向けのレスポンスに変換する
+- API GatewayはリクエストをLambdaへルーティングする
+- LambdaはAI APIを呼び、Androidアプリ向けのレスポンスに変換する
 - API DTOはDomain Modelとは分ける
 - エラー形式は共通化する
 
@@ -192,9 +193,23 @@ AIチャット応答を生成します。
 
 ---
 
+## GET /health
+
+Backend APIのヘルスチェックです。
+
+### Response
+
+```json
+{
+  "status": "ok"
+}
+```
+
+---
+
 ## 将来: POST /sync/push
 
-Room内の未同期データをサーバーへ送ります。
+Room内の未同期データをDynamoDBへ送ります。
 
 詳細は同期実装時に決めます。
 
@@ -202,7 +217,7 @@ Room内の未同期データをサーバーへ送ります。
 
 ## 将来: GET /sync/pull
 
-サーバー側の更新データをAndroidへ取得します。
+DynamoDB側の更新データをAndroidへ取得します。
 
 詳細は同期実装時に決めます。
 
@@ -213,4 +228,12 @@ Room内の未同期データをサーバーへ送ります。
 - 認証なし初期構成でBackendをどこまで公開するか
 - AI APIのタイムアウト秒数
 - レート制限
-- エラーコード一覧
+
+## 初期APIエラーコード
+
+HTTPステータスコードは標準の意味に従います。アプリ独自の `code` は、Android側が分岐に使う必要があるものだけ定義します。
+
+- `INVALID_REQUEST`
+- `AI_TIMEOUT`
+- `AI_PROVIDER_ERROR`
+- `INTERNAL_ERROR`

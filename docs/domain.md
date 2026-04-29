@@ -174,6 +174,78 @@ Room内のデータがサーバーDBと同期済みかどうかを表します�
 
 ---
 
+## 共有ドメイン値
+
+実装では、以下の値を共有ドメイン値として扱います。Android、Backend、API契約、DB保存形式で同じ意味を持つため、文字列や数値を各所に直書きしません。
+
+### 配置方針
+
+- Android側のドメイン値は `app.lifelog.nikki.domain.model` に置く
+- Android側のAPI/DB文字列との変換は `app.lifelog.nikki.data.mapper` に置く
+- Backend側のドメイン値は `backend/src/domain` に置く
+- Backend側のAPI DTOとの変換はDTOまたはmapperで扱う
+- ドメイン値をUI層、API DTO、Room Entityに直接散らばらせない
+
+### Message Role
+
+- `user`
+- `assistant`
+- `system`
+
+### Summary Type
+
+- `daily`
+- `weekly`
+- `monthly`
+
+### Sync Status
+
+- `local_only`
+- `pending`
+- `synced`
+- `failed`
+
+### Source
+
+- `android`
+
+将来候補:
+
+- `web`
+- `slack`
+- `discord`
+
+### Metric Type
+
+- `tag_count`
+- `person_count`
+- `emotion_count`
+- `episode_score`
+
+### 日付・時刻
+
+- 標準タイムゾーン: `Asia/Tokyo`
+- 日付切り替え時刻: `04:00`
+
+### PromptProfile ID
+
+- 初期チャット応答: `chat-friendly-default`
+- タグ生成: `tag-default`
+- サマリー生成: `summary-friendly-default`
+
+### API Error Code
+
+HTTPステータスコードは標準の意味に従います。アプリ独自のAPIエラーコードは、Android側が分岐に使う必要があるものだけ定義します。
+
+初期は以下の4種のみ定義します。DB、認証、同期などのエラーコードは、対象機能を実装する時点で追加します。
+
+- `AI_TIMEOUT`
+- `AI_PROVIDER_ERROR`
+- `INVALID_REQUEST`
+- `INTERNAL_ERROR`
+
+---
+
 ## 命名方針
 
 - 日付ごとのまとまりは `DailyThread` と呼ぶ

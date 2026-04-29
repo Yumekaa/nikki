@@ -23,15 +23,15 @@
 
 ### 将来のDB保存
 
-- 将来的にはAWS上のDBに保存・同期する
-- サーバーDB追加後は、Roomを端末内キャッシュ兼オフライン保存として扱う
+- 将来的にはAWS上のDynamoDBに保存・同期する
+- DynamoDB追加後は、Roomを端末内キャッシュ兼オフライン保存として扱う
 - 同期を見越して、主要データにはUUID、作成日時、更新日時、同期状態を持たせる
 - 具体的な同期APIとDB構成は、同期実装時に `docs/api-contract.md` と `docs/architecture.md` に追記する
 
 ### AI応答
 
 - AndroidアプリはAI APIを直接呼ばない
-- AI応答はバックエンド経由で呼び出す
+- AI応答はAPI Gateway / Lambda経由で呼び出す
 - これにより、AI APIキーをAndroidアプリに埋め込まない
 - API契約は `docs/api-contract.md` に集約する
 
@@ -55,7 +55,8 @@
 - 週次・月次サマリーは、対象期間が終了した後の朝4時以降に生成対象にする
 - Androidでは朝4時ぴったりの実行は保証しない
 - 実装上は「朝4時以降に未生成なら生成する」と考える
-- 実行トリガーは、アプリ起動時、対象画面表示時、WorkManager、手動生成を候補とする
+- MVPの実行トリガーは、アプリ起動時、対象画面表示時、WorkManager、手動生成を候補とする
+- 将来的に自動生成が必要になった場合は、EventBridge Scheduler + Lambdaを候補とする
 
 ### AI人格
 
@@ -80,15 +81,20 @@
 ### Backend
 
 - TypeScript
-- NestJS
+- AWS Lambda
+- API Gateway
+- DynamoDB
+- AWS CDK
 - AI API呼び出し
-- 将来的なDB同期API
+- 将来的なRoom同期API
 
-### 将来DB
+### AWS
 
-- AWS上のDBを想定する
-- 候補はPostgreSQL系のDBとする
-- 具体的な選定は、同期・バックアップ機能を実装する段階で決める
+- API GatewayでHTTP APIを公開する
+- LambdaでAI API呼び出し、タグ生成、サマリー生成、同期APIを実装する
+- DynamoDBを将来のサーバー側データ保存先とする
+- 秘密情報はSSM Parameter StoreまたはSecrets Managerで扱う
+- S3は将来、画像・音声・エクスポートなどが必要になった時点で追加する
 
 ---
 
@@ -105,6 +111,5 @@
 
 ## ■ 未決事項
 
-- Backendの初期デプロイ先
-- 将来DBにRDS PostgreSQL、Lightsail PostgreSQL、その他のどれを使うか
+- AWSアカウント、リージョン、デプロイ環境名
 - サマリー生成をMVP内に含める範囲

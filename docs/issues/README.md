@@ -12,13 +12,13 @@
 
 ### Phase 0: ドキュメントとプロジェクト土台
 
-- [ ] `001-create-android-project.md`
+- [x] `001-create-android-project.md`
   - Androidプロジェクトを作成する
 
-- [ ] `002-create-backend-project.md`
-  - NestJSバックエンドの土台を作成する
+- [x] `002-create-backend-project.md`
+  - Lambda/CDKバックエンドの土台を作成する
 
-- [ ] `003-define-shared-domain-values.md`
+- [x] `003-define-shared-domain-values.md`
   - Role、SummaryType、SyncStatus、日付切り替え時刻などの定数方針を決める
 
 ### Phase 1: ローカル保存

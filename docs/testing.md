@@ -33,7 +33,7 @@
 
 ### AI応答
 
-- Backend経由でAI応答を取得する
+- API Gateway / Lambda経由でAI応答を取得する
 - AI応答は `role = assistant` のMessageとして保存される
 - APIエラー時にリトライできる
 - 二重送信や二重保存が起きない
@@ -84,17 +84,26 @@
 
 ### Unit Test
 
+- Lambda handler
 - PromptProfile選択
 - AI APIレスポンスの変換
 - エラー分類
 - 出力JSONの検証
+- DynamoDB repositoryの変換処理
 
 ### API Test
 
+- `GET /health`
 - `POST /ai/chat`
 - `POST /ai/tags`
 - `POST /ai/summaries`
 - 共通エラー形式
+
+### Infrastructure Test
+
+- CDK synthが成功する
+- API Gateway、Lambda、DynamoDBの定義が生成される
+- Lambdaに必要なDynamoDB権限が付与されている
 
 ---
 
