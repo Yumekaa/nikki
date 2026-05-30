@@ -60,6 +60,7 @@ fun TodayChatScreen(
         messages = uiState.messages,
         inputText = uiState.inputText,
         replyNotRequired = uiState.replyNotRequired,
+        aiErrorMessage = uiState.aiErrorMessage,
         onInputTextChange = viewModel::onInputTextChange,
         onReplyNotRequiredChange = viewModel::onReplyNotRequiredChange,
         onSendClick = viewModel::onSendClick,
@@ -74,6 +75,7 @@ fun TodayChatContent(
     messages: List<TodayChatMessageUi> = emptyList(),
     inputText: String,
     replyNotRequired: Boolean,
+    aiErrorMessage: String?,
     onInputTextChange: (String) -> Unit,
     onReplyNotRequiredChange: (Boolean) -> Unit,
     onSendClick: () -> Unit,
@@ -105,6 +107,7 @@ fun TodayChatContent(
             ChatInputBar(
                 text = inputText,
                 replyNotRequired = replyNotRequired,
+                aiErrorMessage = aiErrorMessage,
                 onTextChange = onInputTextChange,
                 onReplyNotRequiredChange = onReplyNotRequiredChange,
                 onSendClick = onSendClick
@@ -210,6 +213,7 @@ private fun ChatBubble(
 private fun ChatInputBar(
     text: String,
     replyNotRequired: Boolean,
+    aiErrorMessage: String?,
     onTextChange: (String) -> Unit,
     onReplyNotRequiredChange: (Boolean) -> Unit,
     onSendClick: () -> Unit,
@@ -220,54 +224,66 @@ private fun ChatInputBar(
         tonalElevation = 3.dp,
         color = MaterialTheme.colorScheme.surface
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
-                modifier = Modifier.weight(1f),
-                value = text,
-                onValueChange = onTextChange,
-                placeholder = {
-                    Text(text = "今日のこと")
-                },
-                minLines = 1,
-                maxLines = 4,
-                textStyle = MaterialTheme.typography.bodyLarge,
-                shape = RoundedCornerShape(8.dp)
-            )
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
+            if (aiErrorMessage != null) {
                 Text(
-                    text = "返信不要",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (replyNotRequired) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-                Switch(
-                    checked = replyNotRequired,
-                    onCheckedChange = onReplyNotRequiredChange
+                    text = aiErrorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
                 )
             }
-            Button(
-                enabled = text.isNotBlank(),
-                shape = RoundedCornerShape(8.dp),
-                onClick = onSendClick
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = "送信",
-                    fontWeight = FontWeight.Medium
+                OutlinedTextField(
+                    modifier = Modifier.weight(1f),
+                    value = text,
+                    onValueChange = onTextChange,
+                    placeholder = {
+                        Text(text = "今日のこと")
+                    },
+                    minLines = 1,
+                    maxLines = 4,
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    shape = RoundedCornerShape(8.dp)
                 )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "返信不要",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (replyNotRequired) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                    Switch(
+                        checked = replyNotRequired,
+                        onCheckedChange = onReplyNotRequiredChange
+                    )
+                }
+                Button(
+                    enabled = text.isNotBlank(),
+                    shape = RoundedCornerShape(8.dp),
+                    onClick = onSendClick
+                ) {
+                    Text(
+                        text = "送信",
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
         }
     }
@@ -287,6 +303,7 @@ private fun TodayChatScreenEmptyPreview() {
             logDate = LocalDate.parse("2026-04-27"),
             inputText = inputText,
             replyNotRequired = replyNotRequired,
+            aiErrorMessage = null,
             onInputTextChange = { inputText = it },
             onReplyNotRequiredChange = { replyNotRequired = it },
             onSendClick = { inputText = "" }
@@ -317,6 +334,7 @@ private fun TodayChatScreenMessagesPreview() {
             ),
             inputText = inputText,
             replyNotRequired = replyNotRequired,
+            aiErrorMessage = "AI応答に失敗しました。ログは保存済みです。",
             onInputTextChange = { inputText = it },
             onReplyNotRequiredChange = { replyNotRequired = it },
             onSendClick = { inputText = "" }

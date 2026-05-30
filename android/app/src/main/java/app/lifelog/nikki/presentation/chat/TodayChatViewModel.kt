@@ -74,6 +74,9 @@ class TodayChatViewModel(
         }
 
         viewModelScope.launch {
+            _uiState.update { current ->
+                current.copy(aiErrorMessage = null)
+            }
             val now = Instant.now()
             val savedMessage = messageRepository.saveMessage(
                 Message(
@@ -104,11 +107,20 @@ class TodayChatViewModel(
         }
 
         val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
-        val assistantReply = chatRepository.requestAssistantMessage(
+        val assistantReplyResult = chatRepository.requestAssistantMessage(
             dailyThreadId = dailyThreadId,
             logDate = savedMessage.logDate,
             messages = contextMessages
-        ).getOrNull() ?: return
+        )
+
+        if (assistantReplyResult.isFailure) {
+            _uiState.update { current ->
+                current.copy(aiErrorMessage = AI_ERROR_MESSAGE)
+            }
+            return
+        }
+
+        val assistantReply = assistantReplyResult.getOrThrow()
 
         messageRepository.saveMessage(
             Message(
@@ -123,6 +135,13 @@ class TodayChatViewModel(
                 updatedAt = assistantReply.createdAt
             )
         )
+        _uiState.update { current ->
+            current.copy(aiErrorMessage = null)
+        }
+    }
+
+    private companion object {
+        const val AI_ERROR_MESSAGE = "AI応答に失敗しました。ログは保存済みです。"
     }
 }
 

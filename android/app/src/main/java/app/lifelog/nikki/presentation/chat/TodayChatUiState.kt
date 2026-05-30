@@ -6,5 +6,6 @@ data class TodayChatUiState(
     val logDate: LocalDate,
     val messages: List<TodayChatMessageUi> = emptyList(),
     val inputText: String = "",
-    val replyNotRequired: Boolean = false
+    val replyNotRequired: Boolean = false,
+    val aiErrorMessage: String? = null
 )

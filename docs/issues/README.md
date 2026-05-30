@@ -60,7 +60,7 @@
 - [x] `014-save-assistant-message.md`
   - AI応答をMessageとしてRoomに保存する
 
-- [ ] `015-handle-ai-errors.md`
+- [x] `015-handle-ai-errors.md`
   - AI応答失敗時もユーザの生ログを失わないようにする
 
 ### Phase 4: タグと日次サマリー
