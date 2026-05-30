@@ -134,6 +134,36 @@ class RoomMessageRepositoryTest {
     }
 
     @Test
+    fun observeMessagesForHistory_emitsMessagesByLogDateDescending() = runBlocking {
+        val older = repository.saveMessage(
+            createMessage(
+                id = "message-older",
+                logDate = LocalDate.parse("2026-04-27"),
+                createdAt = Instant.parse("2026-04-27T02:00:00Z")
+            )
+        )
+        val newerFirst = repository.saveMessage(
+            createMessage(
+                id = "message-newer-first",
+                logDate = LocalDate.parse("2026-04-28"),
+                createdAt = Instant.parse("2026-04-28T01:00:00Z")
+            )
+        )
+        val newerSecond = repository.saveMessage(
+            createMessage(
+                id = "message-newer-second",
+                logDate = LocalDate.parse("2026-04-28"),
+                createdAt = Instant.parse("2026-04-28T02:00:00Z")
+            )
+        )
+
+        assertEquals(
+            listOf(newerFirst, newerSecond, older),
+            repository.observeMessagesForHistory().first()
+        )
+    }
+
+    @Test
     fun messageQueries_excludeLogicallyDeletedMessages() = runBlocking {
         val visible = repository.saveMessage(createMessage(id = "message-visible"))
         database.messageDao().insert(

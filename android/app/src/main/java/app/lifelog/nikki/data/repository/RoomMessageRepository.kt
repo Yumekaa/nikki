@@ -93,6 +93,11 @@ class RoomMessageRepository(
         messages.map { it.toDomain() }
     }
 
+    override fun observeMessagesForHistory(ownerId: String): Flow<List<Message>> =
+        messageDao.observeByOwnerForHistory(ownerId).map { messages ->
+            messages.map { it.toDomain() }
+        }
+
     override suspend fun getMessagesByLogDateRange(
         start: LocalDate,
         endInclusive: LocalDate,

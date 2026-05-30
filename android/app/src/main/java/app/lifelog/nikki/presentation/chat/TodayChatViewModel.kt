@@ -8,8 +8,6 @@ import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.repository.MessageRepository
-import app.lifelog.nikki.ui.screen.chat.TodayChatMessageRole
-import app.lifelog.nikki.ui.screen.chat.TodayChatMessageUi
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

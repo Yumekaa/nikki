@@ -58,6 +58,16 @@ interface MessageDao {
         """
         SELECT * FROM messages
         WHERE ownerId = :ownerId
+            AND deletedAtEpochMillis IS NULL
+        ORDER BY logDate DESC, createdAtEpochMillis ASC
+        """
+    )
+    fun observeByOwnerForHistory(ownerId: String): Flow<List<MessageEntity>>
+
+    @Query(
+        """
+        SELECT * FROM messages
+        WHERE ownerId = :ownerId
             AND logDate BETWEEN :startLogDate AND :endLogDate
             AND deletedAtEpochMillis IS NULL
         ORDER BY logDate ASC, createdAtEpochMillis ASC

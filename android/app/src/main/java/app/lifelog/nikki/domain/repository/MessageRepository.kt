@@ -31,6 +31,10 @@ interface MessageRepository {
         ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
     ): Flow<List<Message>>
 
+    fun observeMessagesForHistory(
+        ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
+    ): Flow<List<Message>>
+
     suspend fun getMessagesByLogDateRange(
         start: LocalDate,
         endInclusive: LocalDate,

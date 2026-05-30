@@ -38,23 +38,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.domain.model.LogDateDefaults
+import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
+import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-
-data class TodayChatMessageUi(
-    val id: String,
-    val role: TodayChatMessageRole,
-    val text: String
-)
-
-enum class TodayChatMessageRole {
-    User,
-    Assistant
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

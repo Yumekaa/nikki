@@ -4,13 +4,28 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
+import app.lifelog.nikki.presentation.history.DateHistoryViewModel
+import app.lifelog.nikki.presentation.history.DateHistoryViewModelFactory
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
+import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -34,11 +49,72 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             LifeLogAppTheme {
-                val viewModel: TodayChatViewModel = viewModel(
+                val todayChatViewModel: TodayChatViewModel = viewModel(
                     factory = TodayChatViewModelFactory(messageRepository)
                 )
-                TodayChatScreen(viewModel = viewModel)
+                val dateHistoryViewModel: DateHistoryViewModel = viewModel(
+                    factory = DateHistoryViewModelFactory(messageRepository)
+                )
+
+                NikkiApp(
+                    todayChatViewModel = todayChatViewModel,
+                    dateHistoryViewModel = dateHistoryViewModel
+                )
             }
+        }
+    }
+}
+
+private enum class NikkiDestination(
+    val label: String,
+    val shortLabel: String
+) {
+    Today(label = "今日", shortLabel = "今"),
+    History(label = "履歴", shortLabel = "履")
+}
+
+@Composable
+private fun NikkiApp(
+    todayChatViewModel: TodayChatViewModel,
+    dateHistoryViewModel: DateHistoryViewModel,
+    modifier: Modifier = Modifier
+) {
+    var selectedDestination by rememberSaveable {
+        mutableStateOf(NikkiDestination.Today)
+    }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        bottomBar = {
+            NavigationBar {
+                NikkiDestination.entries.forEach { destination ->
+                    NavigationBarItem(
+                        selected = selectedDestination == destination,
+                        onClick = { selectedDestination = destination },
+                        icon = {
+                            Text(text = destination.shortLabel)
+                        },
+                        label = {
+                            Text(text = destination.label)
+                        }
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        when (selectedDestination) {
+            NikkiDestination.Today -> TodayChatScreen(
+                viewModel = todayChatViewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+            NikkiDestination.History -> DateHistoryScreen(
+                viewModel = dateHistoryViewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
         }
     }
 }
