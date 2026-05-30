@@ -105,8 +105,8 @@ AndroidのUnit Testで確認する。
 ## 確認状況
 
 - Unit Testは追加済み
-- Codex環境ではGradle実行環境の都合により成功確認は未完了
-- Android Studio上で `LogDateCalculatorTest` を実行し、成功後に `Unit Testが成功する` を完了にする
+- Codex環境で `:app:testDebugUnitTest` を実行し、`LogDateCalculatorTest` を含むAndroid Unit Test全体の成功を確認済み
+- 実行コマンド: `.\gradlew.bat --no-daemon "-Dkotlin.compiler.execution.strategy=in-process" :app:testDebugUnitTest`
 
 ## 確定事項
 

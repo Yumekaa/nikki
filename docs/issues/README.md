@@ -23,10 +23,10 @@
 
 ### Phase 1: ローカル保存
 
-- [ ] `004-implement-log-date-calculation.md`
+- [x] `004-implement-log-date-calculation.md`
   - 日本時間朝4時区切りの `logDate` 計算を実装する
 
-- [ ] `005-create-room-schema.md`
+- [x] `005-create-room-schema.md`
   - DailyThread、Message、Tag、SummaryなどのRoom Entity/DAOを作る
 
 - [ ] `006-create-message-repository.md`
