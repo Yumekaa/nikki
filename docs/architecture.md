@@ -122,6 +122,7 @@ app/data/repository
 app/data/local
 app/data/local/entity
 app/data/local/dao
+app/data/local/converter
 app/data/remote
 app/data/remote/dto
 app/data/mapper

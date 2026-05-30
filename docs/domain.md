@@ -86,6 +86,17 @@ Messageの発言者を表します。
 
 実際の作成日時ではなく、日本時間の朝4時区切りで計算します。
 
+型と保存方針:
+
+- `createdAt: Instant`: 世界共通の作成時刻
+- `logDate: LocalDate`: アプリ上の日記日付
+- `logDateZoneId: String`: `logDate: LocalDate` を計算したタイムゾーンID
+- `dayBoundaryMinutes: Int`: 日付切り替え時刻を0時からの分数で表した値
+
+MVPでは日本のみを対象とし、`logDateZoneId: String = "Asia/Tokyo"`、`dayBoundaryMinutes: Int = 240` とします。`04:00:00.000` ちょうどは当日扱いにします。
+
+将来ユーザ設定でタイムゾーンや日付切り替え時刻を変更できるようにする場合も、保存済みの `logDate: LocalDate` は原則として再計算しません。
+
 例:
 
 - `2026-04-27 03:30 Asia/Tokyo` は `2026-04-26`
@@ -172,6 +183,18 @@ Room内のデータがサーバーDBと同期済みかどうかを表します�
 - `synced`: 同期済み
 - `failed`: 同期失敗
 
+### Owner ID
+
+データの所有者を表すIDです。
+
+MVPでは認証を実装しないため、`ownerId: String = "local"` を使います。将来DynamoDB同期やWeb対応を行うときに、認証ユーザIDなどへ移行できるようにします。
+
+### Deleted At
+
+論理削除された時刻です。
+
+型としては `deletedAt: Instant?` を表し、Room保存時は `deletedAtEpochMillis: Long?` として扱います。将来DynamoDB同期を行うときに、端末間で削除を伝搬するための情報として使います。
+
 ---
 
 ## 共有ドメイン値
@@ -226,6 +249,8 @@ Room内のデータがサーバーDBと同期済みかどうかを表します�
 
 - 標準タイムゾーン: `Asia/Tokyo`
 - 日付切り替え時刻: `04:00`
+- 日付切り替え時刻の保存値: `dayBoundaryMinutes = 240`
+- `logDate` 計算タイムゾーンの保存値: `logDateZoneId = "Asia/Tokyo"`
 
 ### PromptProfile ID
 

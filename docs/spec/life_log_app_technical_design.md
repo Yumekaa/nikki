@@ -48,6 +48,11 @@
 - `2026-04-27 03:59 Asia/Tokyo` のログは `2026-04-26` 扱い
 - `2026-04-27 04:00 Asia/Tokyo` のログは `2026-04-27` 扱い
 - このアプリ上の日記日付は `logDate` と呼ぶ
+- 型としては、作成時刻を `createdAt: Instant`、日記日付を `logDate: LocalDate` として扱う
+- `logDate: LocalDate` を計算したタイムゾーンは `logDateZoneId: String` として保存する
+- 日付切り替え時刻は `dayBoundaryMinutes: Int` として保存する
+- MVPでは `logDateZoneId: String = "Asia/Tokyo"`、`dayBoundaryMinutes: Int = 240` のみを使う
+- `04:00:00.000` ちょうどは当日扱いにする
 
 ### サマリー生成
 

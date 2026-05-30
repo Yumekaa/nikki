@@ -15,8 +15,12 @@ cdk.out/
 # Android Studio local device settings
 android/.idea/deploymentTargetSelector.xml
 android/.idea/deviceManager.xml
+android/.gradle-user-home/
 
 # Environment variables
 .env
 .env.*
 !.env.example
+
+# Other
+.local-only

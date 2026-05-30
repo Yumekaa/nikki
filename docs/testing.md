@@ -21,6 +21,9 @@
 
 - `2026-04-27 03:59 Asia/Tokyo` は `2026-04-26` 扱い
 - `2026-04-27 04:00 Asia/Tokyo` は `2026-04-27` 扱い
+- `createdAt: Instant`、`zoneId: ZoneId`、`dayBoundaryMinutes: Int` から `logDate: LocalDate` を計算する
+- `logDateZoneId: String = "Asia/Tokyo"`、`dayBoundaryMinutes: Int = 240` をMVP既定値として扱う
+- 端末の現在タイムゾーンに暗黙依存しない
 - 履歴一覧が `logDate` でまとまる
 - サマリー対象期間が `logDate` 基準になる
 
