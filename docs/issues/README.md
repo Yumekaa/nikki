@@ -40,7 +40,7 @@
 - [x] `008-create-today-chat-screen.md`
   - 今日のチャット画面を作る
 
-- [ ] `009-add-reply-not-required-toggle.md`
+- [x] `009-add-reply-not-required-toggle.md`
   - 入力欄横に返信不要トグルを追加する
 
 - [ ] `010-save-user-message-from-chat.md`

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -61,6 +62,7 @@ fun TodayChatScreen(
     modifier: Modifier = Modifier
 ) {
     var inputText by rememberSaveable { mutableStateOf("") }
+    var replyNotRequired by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -87,7 +89,9 @@ fun TodayChatScreen(
         bottomBar = {
             ChatInputBar(
                 text = inputText,
+                replyNotRequired = replyNotRequired,
                 onTextChange = { inputText = it },
+                onReplyNotRequiredChange = { replyNotRequired = it },
                 onSendClick = {
                     inputText = ""
                 }
@@ -192,7 +196,9 @@ private fun ChatBubble(
 @Composable
 private fun ChatInputBar(
     text: String,
+    replyNotRequired: Boolean,
     onTextChange: (String) -> Unit,
+    onReplyNotRequiredChange: (Boolean) -> Unit,
     onSendClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -222,6 +228,24 @@ private fun ChatInputBar(
                 textStyle = MaterialTheme.typography.bodyLarge,
                 shape = RoundedCornerShape(8.dp)
             )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = "返信不要",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (replyNotRequired) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+                Switch(
+                    checked = replyNotRequired,
+                    onCheckedChange = onReplyNotRequiredChange
+                )
+            }
             Button(
                 enabled = text.isNotBlank(),
                 shape = RoundedCornerShape(8.dp),
