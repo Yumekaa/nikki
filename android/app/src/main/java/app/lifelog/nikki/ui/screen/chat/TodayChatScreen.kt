@@ -26,9 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.domain.model.LogDateDefaults
+import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.ZoneId
@@ -57,13 +59,35 @@ enum class TodayChatMessageRole {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayChatScreen(
-    logDate: LocalDate = LocalDate.now(ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)),
-    messages: List<TodayChatMessageUi> = emptyList(),
+    viewModel: TodayChatViewModel,
     modifier: Modifier = Modifier
 ) {
-    var inputText by rememberSaveable { mutableStateOf("") }
-    var replyNotRequired by rememberSaveable { mutableStateOf(false) }
+    val uiState by viewModel.uiState.collectAsState()
 
+    TodayChatContent(
+        logDate = uiState.logDate,
+        messages = uiState.messages,
+        inputText = uiState.inputText,
+        replyNotRequired = uiState.replyNotRequired,
+        onInputTextChange = viewModel::onInputTextChange,
+        onReplyNotRequiredChange = viewModel::onReplyNotRequiredChange,
+        onSendClick = viewModel::onSendClick,
+        modifier = modifier
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TodayChatContent(
+    logDate: LocalDate = LocalDate.now(ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)),
+    messages: List<TodayChatMessageUi> = emptyList(),
+    inputText: String,
+    replyNotRequired: Boolean,
+    onInputTextChange: (String) -> Unit,
+    onReplyNotRequiredChange: (Boolean) -> Unit,
+    onSendClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -90,11 +114,9 @@ fun TodayChatScreen(
             ChatInputBar(
                 text = inputText,
                 replyNotRequired = replyNotRequired,
-                onTextChange = { inputText = it },
-                onReplyNotRequiredChange = { replyNotRequired = it },
-                onSendClick = {
-                    inputText = ""
-                }
+                onTextChange = onInputTextChange,
+                onReplyNotRequiredChange = onReplyNotRequiredChange,
+                onSendClick = onSendClick
             )
         }
     ) { innerPadding ->
@@ -266,9 +288,17 @@ private val DateFormatter: DateTimeFormatter = DateTimeFormatter
 @Preview(showBackground = true)
 @Composable
 private fun TodayChatScreenEmptyPreview() {
+    var inputText by remember { mutableStateOf("") }
+    var replyNotRequired by remember { mutableStateOf(false) }
+
     LifeLogAppTheme {
-        TodayChatScreen(
-            logDate = LocalDate.parse("2026-04-27")
+        TodayChatContent(
+            logDate = LocalDate.parse("2026-04-27"),
+            inputText = inputText,
+            replyNotRequired = replyNotRequired,
+            onInputTextChange = { inputText = it },
+            onReplyNotRequiredChange = { replyNotRequired = it },
+            onSendClick = { inputText = "" }
         )
     }
 }
@@ -276,8 +306,11 @@ private fun TodayChatScreenEmptyPreview() {
 @Preview(showBackground = true)
 @Composable
 private fun TodayChatScreenMessagesPreview() {
+    var inputText by remember { mutableStateOf("") }
+    var replyNotRequired by remember { mutableStateOf(true) }
+
     LifeLogAppTheme {
-        TodayChatScreen(
+        TodayChatContent(
             logDate = LocalDate.parse("2026-04-27"),
             messages = listOf(
                 TodayChatMessageUi(
@@ -290,7 +323,12 @@ private fun TodayChatScreenMessagesPreview() {
                     role = TodayChatMessageRole.Assistant,
                     text = "いい始まりですね。あとで今日の小さな変化として見返せそうです。"
                 )
-            )
+            ),
+            inputText = inputText,
+            replyNotRequired = replyNotRequired,
+            onInputTextChange = { inputText = it },
+            onReplyNotRequiredChange = { replyNotRequired = it },
+            onSendClick = { inputText = "" }
         )
     }
 }

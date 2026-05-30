@@ -1,0 +1,108 @@
+package app.lifelog.nikki.presentation.chat
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import app.lifelog.nikki.domain.model.LogDateDefaults
+import app.lifelog.nikki.domain.model.Message
+import app.lifelog.nikki.domain.model.MessageRole
+import app.lifelog.nikki.domain.model.Source
+import app.lifelog.nikki.domain.repository.MessageRepository
+import app.lifelog.nikki.ui.screen.chat.TodayChatMessageRole
+import app.lifelog.nikki.ui.screen.chat.TodayChatMessageUi
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class TodayChatViewModel(
+    private val messageRepository: MessageRepository
+) : ViewModel() {
+    private val logDate: LocalDate = LocalDate.now(
+        ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)
+    )
+
+    private val _uiState = MutableStateFlow(
+        TodayChatUiState(logDate = logDate)
+    )
+    val uiState: StateFlow<TodayChatUiState> = _uiState
+
+    init {
+        viewModelScope.launch {
+            messageRepository.observeMessagesByLogDate(logDate).collect { messages ->
+                _uiState.update { state ->
+                    state.copy(
+                        messages = messages.map { message ->
+                            TodayChatMessageUi(
+                                id = message.id,
+                                role = if (message.role == MessageRole.ASSISTANT) {
+                                    TodayChatMessageRole.Assistant
+                                } else {
+                                    TodayChatMessageRole.User
+                                },
+                                text = message.text
+                            )
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    fun onInputTextChange(text: String) {
+        _uiState.update { state ->
+            state.copy(inputText = text)
+        }
+    }
+
+    fun onReplyNotRequiredChange(replyNotRequired: Boolean) {
+        _uiState.update { state ->
+            state.copy(replyNotRequired = replyNotRequired)
+        }
+    }
+
+    fun onSendClick() {
+        val state = _uiState.value
+        val text = state.inputText.trim()
+
+        if (text.isEmpty()) {
+            return
+        }
+
+        viewModelScope.launch {
+            val now = Instant.now()
+            messageRepository.saveMessage(
+                Message(
+                    id = UUID.randomUUID().toString(),
+                    logDate = state.logDate,
+                    role = MessageRole.USER,
+                    text = text,
+                    replyRequested = !state.replyNotRequired,
+                    source = Source.ANDROID,
+                    createdAt = now,
+                    updatedAt = now
+                )
+            )
+            _uiState.update { current ->
+                current.copy(inputText = "")
+            }
+        }
+    }
+}
+
+class TodayChatViewModelFactory(
+    private val messageRepository: MessageRepository
+) : ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(TodayChatViewModel::class.java)) {
+            return TodayChatViewModel(messageRepository) as T
+        }
+
+        throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
+    }
+}

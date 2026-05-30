@@ -43,7 +43,7 @@
 - [x] `009-add-reply-not-required-toggle.md`
   - 入力欄横に返信不要トグルを追加する
 
-- [ ] `010-save-user-message-from-chat.md`
+- [x] `010-save-user-message-from-chat.md`
   - チャット入力をRoomに保存する
 
 - [ ] `011-create-date-history-screen.md`
