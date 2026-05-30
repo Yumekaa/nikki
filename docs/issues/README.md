@@ -37,7 +37,7 @@
 - [x] `007-create-app-theme.md`
   - Material Designベースのテーマ、色、余白、タイポグラフィを整える
 
-- [ ] `008-create-today-chat-screen.md`
+- [x] `008-create-today-chat-screen.md`
   - 今日のチャット画面を作る
 
 - [ ] `009-add-reply-not-required-toggle.md`

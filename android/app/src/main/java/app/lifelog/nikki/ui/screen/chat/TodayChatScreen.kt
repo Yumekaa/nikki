@@ -1,0 +1,272 @@
+package app.lifelog.nikki.ui.screen.chat
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import app.lifelog.nikki.domain.model.LogDateDefaults
+import app.lifelog.nikki.ui.theme.LifeLogAppTheme
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+data class TodayChatMessageUi(
+    val id: String,
+    val role: TodayChatMessageRole,
+    val text: String
+)
+
+enum class TodayChatMessageRole {
+    User,
+    Assistant
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TodayChatScreen(
+    logDate: LocalDate = LocalDate.now(ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)),
+    messages: List<TodayChatMessageUi> = emptyList(),
+    modifier: Modifier = Modifier
+) {
+    var inputText by rememberSaveable { mutableStateOf("") }
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "今日",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                        Text(
+                            text = logDate.format(DateFormatter),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        },
+        bottomBar = {
+            ChatInputBar(
+                text = inputText,
+                onTextChange = { inputText = it },
+                onSendClick = {
+                    inputText = ""
+                }
+            )
+        }
+    ) { innerPadding ->
+        if (messages.isEmpty()) {
+            EmptyChatState(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 24.dp)
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                reverseLayout = false
+            ) {
+                item {
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+                items(
+                    items = messages,
+                    key = { it.id }
+                ) { message ->
+                    ChatBubble(message = message)
+                }
+                item {
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyChatState(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "まだ今日のログはありません",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = "いま残したいことを短く書けます",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChatBubble(
+    message: TodayChatMessageUi,
+    modifier: Modifier = Modifier
+) {
+    val isUser = message.role == TodayChatMessageRole.User
+    val bubbleColor = if (isUser) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val textColor = if (isUser) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
+    ) {
+        Surface(
+            modifier = Modifier.widthIn(max = 304.dp),
+            color = bubbleColor,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Text(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                text = message.text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = textColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun ChatInputBar(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onSendClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        tonalElevation = 3.dp,
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = text,
+                onValueChange = onTextChange,
+                placeholder = {
+                    Text(text = "今日のこと")
+                },
+                minLines = 1,
+                maxLines = 4,
+                textStyle = MaterialTheme.typography.bodyLarge,
+                shape = RoundedCornerShape(8.dp)
+            )
+            Button(
+                enabled = text.isNotBlank(),
+                shape = RoundedCornerShape(8.dp),
+                onClick = onSendClick
+            ) {
+                Text(
+                    text = "送信",
+                    fontWeight = FontWeight.Medium
+                )
+            }
+        }
+    }
+}
+
+private val DateFormatter: DateTimeFormatter = DateTimeFormatter
+    .ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN)
+
+@Preview(showBackground = true)
+@Composable
+private fun TodayChatScreenEmptyPreview() {
+    LifeLogAppTheme {
+        TodayChatScreen(
+            logDate = LocalDate.parse("2026-04-27")
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TodayChatScreenMessagesPreview() {
+    LifeLogAppTheme {
+        TodayChatScreen(
+            logDate = LocalDate.parse("2026-04-27"),
+            messages = listOf(
+                TodayChatMessageUi(
+                    id = "1",
+                    role = TodayChatMessageRole.User,
+                    text = "朝の散歩で少し気分が軽くなった。"
+                ),
+                TodayChatMessageUi(
+                    id = "2",
+                    role = TodayChatMessageRole.Assistant,
+                    text = "いい始まりですね。あとで今日の小さな変化として見返せそうです。"
+                )
+            )
+        )
+    }
+}
