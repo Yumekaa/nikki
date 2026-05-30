@@ -51,7 +51,7 @@
 
 ### Phase 3: Backend経由のAI応答
 
-- [ ] `012-implement-chat-api-contract.md`
+- [x] `012-implement-chat-api-contract.md`
   - `POST /ai/chat` のBackend APIを実装する
 
 - [ ] `013-connect-android-to-chat-api.md`

@@ -1,8 +1,8 @@
 import { Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
+import { LambdaIntegration, LambdaRestApi } from "aws-cdk-lib/aws-apigateway";
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
-import { LambdaRestApi } from "aws-cdk-lib/aws-apigateway";
 import type { Construct } from "constructs";
 import { tableNames } from "../infrastructure/table-names.js";
 
@@ -31,11 +31,22 @@ export class NikkiBackendStack extends Stack {
       timeout: Duration.seconds(5)
     });
 
-    new LambdaRestApi(this, "NikkiApi", {
+    const chatFunction = new NodejsFunction(this, "ChatFunction", {
+      entry: "src/handlers/chat.ts",
+      handler: "handler",
+      runtime: Runtime.NODEJS_22_X,
+      timeout: Duration.seconds(15)
+    });
+
+    const api = new LambdaRestApi(this, "NikkiApi", {
       handler: healthFunction,
       proxy: false
-    }).root
-      .addResource("health")
-      .addMethod("GET");
+    });
+
+    api.root.addResource("health").addMethod("GET");
+    api.root
+      .addResource("ai")
+      .addResource("chat")
+      .addMethod("POST", new LambdaIntegration(chatFunction));
   }
 }
