@@ -54,7 +54,7 @@ Repositoryは、Domain ModelとRoom Entityの変換、DailyThreadの作成・取
 - Backend連携
 - DynamoDB同期
 - 物理削除の実装
-- Git操作
+- リモートGit操作・履歴改変
 
 ## 実装タスク
 

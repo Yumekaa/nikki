@@ -11,7 +11,7 @@
 - 005のRoom Entity / DAO / Database / TypeConverter / in-memory Room Unit Testは実装済み
 - `docs/issues/005-create-room-schema.md` の受け入れ条件は、Unit Test成功以外がおおむねチェック済み
 - Android Studio上で `NikkiDatabaseTest` を実行しようとしたが、Gradle build / syncの段階で失敗している
-- Git操作はCodexが実行しない方針。必要なGit操作はユーザが手動で行う
+- 現在のGit運用方針は `AGENTS.md` と `docs/issue-guidelines.md` に従う。作業単位のローカルコミットはCodexが実行してよい
 
 ## ユーザが確認したエラー
 
@@ -121,7 +121,7 @@ dependencies {
 
 ## このメモを読む人への注意
 
-- このリポジトリではCodexはGitコマンドを実行しない
+- Git運用方針は `AGENTS.md` と `docs/issue-guidelines.md` を正とする
 - ドキュメントを読むときは `docs/README.md` の「作業タイプ別の参照先」に従い、`docs/` 配下を総なめしない
 - イシューは作業ログであり、仕様の正本ではない
 - 仕様判断が増えた場合は、イシューだけでなく該当する単一情報源ドキュメントへ反映する

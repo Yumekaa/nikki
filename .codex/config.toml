@@ -1,0 +1,7 @@
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+[features]
+# Allow Codex to create local commits when repository rules permit it.
+codex_git_commit = true

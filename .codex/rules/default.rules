@@ -1,0 +1,93 @@
+# Allow only the local Git commands Codex uses to inspect, stage, and commit work.
+prefix_rule(
+    pattern = ["git", "status"],
+    decision = "allow",
+    justification = "Local repository status checks are allowed.",
+    match = [
+        "git status",
+        "git status --short",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "diff"],
+    decision = "allow",
+    justification = "Local diff inspection is allowed.",
+    match = [
+        "git diff",
+        "git diff --cached",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "log"],
+    decision = "allow",
+    justification = "Local history inspection is allowed.",
+    match = [
+        "git log",
+        "git log --oneline",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "show"],
+    decision = "allow",
+    justification = "Local object inspection is allowed.",
+    match = [
+        "git show",
+        "git show --stat HEAD",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "add"],
+    decision = "allow",
+    justification = "Staging local workspace changes is allowed.",
+    match = [
+        "git add AGENTS.md",
+        "git add .codex/config.toml",
+    ],
+)
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "allow",
+    justification = "Creating local commits for completed work is allowed.",
+    match = [
+        "git commit -m update-docs",
+        "git commit -m CodexのGit運用ルールを更新",
+    ],
+)
+
+# Block remote/network-facing Git operations.
+prefix_rule(
+    pattern = ["git", ["push", "pull", "fetch", "remote", "submodule"]],
+    decision = "forbidden",
+    justification = "Remote Git operations are not allowed; this repository is managed locally.",
+    match = [
+        "git push",
+        "git pull",
+        "git fetch",
+        "git remote add origin https://example.com/repo.git",
+        "git submodule update --init",
+    ],
+)
+
+# Block local history or worktree rewrites unless the user changes the policy later.
+prefix_rule(
+    pattern = ["git", ["reset", "checkout", "switch", "merge", "rebase", "branch", "tag", "restore", "clean", "revert"]],
+    decision = "forbidden",
+    justification = "Potentially destructive or history-changing Git operations require a deliberate policy change.",
+    match = [
+        "git reset --hard",
+        "git checkout -- AGENTS.md",
+        "git switch feature/foo",
+        "git merge main",
+        "git rebase main",
+        "git branch feature/foo",
+        "git tag v0.1.0",
+        "git restore AGENTS.md",
+        "git clean -fd",
+        "git revert HEAD",
+    ],
+)

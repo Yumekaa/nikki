@@ -19,9 +19,15 @@
 
 ## Git操作
 
-- CodexはこのリポジトリでGitコマンドを実行しない。
-- Git操作が必要な場合は、必要なコマンドを説明し、ユーザに手動実行を依頼する。
-- 禁止対象には、`git status`、`git add`、`git commit`、`git push`、`git pull`、`git branch`、`git checkout`、`git reset` などを含む。
+- Codexはこのリポジトリで、作業内容の確認と作業単位のコミットに必要なGitコマンドを実行してよい。
+- 許可対象は、`git status`、`git diff`、`git log`、`git show`、`git add`、`git commit` など、ローカルの確認とコミット作成に必要な操作に限る。
+- 小さな修正を超える実装では、原則として1イシューまたは1作業単位ごとにコミットする。
+- コミット前に `git status` と `git diff` を確認し、ユーザの未コミット変更や対象外の変更を同じコミットに混ぜない。
+- コミットメッセージは、作業単位の目的が分かる短い日本語または英語にする。
+- `git push`、`git pull`、`git fetch`、`git merge`、`git rebase`、`git branch`、`git switch`、`git checkout`、`git reset`、remote設定変更、タグ操作、履歴改変、force系操作は、ユーザが明示的に依頼した場合を除き実行しない。
+- Codexのコマンド自動承認ルールは `.codex/rules/default.rules` に定義し、ローカルGitの確認・ステージ・コミットのみを許可する。
+- 破壊的なGit操作やリモートに影響するGit操作が必要な場合は、実行前に目的、影響範囲、必要なコマンドを説明し、ユーザの承認を得る。
+- コミット後は、コミットに含めた変更概要と、実行した確認を報告する。
 
 ## フォーマットとLint
 
