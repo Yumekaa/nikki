@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+fun String.escapedForBuildConfig(): String =
+    replace("\\", "\\\\").replace("\"", "\\\"")
+
 android {
     namespace = "app.lifelog.nikki"
     compileSdk {
@@ -20,6 +23,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField(
+            "String",
+            "NIKKI_API_BASE_URL",
+            "\"${providers.gradleProperty("nikkiApiBaseUrl").orElse(providers.environmentVariable("NIKKI_API_BASE_URL")).orElse("").get().escapedForBuildConfig()}\""
+        )
     }
 
     buildTypes {
@@ -37,6 +45,7 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     testOptions {

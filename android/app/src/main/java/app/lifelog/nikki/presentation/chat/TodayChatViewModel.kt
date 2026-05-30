@@ -7,6 +7,7 @@ import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.model.Source
+import app.lifelog.nikki.domain.repository.AiChatRepository
 import app.lifelog.nikki.domain.repository.MessageRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -18,7 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TodayChatViewModel(
-    private val messageRepository: MessageRepository
+    private val messageRepository: MessageRepository,
+    private val aiChatRepository: AiChatRepository? = null
 ) : ViewModel() {
     private val logDate: LocalDate = LocalDate.now(
         ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)
@@ -73,7 +75,7 @@ class TodayChatViewModel(
 
         viewModelScope.launch {
             val now = Instant.now()
-            messageRepository.saveMessage(
+            val savedMessage = messageRepository.saveMessage(
                 Message(
                     id = UUID.randomUUID().toString(),
                     logDate = state.logDate,
@@ -88,17 +90,39 @@ class TodayChatViewModel(
             _uiState.update { current ->
                 current.copy(inputText = "")
             }
+
+            requestAssistantMessageIfNeeded(savedMessage)
         }
+    }
+
+    private suspend fun requestAssistantMessageIfNeeded(savedMessage: Message) {
+        val chatRepository = aiChatRepository ?: return
+        val dailyThreadId = savedMessage.dailyThreadId ?: return
+
+        if (!savedMessage.replyRequested) {
+            return
+        }
+
+        val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
+        chatRepository.requestAssistantMessage(
+            dailyThreadId = dailyThreadId,
+            logDate = savedMessage.logDate,
+            messages = contextMessages
+        )
     }
 }
 
 class TodayChatViewModelFactory(
-    private val messageRepository: MessageRepository
+    private val messageRepository: MessageRepository,
+    private val aiChatRepository: AiChatRepository? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(TodayChatViewModel::class.java)) {
-            return TodayChatViewModel(messageRepository) as T
+            return TodayChatViewModel(
+                messageRepository = messageRepository,
+                aiChatRepository = aiChatRepository
+            ) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

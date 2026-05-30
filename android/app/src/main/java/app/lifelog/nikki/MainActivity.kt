@@ -18,7 +18,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
+import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
+import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
@@ -44,13 +46,22 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val aiChatRepository: RemoteAiChatRepository? by lazy {
+        BuildConfig.NIKKI_API_BASE_URL
+            .takeIf { it.isNotBlank() }
+            ?.let { baseUrl -> RemoteAiChatRepository(baseUrl) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             LifeLogAppTheme {
                 val todayChatViewModel: TodayChatViewModel = viewModel(
-                    factory = TodayChatViewModelFactory(messageRepository)
+                    factory = TodayChatViewModelFactory(
+                        messageRepository = messageRepository,
+                        aiChatRepository = aiChatRepository
+                    )
                 )
                 val dateHistoryViewModel: DateHistoryViewModel = viewModel(
                     factory = DateHistoryViewModelFactory(messageRepository)

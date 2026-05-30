@@ -1,0 +1,13 @@
+package app.lifelog.nikki.domain.repository
+
+import app.lifelog.nikki.domain.model.AiChatReply
+import app.lifelog.nikki.domain.model.Message
+import java.time.LocalDate
+
+interface AiChatRepository {
+    suspend fun requestAssistantMessage(
+        dailyThreadId: String,
+        logDate: LocalDate,
+        messages: List<Message>
+    ): Result<AiChatReply>
+}

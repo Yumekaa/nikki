@@ -54,7 +54,7 @@
 - [x] `012-implement-chat-api-contract.md`
   - `POST /ai/chat` のBackend APIを実装する
 
-- [ ] `013-connect-android-to-chat-api.md`
+- [x] `013-connect-android-to-chat-api.md`
   - AndroidからBackendのAIチャットAPIを呼ぶ
 
 - [ ] `014-save-assistant-message.md`
