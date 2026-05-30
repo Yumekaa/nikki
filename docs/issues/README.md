@@ -57,7 +57,7 @@
 - [x] `013-connect-android-to-chat-api.md`
   - AndroidからBackendのAIチャットAPIを呼ぶ
 
-- [ ] `014-save-assistant-message.md`
+- [x] `014-save-assistant-message.md`
   - AI応答をMessageとしてRoomに保存する
 
 - [ ] `015-handle-ai-errors.md`

@@ -91,11 +91,11 @@ class TodayChatViewModel(
                 current.copy(inputText = "")
             }
 
-            requestAssistantMessageIfNeeded(savedMessage)
+            saveAssistantMessageIfNeeded(savedMessage)
         }
     }
 
-    private suspend fun requestAssistantMessageIfNeeded(savedMessage: Message) {
+    private suspend fun saveAssistantMessageIfNeeded(savedMessage: Message) {
         val chatRepository = aiChatRepository ?: return
         val dailyThreadId = savedMessage.dailyThreadId ?: return
 
@@ -104,10 +104,24 @@ class TodayChatViewModel(
         }
 
         val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
-        chatRepository.requestAssistantMessage(
+        val assistantReply = chatRepository.requestAssistantMessage(
             dailyThreadId = dailyThreadId,
             logDate = savedMessage.logDate,
             messages = contextMessages
+        ).getOrNull() ?: return
+
+        messageRepository.saveMessage(
+            Message(
+                id = assistantReply.id,
+                dailyThreadId = dailyThreadId,
+                logDate = savedMessage.logDate,
+                role = MessageRole.ASSISTANT,
+                text = assistantReply.text,
+                replyRequested = false,
+                source = Source.ANDROID,
+                createdAt = assistantReply.createdAt,
+                updatedAt = assistantReply.createdAt
+            )
         )
     }
 }
