@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import app.lifelog.nikki.data.local.entity.MessageEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MessageDao {
@@ -24,6 +25,16 @@ interface MessageDao {
     @Query(
         """
         SELECT * FROM messages
+        WHERE dailyThreadId = :dailyThreadId
+            AND deletedAtEpochMillis IS NULL
+        ORDER BY createdAtEpochMillis ASC
+        """
+    )
+    fun observeByDailyThreadId(dailyThreadId: String): Flow<List<MessageEntity>>
+
+    @Query(
+        """
+        SELECT * FROM messages
         WHERE ownerId = :ownerId
             AND logDate = :logDate
             AND deletedAtEpochMillis IS NULL
@@ -31,6 +42,17 @@ interface MessageDao {
         """
     )
     suspend fun findByLogDate(ownerId: String, logDate: String): List<MessageEntity>
+
+    @Query(
+        """
+        SELECT * FROM messages
+        WHERE ownerId = :ownerId
+            AND logDate = :logDate
+            AND deletedAtEpochMillis IS NULL
+        ORDER BY createdAtEpochMillis ASC
+        """
+    )
+    fun observeByLogDate(ownerId: String, logDate: String): Flow<List<MessageEntity>>
 
     @Query(
         """

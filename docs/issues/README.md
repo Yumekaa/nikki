@@ -29,7 +29,7 @@
 - [x] `005-create-room-schema.md`
   - DailyThread、Message、Tag、SummaryなどのRoom Entity/DAOを作る
 
-- [ ] `006-create-message-repository.md`
+- [x] `006-create-message-repository.md`
   - Message保存・取得のRepositoryを作る
 
 ### Phase 2: チャット体験

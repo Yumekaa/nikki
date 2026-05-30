@@ -58,45 +58,45 @@ Repositoryは、Domain ModelとRoom Entityの変換、DailyThreadの作成・取
 
 ## 実装タスク
 
-- [ ] `MessageRepository` interfaceを作成する
-- [ ] `RoomMessageRepository` を作成する
-- [ ] `Message` Domain Modelを作成する
-- [ ] `DailyThread` Domain Modelを作成する
-- [ ] `MessageEntity` と `Message` のmapperを作成する
-- [ ] `DailyThreadEntity` と `DailyThread` のmapperを作成する
-- [ ] `logDate: LocalDate` のDailyThreadを取得または作成する処理を実装する
-- [ ] Message保存処理を実装する
-- [ ] `dailyThreadId: String` によるMessage取得処理を実装する
-- [ ] `logDate: LocalDate` によるMessage取得処理を実装する
-- [ ] `logDate: LocalDate` 範囲によるMessage取得処理を実装する
-- [ ] 画面表示用のMessage一覧取得は `Flow<List<Message>>` で実装する
-- [ ] 保存・作成・範囲取得などの単発処理は `suspend` 関数で実装する
-- [ ] `deletedAtEpochMillis: Long?` が入っているMessageを通常取得から除外する
-- [ ] `ownerId: String = "local"` をMVP既定値として扱う
-- [ ] RepositoryのUnit Testを追加する
+- [x] `MessageRepository` interfaceを作成する
+- [x] `RoomMessageRepository` を作成する
+- [x] `Message` Domain Modelを作成する
+- [x] `DailyThread` Domain Modelを作成する
+- [x] `MessageEntity` と `Message` のmapperを作成する
+- [x] `DailyThreadEntity` と `DailyThread` のmapperを作成する
+- [x] `logDate: LocalDate` のDailyThreadを取得または作成する処理を実装する
+- [x] Message保存処理を実装する
+- [x] `dailyThreadId: String` によるMessage取得処理を実装する
+- [x] `logDate: LocalDate` によるMessage取得処理を実装する
+- [x] `logDate: LocalDate` 範囲によるMessage取得処理を実装する
+- [x] 画面表示用のMessage一覧取得は `Flow<List<Message>>` で実装する
+- [x] 保存・作成・範囲取得などの単発処理は `suspend` 関数で実装する
+- [x] `deletedAtEpochMillis: Long?` が入っているMessageを通常取得から除外する
+- [x] `ownerId: String = "local"` をMVP既定値として扱う
+- [x] RepositoryのUnit Testを追加する
 
 ## 受け入れ条件
 
-- [ ] Domain層またはData境界に `MessageRepository` interfaceが定義されている
-- [ ] Data層にRoom実装の `RoomMessageRepository` が定義されている
-- [ ] UIやPresentationがRoom DAOを直接呼ばなくてもMessageを保存・取得できる
-- [ ] `Message` Domain ModelがRoom Entityに依存していない
-- [ ] `DailyThread` Domain ModelがRoom Entityに依存していない
-- [ ] `createdAt: Instant`、`logDate: LocalDate`、`logDateZoneId: String`、`dayBoundaryMinutes: Int` をDomain Modelとして扱える
-- [ ] Room保存時に `createdAt: Instant` が `createdAtEpochMillis: Long` へ変換される
-- [ ] Room保存時に `logDate: LocalDate` がISO-8601日付文字列へ変換される
-- [ ] `role: MessageRole`、`source: Source`、`syncStatus: SyncStatus` が保存文字列と相互変換される
-- [ ] `logDate: LocalDate` のDailyThreadが存在しない場合は作成される
-- [ ] `logDate: LocalDate` のDailyThreadが存在する場合は再利用される
-- [ ] Messageを保存できる
-- [ ] `dailyThreadId: String` でMessageを作成日時順に取得できる
-- [ ] `logDate: LocalDate` でMessageを作成日時順に取得できる
-- [ ] `dailyThreadId: String` のMessage一覧を `Flow<List<Message>>` として監視できる
-- [ ] `logDate: LocalDate` のMessage一覧を `Flow<List<Message>>` として監視できる
-- [ ] `logDate: LocalDate` の範囲でMessageを作成日時順に取得できる
-- [ ] 論理削除済みMessageが通常取得に含まれない
-- [ ] RepositoryのUnit Testが成功する
-- [ ] このイシューではUI、AI応答API、Backend連携が実装されていない
+- [x] Domain層またはData境界に `MessageRepository` interfaceが定義されている
+- [x] Data層にRoom実装の `RoomMessageRepository` が定義されている
+- [x] UIやPresentationがRoom DAOを直接呼ばなくてもMessageを保存・取得できる
+- [x] `Message` Domain ModelがRoom Entityに依存していない
+- [x] `DailyThread` Domain ModelがRoom Entityに依存していない
+- [x] `createdAt: Instant`、`logDate: LocalDate`、`logDateZoneId: String`、`dayBoundaryMinutes: Int` をDomain Modelとして扱える
+- [x] Room保存時に `createdAt: Instant` が `createdAtEpochMillis: Long` へ変換される
+- [x] Room保存時に `logDate: LocalDate` がISO-8601日付文字列へ変換される
+- [x] `role: MessageRole`、`source: Source`、`syncStatus: SyncStatus` が保存文字列と相互変換される
+- [x] `logDate: LocalDate` のDailyThreadが存在しない場合は作成される
+- [x] `logDate: LocalDate` のDailyThreadが存在する場合は再利用される
+- [x] Messageを保存できる
+- [x] `dailyThreadId: String` でMessageを作成日時順に取得できる
+- [x] `logDate: LocalDate` でMessageを作成日時順に取得できる
+- [x] `dailyThreadId: String` のMessage一覧を `Flow<List<Message>>` として監視できる
+- [x] `logDate: LocalDate` のMessage一覧を `Flow<List<Message>>` として監視できる
+- [x] `logDate: LocalDate` の範囲でMessageを作成日時順に取得できる
+- [x] 論理削除済みMessageが通常取得に含まれない
+- [x] RepositoryのUnit Testが成功する
+- [x] このイシューではUI、AI応答API、Backend連携が実装されていない
 
 ## 確認方法
 
@@ -124,6 +124,12 @@ AndroidのUnit Testで確認する。
 ## 未決事項
 
 なし
+
+## 確認状況
+
+- `RoomMessageRepositoryTest` を追加済み
+- Codex環境で `RoomMessageRepositoryTest` の成功を確認済み
+- 実行コマンド: `.\gradlew.bat --no-daemon "-Dkotlin.compiler.execution.strategy=in-process" :app:testDebugUnitTest --tests app.lifelog.nikki.data.repository.RoomMessageRepositoryTest`
 
 ## 確定事項
 
