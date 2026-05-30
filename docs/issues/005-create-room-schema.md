@@ -98,7 +98,7 @@ Roomの物理構造をDynamoDBの物理キー設計に合わせる必要はな�
 - [x] `logDate: String` の範囲でMessageを取得できる
 - [x] Messageに紐づくTagを取得できる
 - [x] Summaryに紐づくSummaryMetricを取得できる
-- [ ] in-memory RoomのUnit Testが成功する
+- [x] in-memory RoomのUnit Testが成功する
 - [x] このイシューではRepository、UI、Backend連携が実装されていない
 
 ## 確認方法
@@ -130,8 +130,10 @@ AndroidのUnit Testで確認する。
 ## 確認状況
 
 - in-memory RoomのUnit Testは追加済み
-- Codex環境ではAndroid Gradle実行確認は未実施
-- Android Studio上で `NikkiDatabaseTest` を実行し、成功後に残りのチェックを完了にする
+- Codex環境で `NikkiDatabaseTest` の実行に成功済み
+- 実行時は、Norton Web/Mail ShieldのTLS検査証明書を含む一時truststoreを `android/.gradle/codex-cacerts` に作成し、`JAVA_TOOL_OPTIONS` で指定した
+- Kotlin daemonがサンドボックス外の一時領域にアクセスして失敗したため、`-Dkotlin.compiler.execution.strategy=in-process` を指定して実行した
+- 実行コマンド: `.\gradlew.bat --no-daemon "-Dkotlin.compiler.execution.strategy=in-process" :app:testDebugUnitTest --tests app.lifelog.nikki.data.local.NikkiDatabaseTest`
 
 ## 確定事項
 

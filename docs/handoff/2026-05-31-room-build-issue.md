@@ -9,9 +9,17 @@
 ## 現在の状態
 
 - 005のRoom Entity / DAO / Database / TypeConverter / in-memory Room Unit Testは実装済み
-- `docs/issues/005-create-room-schema.md` の受け入れ条件は、Unit Test成功以外がおおむねチェック済み
-- Android Studio上で `NikkiDatabaseTest` を実行しようとしたが、Gradle build / syncの段階で失敗している
+- `docs/issues/005-create-room-schema.md` の受け入れ条件は完了済み
+- Codex環境で `NikkiDatabaseTest` の実行に成功済み
 - 現在のGit運用方針は `AGENTS.md` と `docs/issue-guidelines.md` に従う。作業単位のローカルコミットはCodexが実行してよい
+
+## 解決状況
+
+- AGP 9 built-in Kotlin と KSP の生成ソース登録の噛み合わせにより、`kotlin.sourceSets` 制約でGradle設定が止まっていた
+- `android/gradle.properties` に `android.disallowKotlinSourceSets=false` を追加し、KSPの生成ソース登録を許可した
+- Room schema jsonは `android/app/schemas` に出力された
+- `NikkiDatabaseTest` は `.\gradlew.bat --no-daemon "-Dkotlin.compiler.execution.strategy=in-process" :app:testDebugUnitTest --tests app.lifelog.nikki.data.local.NikkiDatabaseTest` で成功した
+- このメモは履歴として残し、現在の完了状況は `docs/issues/005-create-room-schema.md` を正とする
 
 ## ユーザが確認したエラー
 
