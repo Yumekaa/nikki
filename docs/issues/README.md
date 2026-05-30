@@ -34,7 +34,7 @@
 
 ### Phase 2: チャット体験
 
-- [ ] `007-create-app-theme.md`
+- [x] `007-create-app-theme.md`
   - Material Designベースのテーマ、色、余白、タイポグラフィを整える
 
 - [ ] `008-create-today-chat-screen.md`

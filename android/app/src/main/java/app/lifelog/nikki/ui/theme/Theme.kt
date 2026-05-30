@@ -9,35 +9,47 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = NikkiDarkForest,
+    onPrimary = Color(0xFF00382E),
+    secondary = NikkiDarkSage,
+    onSecondary = Color(0xFF263422),
+    tertiary = NikkiDarkSky,
+    onTertiary = Color(0xFF17324D),
+    background = NikkiDarkPaper,
+    onBackground = NikkiDarkInk,
+    surface = NikkiDarkSurface,
+    onSurface = NikkiDarkInk,
+    surfaceVariant = Color(0xFF3F484B),
+    onSurfaceVariant = Color(0xFFC0C8CB),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = NikkiForest,
     onPrimary = Color.White,
+    secondary = NikkiSage,
     onSecondary = Color.White,
+    tertiary = NikkiSky,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = NikkiPaper,
+    onBackground = NikkiInk,
+    surface = Color.White,
+    onSurface = NikkiInk,
+    surfaceVariant = NikkiMist,
+    onSurfaceVariant = Color(0xFF424A4D),
+    error = NikkiWarning,
+    onError = Color.White
 )
 
 @Composable
 fun LifeLogAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
