@@ -82,7 +82,7 @@
 
 ### Phase 5: 週次・月次サマリー
 
-- [ ] `021-implement-weekly-summary-generation.md`
+- [x] `021-implement-weekly-summary-generation.md`
   - 週次サマリーを生成する
 
 - [ ] `022-implement-monthly-summary-generation.md`

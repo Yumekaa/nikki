@@ -145,6 +145,8 @@ Messageや期間サマリーに付与される分類ラベルです。
 
 Summaryには、本文、AIコメント、生成時刻、生成に使ったPromptProfileなどを保存します。
 
+MVPの週次サマリーは、月曜始まり・日曜終わりの7日間を対象にします。
+
 ### Summary Metric
 
 Summaryに紐づく集計値です。
