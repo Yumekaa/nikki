@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import app.lifelog.nikki.data.local.entity.SummaryEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SummaryDao {
@@ -28,4 +29,15 @@ interface SummaryDao {
         periodStartLogDate: String,
         periodEndLogDate: String
     ): List<SummaryEntity>
+
+    @Query(
+        """
+        SELECT * FROM summaries
+        WHERE ownerId = :ownerId
+            AND summaryType = :summaryType
+            AND deletedAtEpochMillis IS NULL
+        ORDER BY periodStartLogDate DESC, generatedAtEpochMillis DESC
+        """
+    )
+    fun observeBySummaryType(ownerId: String, summaryType: String): Flow<List<SummaryEntity>>
 }

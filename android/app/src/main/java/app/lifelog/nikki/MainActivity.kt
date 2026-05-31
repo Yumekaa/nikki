@@ -22,12 +22,16 @@ import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
+import app.lifelog.nikki.data.repository.RoomSummaryRepository
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
 import app.lifelog.nikki.presentation.history.DateHistoryViewModelFactory
+import app.lifelog.nikki.presentation.summary.SummaryListViewModel
+import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
+import app.lifelog.nikki.ui.screen.summary.SummaryListScreen
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -44,6 +48,10 @@ class MainActivity : ComponentActivity() {
             dailyThreadDao = database.dailyThreadDao(),
             messageDao = database.messageDao()
         )
+    }
+
+    private val summaryRepository: RoomSummaryRepository by lazy {
+        RoomSummaryRepository(summaryDao = database.summaryDao())
     }
 
     private val aiChatRepository: RemoteAiChatRepository? by lazy {
@@ -66,10 +74,14 @@ class MainActivity : ComponentActivity() {
                 val dateHistoryViewModel: DateHistoryViewModel = viewModel(
                     factory = DateHistoryViewModelFactory(messageRepository)
                 )
+                val summaryListViewModel: SummaryListViewModel = viewModel(
+                    factory = SummaryListViewModelFactory(summaryRepository)
+                )
 
                 NikkiApp(
                     todayChatViewModel = todayChatViewModel,
-                    dateHistoryViewModel = dateHistoryViewModel
+                    dateHistoryViewModel = dateHistoryViewModel,
+                    summaryListViewModel = summaryListViewModel
                 )
             }
         }
@@ -81,13 +93,15 @@ private enum class NikkiDestination(
     val shortLabel: String
 ) {
     Today(label = "今日", shortLabel = "今"),
-    History(label = "履歴", shortLabel = "履")
+    History(label = "履歴", shortLabel = "履"),
+    Summary(label = "サマリー", shortLabel = "要")
 }
 
 @Composable
 private fun NikkiApp(
     todayChatViewModel: TodayChatViewModel,
     dateHistoryViewModel: DateHistoryViewModel,
+    summaryListViewModel: SummaryListViewModel,
     modifier: Modifier = Modifier
 ) {
     var selectedDestination by rememberSaveable {
@@ -122,6 +136,12 @@ private fun NikkiApp(
             )
             NikkiDestination.History -> DateHistoryScreen(
                 viewModel = dateHistoryViewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+            NikkiDestination.Summary -> SummaryListScreen(
+                viewModel = summaryListViewModel,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

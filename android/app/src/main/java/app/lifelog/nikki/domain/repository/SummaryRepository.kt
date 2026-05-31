@@ -3,6 +3,7 @@ package app.lifelog.nikki.domain.repository
 import app.lifelog.nikki.domain.model.OwnerDefaults
 import app.lifelog.nikki.domain.model.Summary
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 interface SummaryRepository {
     suspend fun saveSummary(summary: Summary): Summary
@@ -13,4 +14,9 @@ interface SummaryRepository {
         periodEndLogDate: LocalDate,
         ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
     ): List<Summary>
+
+    fun observeSummariesByType(
+        summaryType: String,
+        ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
+    ): Flow<List<Summary>>
 }

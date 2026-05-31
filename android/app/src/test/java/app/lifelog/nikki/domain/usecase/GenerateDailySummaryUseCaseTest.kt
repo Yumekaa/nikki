@@ -11,6 +11,7 @@ import app.lifelog.nikki.domain.repository.SummaryRepository
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -187,4 +188,11 @@ private class FakeSummaryRepository(
             it.periodStartLogDate == periodStartLogDate &&
             it.periodEndLogDate == periodEndLogDate
     }
+
+    override fun observeSummariesByType(
+        summaryType: String,
+        ownerId: String
+    ): Flow<List<Summary>> = flowOf(
+        existingSummaries.filter { it.summaryType == summaryType }
+    )
 }

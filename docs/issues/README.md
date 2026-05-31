@@ -74,7 +74,7 @@
 - [x] `018-implement-daily-summary-generation.md`
   - 朝4時以降に前日分の日次サマリーを生成できるようにする
 
-- [ ] `019-create-summary-list-screen.md`
+- [x] `019-create-summary-list-screen.md`
   - サマリー一覧画面を作る
 
 - [ ] `020-create-summary-detail-screen.md`

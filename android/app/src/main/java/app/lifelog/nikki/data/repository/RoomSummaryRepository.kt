@@ -7,6 +7,8 @@ import app.lifelog.nikki.domain.model.OwnerDefaults
 import app.lifelog.nikki.domain.model.Summary
 import app.lifelog.nikki.domain.repository.SummaryRepository
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 class RoomSummaryRepository(
     private val summaryDao: SummaryDao
@@ -27,4 +29,14 @@ class RoomSummaryRepository(
         periodStartLogDate = periodStartLogDate.toString(),
         periodEndLogDate = periodEndLogDate.toString()
     ).map { it.toDomain() }
+
+    override fun observeSummariesByType(
+        summaryType: String,
+        ownerId: String
+    ): Flow<List<Summary>> = summaryDao.observeBySummaryType(
+        ownerId = ownerId,
+        summaryType = summaryType
+    ).map { summaries ->
+        summaries.map { it.toDomain() }
+    }
 }
