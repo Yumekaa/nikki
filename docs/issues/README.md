@@ -65,7 +65,7 @@
 
 ### Phase 4: タグと日次サマリー
 
-- [ ] `016-implement-tag-generation-api.md`
+- [x] `016-implement-tag-generation-api.md`
   - `POST /ai/tags` を実装する
 
 - [ ] `017-save-generated-tags.md`

@@ -38,15 +38,25 @@ export class NikkiBackendStack extends Stack {
       timeout: Duration.seconds(15)
     });
 
+    const tagsFunction = new NodejsFunction(this, "TagsFunction", {
+      entry: "src/handlers/tags.ts",
+      handler: "handler",
+      runtime: Runtime.NODEJS_22_X,
+      timeout: Duration.seconds(15)
+    });
+
     const api = new LambdaRestApi(this, "NikkiApi", {
       handler: healthFunction,
       proxy: false
     });
 
     api.root.addResource("health").addMethod("GET");
-    api.root
-      .addResource("ai")
+    const aiResource = api.root.addResource("ai");
+    aiResource
       .addResource("chat")
       .addMethod("POST", new LambdaIntegration(chatFunction));
+    aiResource
+      .addResource("tags")
+      .addMethod("POST", new LambdaIntegration(tagsFunction));
   }
 }
