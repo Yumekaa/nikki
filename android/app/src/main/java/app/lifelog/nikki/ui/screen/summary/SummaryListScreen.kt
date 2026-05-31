@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.presentation.summary.SummaryListItemUi
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
+import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
+import app.lifelog.nikki.presentation.summary.SummaryMetricItemUi
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -244,9 +247,106 @@ fun SummaryDetailContent(
                 )
             }
             item {
+                SummaryMetricSection(
+                    metricGroups = item.metrics
+                )
+            }
+            item {
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun SummaryMetricSection(
+    metricGroups: List<SummaryMetricGroupUi>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = "集計",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        if (metricGroups.isEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(8.dp),
+                tonalElevation = 1.dp
+            ) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    text = "集計はまだありません",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            metricGroups.forEach { group ->
+                MetricGroupBlock(group = group)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricGroupBlock(
+    group: SummaryMetricGroupUi,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(8.dp),
+        tonalElevation = 1.dp
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = group.title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            group.items.forEach { item ->
+                MetricRow(item = item)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricRow(
+    item: SummaryMetricItemUi,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = item.label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            modifier = Modifier.padding(start = 12.dp),
+            text = item.valueText,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -297,7 +397,16 @@ private fun SummaryListContentPreview() {
                     periodEndLogDate = LocalDate.parse("2026-04-27"),
                     bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
                     body = "この日のログ: 朝の散歩で少し気分が軽くなった。",
-                    aiComment = "小さな変化が残っている日です。"
+                    aiComment = "小さな変化が残っている日です。",
+                    metrics = listOf(
+                        SummaryMetricGroupUi(
+                            title = "タグ",
+                            items = listOf(
+                                SummaryMetricItemUi(label = "#散歩", valueText = "2"),
+                                SummaryMetricItemUi(label = "#気分転換", valueText = "1")
+                            )
+                        )
+                    )
                 )
             ),
             onSummarySelected = {}
@@ -316,7 +425,16 @@ private fun SummaryDetailContentPreview() {
                 periodEndLogDate = LocalDate.parse("2026-04-27"),
                 bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
                 body = "この日のログ:\n- 朝の散歩で少し気分が軽くなった。",
-                aiComment = "小さな変化が残っている日です。"
+                aiComment = "小さな変化が残っている日です。",
+                metrics = listOf(
+                    SummaryMetricGroupUi(
+                        title = "タグ",
+                        items = listOf(
+                            SummaryMetricItemUi(label = "#散歩", valueText = "2"),
+                            SummaryMetricItemUi(label = "#気分転換", valueText = "1")
+                        )
+                    )
+                )
             ),
             onBack = {}
         )

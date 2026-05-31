@@ -23,6 +23,7 @@ import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
+import app.lifelog.nikki.data.repository.RoomSummaryMetricRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
 import app.lifelog.nikki.data.repository.RoomTagRepository
 import app.lifelog.nikki.debug.DebugDemoDataSeeder
@@ -56,6 +57,10 @@ class MainActivity : ComponentActivity() {
 
     private val summaryRepository: RoomSummaryRepository by lazy {
         RoomSummaryRepository(summaryDao = database.summaryDao())
+    }
+
+    private val summaryMetricRepository: RoomSummaryMetricRepository by lazy {
+        RoomSummaryMetricRepository(summaryMetricDao = database.summaryMetricDao())
     }
 
     private val tagRepository: RoomTagRepository by lazy {
@@ -92,7 +97,10 @@ class MainActivity : ComponentActivity() {
                     )
                 )
                 val summaryListViewModel: SummaryListViewModel = viewModel(
-                    factory = SummaryListViewModelFactory(summaryRepository)
+                    factory = SummaryListViewModelFactory(
+                        summaryRepository = summaryRepository,
+                        summaryMetricRepository = summaryMetricRepository
+                    )
                 )
 
                 NikkiApp(

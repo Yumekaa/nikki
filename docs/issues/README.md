@@ -88,7 +88,7 @@
 - [x] `022-implement-monthly-summary-generation.md`
   - 月次サマリーを生成する
 
-- [ ] `023-display-summary-metrics.md`
+- [x] `023-display-summary-metrics.md`
   - タグ集計、人物、感情傾向などのSummaryMetricを表示する
 
 ### Phase 6: 設定とプロンプト
