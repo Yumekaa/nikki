@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { ApiErrorCode, MessageRole } from "../src/domain/index.js";
 import { createChatResponse } from "../src/handlers/chat.js";
+import {
+  AiProviderError,
+  AiTimeoutError
+} from "../src/providers/ai-provider-error.js";
 
 describe("chat handler", () => {
-  it("returns assistant message for a valid request", () => {
-    const response = createChatResponse(
+  it("returns assistant message for a valid request", async () => {
+    const response = await createChatResponse(
       {
         body: JSON.stringify(createValidChatRequest())
       },
       {
         assistantMessageId: "assistant-message-id",
-        now: new Date("2026-04-26T13:30:05.000Z")
+        now: new Date("2026-04-26T13:30:05.000Z"),
+        assistantTextProvider: async () => "OpenAIからの返答です。"
       }
     );
 
@@ -19,14 +24,14 @@ describe("chat handler", () => {
       message: {
         id: "assistant-message-id",
         role: MessageRole.Assistant,
-        text: "ログを受け取りました: 今日飲んだフラペチーノが美味しかった",
+        text: "OpenAIからの返答です。",
         createdAt: "2026-04-26T13:30:05.000Z"
       }
     });
   });
 
-  it("returns invalid request when body is missing", () => {
-    const response = createChatResponse({});
+  it("returns invalid request when body is missing", async () => {
+    const response = await createChatResponse({});
 
     expect(response.statusCode).toBe(400);
     expect(JSON.parse(response.body ?? "")).toEqual({
@@ -38,8 +43,8 @@ describe("chat handler", () => {
     });
   });
 
-  it("returns invalid request when body is not JSON", () => {
-    const response = createChatResponse({
+  it("returns invalid request when body is not JSON", async () => {
+    const response = await createChatResponse({
       body: "{"
     });
 
@@ -53,8 +58,8 @@ describe("chat handler", () => {
     });
   });
 
-  it("returns invalid request when required fields are missing", () => {
-    const response = createChatResponse({
+  it("returns invalid request when required fields are missing", async () => {
+    const response = await createChatResponse({
       body: JSON.stringify({
         requestId: "request-id"
       })
@@ -66,6 +71,50 @@ describe("chat handler", () => {
         code: ApiErrorCode.InvalidRequest,
         message: "Request body does not match the chat request contract.",
         retryable: false
+      }
+    });
+  });
+
+  it("returns provider error when assistant provider fails", async () => {
+    const response = await createChatResponse(
+      {
+        body: JSON.stringify(createValidChatRequest())
+      },
+      {
+        assistantTextProvider: async () => {
+          throw new AiProviderError();
+        }
+      }
+    );
+
+    expect(response.statusCode).toBe(502);
+    expect(JSON.parse(response.body ?? "")).toEqual({
+      error: {
+        code: ApiErrorCode.AiProviderError,
+        message: "AI provider request failed.",
+        retryable: true
+      }
+    });
+  });
+
+  it("returns timeout error when assistant provider times out", async () => {
+    const response = await createChatResponse(
+      {
+        body: JSON.stringify(createValidChatRequest())
+      },
+      {
+        assistantTextProvider: async () => {
+          throw new AiTimeoutError();
+        }
+      }
+    );
+
+    expect(response.statusCode).toBe(504);
+    expect(JSON.parse(response.body ?? "")).toEqual({
+      error: {
+        code: ApiErrorCode.AiTimeout,
+        message: "AI response timed out.",
+        retryable: true
       }
     });
   });

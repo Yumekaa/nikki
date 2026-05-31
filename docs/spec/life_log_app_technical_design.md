@@ -33,6 +33,7 @@
 - AndroidアプリはAI APIを直接呼ばない
 - AI応答はAPI Gateway / Lambda経由で呼び出す
 - これにより、AI APIキーをAndroidアプリに埋め込まない
+- 初期のAI応答ProviderはOpenAIとし、APIキーはSSM Parameter Storeの `SecureString` からLambdaが取得する
 - API契約は `docs/api-contract.md` に集約する
 
 ### 返信不要

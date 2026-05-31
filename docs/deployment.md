@@ -114,12 +114,13 @@ API Gatewayから呼び出されるNode.js 22のLambda関数です。
   - handler: `backend/src/handlers/chat.ts`
   - timeout: 15秒
   - `POST /ai/chat` に対応
+  - OpenAI APIキーをSSM Parameter Storeから読み、OpenAI APIを呼び出す
 - `TagsFunction`
   - handler: `backend/src/handlers/tags.ts`
   - timeout: 15秒
   - `POST /ai/tags` に対応
 
-現在の `ChatFunction` と `TagsFunction` はAPI契約確認用の仮実装です。OpenAIなどの外部AI APIはまだ呼び出しません。
+現在の `TagsFunction` はAPI契約確認用の仮実装です。`ChatFunction` はOpenAI APIを呼び出します。
 
 ### DynamoDB Table
 
@@ -137,6 +138,8 @@ API Gatewayから呼び出されるNode.js 22のLambda関数です。
 
 CDKはLambda実行に必要なIAM roleやpolicyを自動作成します。
 
+`ChatFunction` には、OpenAI APIキーを読むために `/nikki/dev/openai/api-key` への `ssm:GetParameter` と、SSM `SecureString` 復号用の `kms:Decrypt` 権限を付与します。
+
 現在のLambdaはDynamoDBへアクセスする実装ではないため、アプリ用の明示的なDynamoDB権限付与はまだありません。
 
 ### CloudWatch Logs
@@ -152,7 +155,7 @@ Lambdaを実行すると、各Lambda関数のロググループがCloudWatch Log
 現在のCDK stackでは、以下はまだ作成しません。
 
 - OpenAI API key用のSecrets Manager secret
-- SSM Parameter Store parameter
+- SSM Parameter Store parameter本体
 - Cognitoなどの認証基盤
 - API Gatewayの認証設定
 - API Gatewayのレート制限設定
@@ -166,7 +169,7 @@ Lambdaを実行すると、各Lambda関数のロググループがCloudWatch Log
 ## 現在の制約
 
 - Backend APIは認証なしで公開される
-- AI返答は仮実装であり、本物のAI応答ではない
+- `POST /ai/chat` はOpenAI APIキー用SSM parameterが作成済みでないと失敗する
 - タグ生成も仮実装であり、本物のAIタグ生成ではない
 - DynamoDBテーブルは作成されるが、現在のhandlerからはまだ使われない
 - サマリー生成APIはAPI契約に存在するが、CDK stackとhandlerにはまだ存在しない

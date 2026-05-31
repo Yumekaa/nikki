@@ -1,10 +1,21 @@
-import { Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
+import {
+  ArnFormat,
+  Duration,
+  RemovalPolicy,
+  Stack,
+  type StackProps
+} from "aws-cdk-lib";
 import { LambdaIntegration, LambdaRestApi } from "aws-cdk-lib/aws-apigateway";
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
+import { PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Runtime } from "aws-cdk-lib/aws-lambda";
 import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import type { Construct } from "constructs";
 import { tableNames } from "../infrastructure/table-names.js";
+
+const openAiApiKeyParameterName = "/nikki/dev/openai/api-key";
+const openAiApiKeyParameterResourceName = openAiApiKeyParameterName.slice(1);
+const openAiModel = "gpt-5.4-mini";
 
 export class NikkiBackendStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -35,8 +46,37 @@ export class NikkiBackendStack extends Stack {
       entry: "src/handlers/chat.ts",
       handler: "handler",
       runtime: Runtime.NODEJS_22_X,
-      timeout: Duration.seconds(15)
+      timeout: Duration.seconds(15),
+      environment: {
+        OPENAI_API_KEY_PARAMETER_NAME: openAiApiKeyParameterName,
+        OPENAI_MODEL: openAiModel
+      }
     });
+    const openAiApiKeyParameterArn = this.formatArn({
+      service: "ssm",
+      resource: "parameter",
+      resourceName: openAiApiKeyParameterResourceName,
+      arnFormat: ArnFormat.SLASH_RESOURCE_NAME
+    });
+
+    chatFunction.addToRolePolicy(
+      new PolicyStatement({
+        actions: ["ssm:GetParameter"],
+        resources: [openAiApiKeyParameterArn]
+      })
+    );
+    chatFunction.addToRolePolicy(
+      new PolicyStatement({
+        actions: ["kms:Decrypt"],
+        resources: ["*"],
+        conditions: {
+          StringEquals: {
+            "kms:ViaService": `ssm.${Stack.of(this).region}.amazonaws.com`,
+            "kms:EncryptionContext:PARAMETER_ARN": openAiApiKeyParameterArn
+          }
+        }
+      })
+    );
 
     const tagsFunction = new NodejsFunction(this, "TagsFunction", {
       entry: "src/handlers/tags.ts",

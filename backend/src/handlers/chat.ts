@@ -4,20 +4,40 @@ import type {
   APIGatewayProxyStructuredResultV2
 } from "aws-lambda";
 import { randomUUID } from "node:crypto";
+import { openAiConfig } from "../config/openai.js";
 import { MessageRole } from "../domain/index.js";
+import { ApiErrorCode } from "../domain/index.js";
 import type { ChatRequestDto, ChatResponseDto } from "../dto/chat.js";
-import { invalidRequestResponse } from "../http/api-error-response.js";
+import {
+  apiErrorResponse,
+  invalidRequestResponse
+} from "../http/api-error-response.js";
 import { jsonResponse } from "../http/json-response.js";
+import {
+  isAiTimeoutError,
+  isAiProviderError
+} from "../providers/ai-provider-error.js";
+import { createOpenAiChatProvider } from "../providers/openai-chat-provider.js";
+import { getOpenAiApiKey } from "../secrets/openai-api-key.js";
+
+type AssistantTextProvider = (request: ChatRequestDto) => Promise<string>;
 
 type ChatResponseOptions = {
   now?: Date;
   assistantMessageId?: string;
+  assistantTextProvider?: AssistantTextProvider;
 };
 
-export const createChatResponse = (
+const defaultAssistantTextProvider = createOpenAiChatProvider({
+  apiKeyProvider: getOpenAiApiKey,
+  model: openAiConfig.model,
+  timeoutMillis: openAiConfig.requestTimeoutMillis
+});
+
+export const createChatResponse = async (
   event: Pick<APIGatewayProxyEventV2, "body">,
   options: ChatResponseOptions = {}
-): APIGatewayProxyStructuredResultV2 => {
+): Promise<APIGatewayProxyStructuredResultV2> => {
   const parseResult = parseChatRequestBody(event.body);
 
   if (!parseResult.ok) {
@@ -26,11 +46,22 @@ export const createChatResponse = (
 
   const now = options.now ?? new Date();
   const assistantMessageId = options.assistantMessageId ?? randomUUID();
+  const assistantTextProvider =
+    options.assistantTextProvider ?? defaultAssistantTextProvider;
+  const assistantTextResult = await requestAssistantText(
+    assistantTextProvider,
+    parseResult.request
+  );
+
+  if (!assistantTextResult.ok) {
+    return assistantTextResult.response;
+  }
+
   const body: ChatResponseDto = {
     message: {
       id: assistantMessageId,
       role: MessageRole.Assistant,
-      text: createContractAssistantText(parseResult.request),
+      text: assistantTextResult.text,
       createdAt: now.toISOString()
     }
   };
@@ -40,6 +71,62 @@ export const createChatResponse = (
 
 export const handler: APIGatewayProxyHandlerV2 = async (event) =>
   createChatResponse(event);
+
+type AssistantTextResult =
+  | {
+      ok: true;
+      text: string;
+    }
+  | {
+      ok: false;
+      response: APIGatewayProxyStructuredResultV2;
+    };
+
+const requestAssistantText = async (
+  assistantTextProvider: AssistantTextProvider,
+  request: ChatRequestDto
+): Promise<AssistantTextResult> => {
+  try {
+    return {
+      ok: true,
+      text: await assistantTextProvider(request)
+    };
+  } catch (error) {
+    if (isAiTimeoutError(error)) {
+      return {
+        ok: false,
+        response: apiErrorResponse(
+          504,
+          ApiErrorCode.AiTimeout,
+          "AI response timed out.",
+          true
+        )
+      };
+    }
+
+    if (isAiProviderError(error) || error instanceof Error) {
+      return {
+        ok: false,
+        response: apiErrorResponse(
+          502,
+          ApiErrorCode.AiProviderError,
+          "AI provider request failed.",
+          true
+        )
+      };
+    }
+
+    return {
+      ok: false,
+      response: apiErrorResponse(
+        500,
+        ApiErrorCode.InternalError,
+        "Internal server error.",
+        true
+      )
+    };
+  }
+};
 
 type ChatRequestParseResult =
   | {
@@ -128,15 +215,3 @@ const isMessageRole = (value: unknown) =>
   value === MessageRole.User ||
   value === MessageRole.Assistant ||
   value === MessageRole.System;
-
-const createContractAssistantText = (request: ChatRequestDto) => {
-  const latestUserMessage = [...request.messages]
-    .reverse()
-    .find((message) => message.role === MessageRole.User);
-
-  if (latestUserMessage == null) {
-    return "ログを受け取りました。";
-  }
-
-  return `ログを受け取りました: ${latestUserMessage.text}`;
-};
