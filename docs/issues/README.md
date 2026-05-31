@@ -71,7 +71,7 @@
 - [x] `017-save-generated-tags.md`
   - 生成タグをRoomに保存する
 
-- [ ] `018-implement-daily-summary-generation.md`
+- [x] `018-implement-daily-summary-generation.md`
   - 朝4時以降に前日分の日次サマリーを生成できるようにする
 
 - [ ] `019-create-summary-list-screen.md`
