@@ -9,4 +9,7 @@ import app.lifelog.nikki.data.local.entity.MessageTagEntity
 interface MessageTagDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(messageTag: MessageTagEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(messageTag: MessageTagEntity): Long
 }

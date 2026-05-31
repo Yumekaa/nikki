@@ -68,7 +68,7 @@
 - [x] `016-implement-tag-generation-api.md`
   - `POST /ai/tags` を実装する
 
-- [ ] `017-save-generated-tags.md`
+- [x] `017-save-generated-tags.md`
   - 生成タグをRoomに保存する
 
 - [ ] `018-implement-daily-summary-generation.md`

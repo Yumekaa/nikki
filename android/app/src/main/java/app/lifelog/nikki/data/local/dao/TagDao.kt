@@ -11,6 +11,20 @@ interface TagDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(tag: TagEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(tag: TagEntity): Long
+
+    @Query(
+        """
+        SELECT * FROM tags
+        WHERE ownerId = :ownerId
+            AND name = :name
+            AND deletedAtEpochMillis IS NULL
+        LIMIT 1
+        """
+    )
+    suspend fun findByOwnerIdAndName(ownerId: String, name: String): TagEntity?
+
     @Query(
         """
         SELECT tags.* FROM tags
