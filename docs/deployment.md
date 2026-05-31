@@ -280,14 +280,38 @@ API Gatewayの `{"message":"Missing Authentication Token"}` は、認証が足�
 
 ## デプロイ後のAndroid設定
 
-CDK deploy後にAPI GatewayのURLが確定したら、Androidビルド時にBackend API URLとして渡します。
+CDK deploy後にAPI GatewayのURLが確定したら、Androidビルド時にBackend API URLを設定します。
+
+継続開発では、`android/local.properties` に次の値を追加します。
+
+```properties
+nikkiApiBaseUrl=https://example.execute-api.ap-northeast-1.amazonaws.com/prod/
+```
+
+`android/local.properties` はGit管理しないローカル設定ファイルです。実際のURLはCDK deploy結果に置き換えます。
+
+その後は、通常のDebugインストールでBackend URLがBuildConfigへ入ります。
+
+```powershell
+cd android
+.\gradlew.bat installDebug
+```
+
+一時的に別URLを使いたい場合は、Gradle propertyで上書きできます。
 
 ```powershell
 cd android
 .\gradlew.bat installDebug -PnikkiApiBaseUrl=https://example.execute-api.ap-northeast-1.amazonaws.com/prod/
 ```
 
-このURLは実際のCDK deploy結果に置き換えます。
+Backend URLの優先順位:
+
+1. `-PnikkiApiBaseUrl=...`
+2. `android/local.properties` の `nikkiApiBaseUrl`
+3. 環境変数 `NIKKI_API_BASE_URL`
+4. 未設定なら空文字
+
+未設定の場合、AndroidアプリはRoom保存のみ行い、AIチャットAPI呼び出しをスキップします。
 
 `installDebug` は接続中の実機または起動中のエミュレータへAPKをインストールします。端末がない場合は `No connected devices!` で失敗します。
 

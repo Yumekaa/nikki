@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -6,6 +8,22 @@ plugins {
 
 fun String.escapedForBuildConfig(): String =
     replace("\\", "\\\\").replace("\"", "\\\"")
+
+val localProperties = Properties().apply {
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localPropertiesFile.inputStream().use(::load)
+    }
+}
+
+val localNikkiApiBaseUrlProvider = providers.provider {
+    localProperties.getProperty("nikkiApiBaseUrl")
+}
+
+val nikkiApiBaseUrlProvider = providers.gradleProperty("nikkiApiBaseUrl")
+    .orElse(localNikkiApiBaseUrlProvider)
+    .orElse(providers.environmentVariable("NIKKI_API_BASE_URL"))
+    .orElse("")
 
 android {
     namespace = "app.lifelog.nikki"
@@ -26,7 +44,7 @@ android {
         buildConfigField(
             "String",
             "NIKKI_API_BASE_URL",
-            "\"${providers.gradleProperty("nikkiApiBaseUrl").orElse(providers.environmentVariable("NIKKI_API_BASE_URL")).orElse("").get().escapedForBuildConfig()}\""
+            "\"${nikkiApiBaseUrlProvider.get().escapedForBuildConfig()}\""
         )
     }
 
