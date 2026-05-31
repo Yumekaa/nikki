@@ -12,6 +12,9 @@ interface MessageDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(message: MessageEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(message: MessageEntity): Long
+
     @Query(
         """
         SELECT * FROM messages

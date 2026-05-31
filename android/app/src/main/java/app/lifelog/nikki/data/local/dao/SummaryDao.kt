@@ -12,6 +12,9 @@ interface SummaryDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(summary: SummaryEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(summary: SummaryEntity): Long
+
     @Query(
         """
         SELECT * FROM summaries

@@ -11,6 +11,9 @@ interface SummaryMetricDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(summaryMetric: SummaryMetricEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(summaryMetric: SummaryMetricEntity): Long
+
     @Query(
         """
         SELECT * FROM summary_metrics

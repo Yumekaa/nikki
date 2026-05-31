@@ -52,6 +52,9 @@
 - [x] `030-refine-date-history-screen.md`
   - 履歴を日付一覧と日付詳細に分け、一覧にタグを表示する
 
+- [x] `031-add-debug-demo-data-seed.md`
+  - Debugビルドに表示確認用データを投入する
+
 ### Phase 3: Backend経由のAI応答
 
 - [x] `012-implement-chat-api-contract.md`

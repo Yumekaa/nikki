@@ -11,6 +11,9 @@ interface DailyThreadDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(dailyThread: DailyThreadEntity)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIgnore(dailyThread: DailyThreadEntity): Long
+
     @Query(
         """
         SELECT * FROM daily_threads

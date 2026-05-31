@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
 import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
@@ -24,6 +25,7 @@ import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
 import app.lifelog.nikki.data.repository.RoomTagRepository
+import app.lifelog.nikki.debug.DebugDemoDataSeeder
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
@@ -34,6 +36,7 @@ import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
 import app.lifelog.nikki.ui.screen.summary.SummaryListScreen
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val database: NikkiDatabase by lazy {
@@ -70,6 +73,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            DebugDemoDataSeeder.seed(database)
+        }
         enableEdgeToEdge()
         setContent {
             LifeLogAppTheme {
