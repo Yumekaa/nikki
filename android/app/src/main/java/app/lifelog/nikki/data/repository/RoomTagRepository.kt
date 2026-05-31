@@ -8,6 +8,7 @@ import app.lifelog.nikki.domain.model.GeneratedTag
 import app.lifelog.nikki.domain.model.SyncStatus
 import app.lifelog.nikki.domain.repository.TagRepository
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 class RoomTagRepository(
@@ -31,6 +32,15 @@ class RoomTagRepository(
             )
         }
     }
+
+    override suspend fun getTagNamesByLogDate(
+        logDate: LocalDate,
+        ownerId: String
+    ): List<String> =
+        tagDao.findByLogDate(
+            ownerId = ownerId,
+            logDate = logDate.toString()
+        ).map { it.name }
 
     private suspend fun getOrCreateTag(
         ownerId: String,

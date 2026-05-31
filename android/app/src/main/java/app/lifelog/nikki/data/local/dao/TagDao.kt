@@ -36,4 +36,19 @@ interface TagDao {
         """
     )
     suspend fun findByMessageId(messageId: String): List<TagEntity>
+
+    @Query(
+        """
+        SELECT DISTINCT tags.* FROM tags
+        INNER JOIN message_tags ON message_tags.tagId = tags.id
+        INNER JOIN messages ON messages.id = message_tags.messageId
+        WHERE messages.ownerId = :ownerId
+            AND messages.logDate = :logDate
+            AND messages.deletedAtEpochMillis IS NULL
+            AND tags.deletedAtEpochMillis IS NULL
+            AND message_tags.deletedAtEpochMillis IS NULL
+        ORDER BY tags.name ASC
+        """
+    )
+    suspend fun findByLogDate(ownerId: String, logDate: String): List<TagEntity>
 }

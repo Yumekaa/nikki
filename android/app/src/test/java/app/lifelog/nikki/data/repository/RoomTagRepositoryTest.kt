@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.local.entity.DailyThreadEntity
 import app.lifelog.nikki.data.local.entity.MessageEntity
+import app.lifelog.nikki.data.local.entity.MessageTagEntity
 import app.lifelog.nikki.data.local.entity.TagEntity
 import app.lifelog.nikki.domain.model.GeneratedTag
 import app.lifelog.nikki.domain.model.LogDateDefaults
@@ -14,6 +15,7 @@ import app.lifelog.nikki.domain.model.OwnerDefaults
 import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.model.SyncStatus
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -113,6 +115,22 @@ class RoomTagRepositoryTest {
         assertEquals("Frappuccino was good", messages.single().text)
     }
 
+    @Test
+    fun getTagNamesByLogDate_returnsDistinctTagsForDay() = runBlocking {
+        database.dailyThreadDao().insert(createDailyThread())
+        database.messageDao().insert(createMessage(id = "message-1"))
+        database.messageDao().insert(createMessage(id = "message-2"))
+        database.tagDao().insert(createTag(id = "tag-cafe", name = "#カフェ"))
+        database.tagDao().insert(createTag(id = "tag-walk", name = "#散歩"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-1", tagId = "tag-cafe"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-1", tagId = "tag-walk"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-2", tagId = "tag-cafe"))
+
+        val actual = repository.getTagNamesByLogDate(LocalDate.parse("2026-04-27"))
+
+        assertEquals(listOf("#カフェ", "#散歩"), actual)
+    }
+
     private fun createDailyThread(): DailyThreadEntity = DailyThreadEntity(
         id = "daily-thread-1",
         ownerId = OwnerDefaults.LOCAL_OWNER_ID,
@@ -152,4 +170,12 @@ class RoomTagRepositoryTest {
         deletedAtEpochMillis = null,
         syncStatus = SyncStatus.LOCAL_ONLY
     )
+
+    private fun createMessageTag(messageId: String, tagId: String): MessageTagEntity =
+        MessageTagEntity(
+            messageId = messageId,
+            tagId = tagId,
+            createdAtEpochMillis = 1_775_000_000_000,
+            deletedAtEpochMillis = null
+        )
 }

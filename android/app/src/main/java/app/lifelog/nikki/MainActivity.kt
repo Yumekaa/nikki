@@ -23,6 +23,7 @@ import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
+import app.lifelog.nikki.data.repository.RoomTagRepository
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
@@ -54,6 +55,13 @@ class MainActivity : ComponentActivity() {
         RoomSummaryRepository(summaryDao = database.summaryDao())
     }
 
+    private val tagRepository: RoomTagRepository by lazy {
+        RoomTagRepository(
+            tagDao = database.tagDao(),
+            messageTagDao = database.messageTagDao()
+        )
+    }
+
     private val aiChatRepository: RemoteAiChatRepository? by lazy {
         BuildConfig.NIKKI_API_BASE_URL
             .takeIf { it.isNotBlank() }
@@ -72,7 +80,10 @@ class MainActivity : ComponentActivity() {
                     )
                 )
                 val dateHistoryViewModel: DateHistoryViewModel = viewModel(
-                    factory = DateHistoryViewModelFactory(messageRepository)
+                    factory = DateHistoryViewModelFactory(
+                        messageRepository = messageRepository,
+                        tagRepository = tagRepository
+                    )
                 )
                 val summaryListViewModel: SummaryListViewModel = viewModel(
                     factory = SummaryListViewModelFactory(summaryRepository)

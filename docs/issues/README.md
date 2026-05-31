@@ -49,6 +49,9 @@
 - [x] `011-create-date-history-screen.md`
   - 日付別履歴画面を作る
 
+- [x] `030-refine-date-history-screen.md`
+  - 履歴を日付一覧と日付詳細に分け、一覧にタグを表示する
+
 ### Phase 3: Backend経由のAI応答
 
 - [x] `012-implement-chat-api-contract.md`

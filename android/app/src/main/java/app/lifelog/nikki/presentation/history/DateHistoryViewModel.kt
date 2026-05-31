@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.repository.MessageRepository
+import app.lifelog.nikki.domain.repository.TagRepository
 import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import java.time.LocalDate
@@ -15,7 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DateHistoryViewModel(
-    private val messageRepository: MessageRepository
+    private val messageRepository: MessageRepository,
+    private val tagRepository: TagRepository? = null
 ) : ViewModel() {
     private var historyMessages: List<Message> = emptyList()
     private val _uiState = MutableStateFlow(DateHistoryUiState())
@@ -25,26 +27,33 @@ class DateHistoryViewModel(
         viewModelScope.launch {
             messageRepository.observeMessagesForHistory().collect { messages ->
                 historyMessages = messages
-                _uiState.update { state ->
+                _uiState.value =
                     buildUiState(
                         messages = messages,
-                        selectedLogDate = state.selectedLogDate
+                        selectedLogDate = _uiState.value.selectedItem?.logDate
                     )
-                }
             }
         }
     }
 
     fun onDateSelected(logDate: LocalDate) {
         _uiState.update {
-            buildUiState(
-                messages = historyMessages,
-                selectedLogDate = logDate
+            it.copy(
+                selectedItem = buildDetailUi(
+                    messages = historyMessages,
+                    logDate = logDate
+                )
             )
         }
     }
 
-    private fun buildUiState(
+    fun onBackToList() {
+        _uiState.update {
+            it.copy(selectedItem = null)
+        }
+    }
+
+    private suspend fun buildUiState(
         messages: List<Message>,
         selectedLogDate: LocalDate?
     ): DateHistoryUiState {
@@ -55,21 +64,37 @@ class DateHistoryViewModel(
                 DateHistoryItemUi(
                     logDate = logDate,
                     previewText = dayMessages.firstOrNull()?.text.orEmpty(),
-                    messageCount = dayMessages.size
+                    messageCount = dayMessages.size,
+                    tags = tagRepository
+                        ?.getTagNamesByLogDate(logDate = logDate)
+                        .orEmpty()
                 )
             }
-        val nextSelectedLogDate = selectedLogDate?.takeIf { groupedMessages.containsKey(it) }
-            ?: items.firstOrNull()?.logDate
-        val selectedMessages = groupedMessages[nextSelectedLogDate]
-            .orEmpty()
-            .map { it.toTodayChatMessageUi() }
+        val selectedItem = selectedLogDate
+            ?.takeIf { groupedMessages.containsKey(it) }
+            ?.let { logDate ->
+                DateHistoryDetailUi(
+                    logDate = logDate,
+                    messages = groupedMessages[logDate].orEmpty().map { it.toTodayChatMessageUi() }
+                )
+            }
 
         return DateHistoryUiState(
             items = items,
-            selectedLogDate = nextSelectedLogDate,
-            selectedMessages = selectedMessages
+            selectedItem = selectedItem
         )
     }
+
+    private fun buildDetailUi(
+        messages: List<Message>,
+        logDate: LocalDate
+    ): DateHistoryDetailUi =
+        DateHistoryDetailUi(
+            logDate = logDate,
+            messages = messages
+                .filter { it.logDate == logDate }
+                .map { it.toTodayChatMessageUi() }
+        )
 
     private fun Message.toTodayChatMessageUi(): TodayChatMessageUi =
         TodayChatMessageUi(
@@ -84,12 +109,16 @@ class DateHistoryViewModel(
 }
 
 class DateHistoryViewModelFactory(
-    private val messageRepository: MessageRepository
+    private val messageRepository: MessageRepository,
+    private val tagRepository: TagRepository? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(DateHistoryViewModel::class.java)) {
-            return DateHistoryViewModel(messageRepository) as T
+            return DateHistoryViewModel(
+                messageRepository = messageRepository,
+                tagRepository = tagRepository
+            ) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")

@@ -1,6 +1,8 @@
 package app.lifelog.nikki.ui.screen.history
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -33,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
+import app.lifelog.nikki.presentation.history.DateHistoryDetailUi
 import app.lifelog.nikki.presentation.history.DateHistoryItemUi
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
@@ -50,9 +54,9 @@ fun DateHistoryScreen(
 
     DateHistoryContent(
         items = uiState.items,
-        selectedLogDate = uiState.selectedLogDate,
-        selectedMessages = uiState.selectedMessages,
+        selectedItem = uiState.selectedItem,
         onDateSelected = viewModel::onDateSelected,
+        onBackToList = viewModel::onBackToList,
         modifier = modifier
     )
 }
@@ -61,18 +65,25 @@ fun DateHistoryScreen(
 @Composable
 fun DateHistoryContent(
     items: List<DateHistoryItemUi>,
-    selectedLogDate: LocalDate?,
-    selectedMessages: List<TodayChatMessageUi>,
+    selectedItem: DateHistoryDetailUi?,
     onDateSelected: (LocalDate) -> Unit,
+    onBackToList: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    if (selectedItem != null) {
+                        TextButton(onClick = onBackToList) {
+                            Text(text = "戻る")
+                        }
+                    }
+                },
                 title = {
                     Text(
-                        text = "履歴",
+                        text = if (selectedItem == null) "履歴" else "履歴詳細",
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
@@ -82,7 +93,14 @@ fun DateHistoryContent(
             )
         }
     ) { innerPadding ->
-        if (items.isEmpty()) {
+        if (selectedItem != null) {
+            DateHistoryDetailContent(
+                selectedItem = selectedItem,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+        } else if (items.isEmpty()) {
             EmptyHistoryState(
                 modifier = Modifier
                     .fillMaxSize()
@@ -106,30 +124,44 @@ fun DateHistoryContent(
                 ) { item ->
                     HistoryDateRow(
                         item = item,
-                        selected = item.logDate == selectedLogDate,
                         onClick = { onDateSelected(item.logDate) }
                     )
-                }
-                if (selectedLogDate != null) {
-                    item {
-                        Text(
-                            modifier = Modifier.padding(top = 10.dp),
-                            text = selectedLogDate.format(DateFormatter),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
-                    items(
-                        items = selectedMessages,
-                        key = { it.id }
-                    ) { message ->
-                        HistoryMessageBubble(message = message)
-                    }
                 }
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DateHistoryDetailContent(
+    selectedItem: DateHistoryDetailUi,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+        }
+        item {
+            Text(
+                text = selectedItem.logDate.format(DateFormatter),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+        }
+        items(
+            items = selectedItem.messages,
+            key = { it.id }
+        ) { message ->
+            HistoryMessageBubble(message = message)
+        }
+        item {
+            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
@@ -152,28 +184,16 @@ private fun EmptyHistoryState(modifier: Modifier = Modifier) {
 @Composable
 private fun HistoryDateRow(
     item: DateHistoryItemUi,
-    selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val containerColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        color = containerColor,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(8.dp),
-        tonalElevation = if (selected) 1.dp else 0.dp
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -188,21 +208,50 @@ private fun HistoryDateRow(
                     text = item.logDate.format(DateFormatter),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
-                    color = contentColor
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "${item.messageCount}件",
                     style = MaterialTheme.typography.labelLarge,
-                    color = contentColor
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
                 text = item.previewText.ifBlank { "本文なし" },
                 style = MaterialTheme.typography.bodyMedium,
-                color = contentColor,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (item.tags.isNotEmpty()) {
+                HistoryTagRow(tags = item.tags)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryTagRow(
+    tags: List<String>,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        tags.forEach { tag ->
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    text = tag,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
@@ -255,28 +304,46 @@ private fun DateHistoryContentPreview() {
                 DateHistoryItemUi(
                     logDate = LocalDate.parse("2026-04-28"),
                     previewText = "昼に少し散歩した。",
-                    messageCount = 2
+                    messageCount = 2,
+                    tags = listOf("#散歩", "#気分")
                 ),
                 DateHistoryItemUi(
                     logDate = LocalDate.parse("2026-04-27"),
                     previewText = "朝の散歩で少し気分が軽くなった。",
-                    messageCount = 1
+                    messageCount = 1,
+                    tags = listOf("#朝")
                 )
             ),
-            selectedLogDate = LocalDate.parse("2026-04-28"),
-            selectedMessages = listOf(
-                TodayChatMessageUi(
-                    id = "1",
-                    role = TodayChatMessageRole.User,
-                    text = "昼に少し散歩した。"
-                ),
-                TodayChatMessageUi(
-                    id = "2",
-                    role = TodayChatMessageRole.Assistant,
-                    text = "外に出られたことを今日の小さな進展として残しておきます。"
+            selectedItem = null,
+            onDateSelected = {},
+            onBackToList = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun DateHistoryDetailContentPreview() {
+    LifeLogAppTheme {
+        DateHistoryContent(
+            items = emptyList(),
+            selectedItem = DateHistoryDetailUi(
+                logDate = LocalDate.parse("2026-04-28"),
+                messages = listOf(
+                    TodayChatMessageUi(
+                        id = "1",
+                        role = TodayChatMessageRole.User,
+                        text = "昼に少し散歩した。"
+                    ),
+                    TodayChatMessageUi(
+                        id = "2",
+                        role = TodayChatMessageRole.Assistant,
+                        text = "外に出られたことを今日の小さな進展として残しておきます。"
+                    )
                 )
             ),
-            onDateSelected = {}
+            onDateSelected = {},
+            onBackToList = {}
         )
     }
 }
