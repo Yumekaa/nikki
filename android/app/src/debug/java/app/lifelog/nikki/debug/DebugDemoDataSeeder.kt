@@ -92,25 +92,17 @@ object DebugDemoDataSeeder {
         )
 
         days.forEach { day ->
-            database.dailyThreadDao().insertIgnore(
-                DailyThreadEntity(
-                    id = day.id,
-                    ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-                    logDate = day.logDate,
-                    logDateZoneId = LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID,
-                    dayBoundaryMinutes = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES,
-                    createdAtEpochMillis = baseTime,
-                    updatedAtEpochMillis = baseTime,
-                    deletedAtEpochMillis = null,
-                    syncStatus = SyncStatus.LOCAL_ONLY
-                )
+            val dailyThreadId = getOrCreateDailyThreadId(
+                database = database,
+                day = day,
+                baseTime = baseTime
             )
             day.messages.forEach { message ->
                 database.messageDao().insertIgnore(
                     MessageEntity(
                         id = message.id,
                         ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-                        dailyThreadId = day.id,
+                        dailyThreadId = dailyThreadId,
                         logDate = day.logDate,
                         logDateZoneId = LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID,
                         dayBoundaryMinutes = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES,
@@ -136,22 +128,16 @@ object DebugDemoDataSeeder {
             DemoTag("debug-tag-rest", "#休息", listOf("debug-message-2026-05-29-1"))
         )
         tags.forEach { tag ->
-            database.tagDao().insertIgnore(
-                TagEntity(
-                    id = tag.id,
-                    ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-                    name = tag.name,
-                    createdAtEpochMillis = baseTime,
-                    updatedAtEpochMillis = baseTime,
-                    deletedAtEpochMillis = null,
-                    syncStatus = SyncStatus.LOCAL_ONLY
-                )
+            val tagId = getOrCreateTagId(
+                database = database,
+                tag = tag,
+                baseTime = baseTime
             )
             tag.messageIds.forEach { messageId ->
                 database.messageTagDao().insertIgnore(
                     MessageTagEntity(
                         messageId = messageId,
-                        tagId = tag.id,
+                        tagId = tagId,
                         createdAtEpochMillis = baseTime,
                         deletedAtEpochMillis = null
                     )
@@ -188,6 +174,76 @@ object DebugDemoDataSeeder {
                 deletedAtEpochMillis = null
             )
         )
+    }
+
+    private suspend fun getOrCreateDailyThreadId(
+        database: NikkiDatabase,
+        day: DemoDay,
+        baseTime: Long
+    ): String {
+        val existing = database.dailyThreadDao().findByLogDate(
+            ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+            logDate = day.logDate,
+            logDateZoneId = LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID,
+            dayBoundaryMinutes = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES
+        )
+
+        if (existing != null) {
+            return existing.id
+        }
+
+        database.dailyThreadDao().insertIgnore(
+            DailyThreadEntity(
+                id = day.id,
+                ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+                logDate = day.logDate,
+                logDateZoneId = LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID,
+                dayBoundaryMinutes = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES,
+                createdAtEpochMillis = baseTime,
+                updatedAtEpochMillis = baseTime,
+                deletedAtEpochMillis = null,
+                syncStatus = SyncStatus.LOCAL_ONLY
+            )
+        )
+
+        return database.dailyThreadDao().findByLogDate(
+            ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+            logDate = day.logDate,
+            logDateZoneId = LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID,
+            dayBoundaryMinutes = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES
+        )?.id ?: day.id
+    }
+
+    private suspend fun getOrCreateTagId(
+        database: NikkiDatabase,
+        tag: DemoTag,
+        baseTime: Long
+    ): String {
+        val existing = database.tagDao().findByOwnerIdAndName(
+            ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+            name = tag.name
+        )
+
+        if (existing != null) {
+            return existing.id
+        }
+
+        database.tagDao().insertIgnore(
+            TagEntity(
+                id = tag.id,
+                ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+                name = tag.name,
+                createdAtEpochMillis = baseTime,
+                updatedAtEpochMillis = baseTime,
+                deletedAtEpochMillis = null,
+                syncStatus = SyncStatus.LOCAL_ONLY
+            )
+        )
+
+        return database.tagDao().findByOwnerIdAndName(
+            ownerId = OwnerDefaults.LOCAL_OWNER_ID,
+            name = tag.name
+        )?.id ?: tag.id
     }
 
     private data class DemoDay(

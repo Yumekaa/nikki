@@ -78,3 +78,8 @@ Android Studio のエミュレータで画面レイアウトを確認しやす�
 ## 未決事項
 
 なし
+
+## 追加修正
+
+- 既に同じ `logDate` のDailyThreadが存在する端末でもクラッシュしないように、既存DailyThreadのIDを使ってデモMessageを投入する。
+- 既に同じ名前のTagが存在する端末でもクラッシュしないように、既存TagのIDを使ってMessageTagを投入する。
