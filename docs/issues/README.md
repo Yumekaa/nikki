@@ -85,7 +85,7 @@
 - [x] `021-implement-weekly-summary-generation.md`
   - 週次サマリーを生成する
 
-- [ ] `022-implement-monthly-summary-generation.md`
+- [x] `022-implement-monthly-summary-generation.md`
   - 月次サマリーを生成する
 
 - [ ] `023-display-summary-metrics.md`
