@@ -56,6 +56,9 @@
   - MVPまでのイシュー一覧
   - 上から実行していくとアプリが形になる順番で並べる
 
+- `docs/worklog/README.md`
+  - ロードマップ外の差し込み改善・調査・補助作業の記録を書く
+
 ---
 
 ## ドキュメント更新ルール
@@ -95,6 +98,11 @@
 - 必須: `docs/issue-guidelines.md`
 - MVP上の位置づけを確認する場合: `docs/issues/README.md`
 - 対象機能の仕様が必要な場合のみ: 関連する仕様・設計ドキュメント
+
+### 差し込み作業を記録するとき
+
+- 必須: `docs/worklog/README.md`
+- 関連するロードマップイシューがある場合のみ: `docs/issues/README.md`
 
 ### イシューを実装するとき
 
@@ -166,4 +174,5 @@
 - API契約: `docs/api-contract.md`
 - テスト観点: `docs/testing.md`
 - MVP実装順: `docs/issues/README.md`
+- ロードマップ外の作業履歴: `docs/worklog/README.md`
 - AI人格の扱い: `docs/spec/life_log_app_technical_design.md`
