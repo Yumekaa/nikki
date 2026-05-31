@@ -198,6 +198,8 @@ Codexは、イシューまたは作業単位の完了時に、ローカルコミ
 
 Codexのコマンド自動承認ルールは `.codex/rules/default.rules` に定義し、ローカルGitの確認・ステージ・コミットのみを許可します。
 
+コミットメッセージは `docs/commit-guidelines.md` に従い、GitmojiとConventional Commits風のtypeを組み合わせた形式にします。
+
 以下の操作は、ユーザが明示的に依頼した場合を除き実行しません。
 
 - `git push`

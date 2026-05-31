@@ -34,6 +34,9 @@
   - コード品質ルール
   - 命名、責務分割、共通化、エラーハンドリングなどを書く
 
+- `docs/commit-guidelines.md`
+  - コミットメッセージの形式、type、emojiの使い分けを書く
+
 - `docs/ui-guidelines.md`
   - UI実装ルール
   - 画面構成、ナビゲーション、表示状態、チャットUI、サマリーUIなどを書く
@@ -136,6 +139,10 @@
 - 必須: `docs/README.md`
 - 重複を見つけた場合は、単一情報源へ寄せて他のドキュメントから参照する
 
+### コミットするとき
+
+- 必須: `docs/commit-guidelines.md`
+
 ---
 
 ## ドキュメントの責務
@@ -170,6 +177,7 @@
 
 - 用語定義: `docs/domain.md`
 - 実装構造と責務分割: `docs/architecture.md`
+- コミットメッセージ規約: `docs/commit-guidelines.md`
 - UIルール: `docs/ui-guidelines.md`
 - API契約: `docs/api-contract.md`
 - テスト観点: `docs/testing.md`
