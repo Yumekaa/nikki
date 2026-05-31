@@ -1,5 +1,6 @@
 package app.lifelog.nikki.ui.screen.summary
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -42,17 +44,28 @@ fun SummaryListScreen(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val selectedItem = uiState.selectedItem
 
-    SummaryListContent(
-        items = uiState.items,
-        modifier = modifier
-    )
+    if (selectedItem == null) {
+        SummaryListContent(
+            items = uiState.items,
+            onSummarySelected = viewModel::onSummarySelected,
+            modifier = modifier
+        )
+    } else {
+        SummaryDetailContent(
+            item = selectedItem,
+            onBack = viewModel::onBackToList,
+            modifier = modifier
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryListContent(
     items: List<SummaryListItemUi>,
+    onSummarySelected: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -93,7 +106,10 @@ fun SummaryListContent(
                     items = items,
                     key = { it.id }
                 ) { item ->
-                    SummaryRow(item = item)
+                    SummaryRow(
+                        item = item,
+                        onClick = { onSummarySelected(item.id) }
+                    )
                 }
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -121,10 +137,13 @@ private fun EmptySummaryState(modifier: Modifier = Modifier) {
 @Composable
 private fun SummaryRow(
     item: SummaryListItemUi,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(8.dp),
         tonalElevation = 1.dp
@@ -159,6 +178,110 @@ private fun SummaryRow(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SummaryDetailContent(
+    item: SummaryListItemUi,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "サマリー詳細",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
+                navigationIcon = {
+                    TextButton(onClick = onBack) {
+                        Text(text = "戻る")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        }
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = item.periodStartLogDate.format(DateFormatter),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = "日次サマリー",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            item {
+                DetailSection(
+                    title = "本文",
+                    body = item.body.ifBlank { "本文なし" }
+                )
+            }
+            item {
+                DetailSection(
+                    title = "AIコメント",
+                    body = item.aiComment?.takeIf { it.isNotBlank() } ?: "コメントなし"
+                )
+            }
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailSection(
+    title: String,
+    body: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(8.dp),
+            tonalElevation = 1.dp
+        ) {
+            Text(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                text = body,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
 private val DateFormatter: DateTimeFormatter = DateTimeFormatter
     .ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN)
 
@@ -173,9 +296,29 @@ private fun SummaryListContentPreview() {
                     periodStartLogDate = LocalDate.parse("2026-04-27"),
                     periodEndLogDate = LocalDate.parse("2026-04-27"),
                     bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
+                    body = "この日のログ: 朝の散歩で少し気分が軽くなった。",
                     aiComment = "小さな変化が残っている日です。"
                 )
-            )
+            ),
+            onSummarySelected = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun SummaryDetailContentPreview() {
+    LifeLogAppTheme {
+        SummaryDetailContent(
+            item = SummaryListItemUi(
+                id = "summary-1",
+                periodStartLogDate = LocalDate.parse("2026-04-27"),
+                periodEndLogDate = LocalDate.parse("2026-04-27"),
+                bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
+                body = "この日のログ:\n- 朝の散歩で少し気分が軽くなった。",
+                aiComment = "小さな変化が残っている日です。"
+            ),
+            onBack = {}
         )
     }
 }

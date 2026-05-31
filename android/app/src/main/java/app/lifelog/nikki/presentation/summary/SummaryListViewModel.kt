@@ -20,12 +20,30 @@ class SummaryListViewModel(
     init {
         viewModelScope.launch {
             summaryRepository.observeSummariesByType(SummaryType.DAILY).collect { summaries ->
-                _uiState.update {
+                _uiState.update { state ->
+                    val items = summaries.map { it.toSummaryListItemUi() }
                     SummaryListUiState(
-                        items = summaries.map { it.toSummaryListItemUi() }
+                        items = items,
+                        selectedItem = state.selectedItem?.let { selected ->
+                            items.firstOrNull { it.id == selected.id }
+                        }
                     )
                 }
             }
+        }
+    }
+
+    fun onSummarySelected(summaryId: String) {
+        _uiState.update { state ->
+            state.copy(
+                selectedItem = state.items.firstOrNull { it.id == summaryId }
+            )
+        }
+    }
+
+    fun onBackToList() {
+        _uiState.update { state ->
+            state.copy(selectedItem = null)
         }
     }
 
@@ -34,6 +52,7 @@ class SummaryListViewModel(
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
         bodyPreview = body.lineSequence().firstOrNull().orEmpty(),
+        body = body,
         aiComment = aiComment
     )
 }

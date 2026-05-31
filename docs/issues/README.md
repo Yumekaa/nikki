@@ -77,7 +77,7 @@
 - [x] `019-create-summary-list-screen.md`
   - サマリー一覧画面を作る
 
-- [ ] `020-create-summary-detail-screen.md`
+- [x] `020-create-summary-detail-screen.md`
   - サマリー詳細画面を作る
 
 ### Phase 5: 週次・月次サマリー
