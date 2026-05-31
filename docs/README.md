@@ -45,6 +45,10 @@
   - API契約
   - AndroidとBackendのリクエスト・レスポンス、エラー形式を書く
 
+- `docs/deployment.md`
+  - デプロイ設計
+  - AWS CDKで作成されるリソース、bootstrap/deployの違い、課金・削除時の注意を書く
+
 - `docs/testing.md`
   - テスト・検証方針
   - 重点的に確認すべき仕様、手動確認、ユニットテスト方針を書く
@@ -129,6 +133,12 @@
 - APIが扱うドメイン用語が必要な場合のみ: `docs/domain.md`
 - Backendの責務分割に迷う場合のみ: `docs/architecture.md`
 
+### デプロイ構成を確認・変更するとき
+
+- 必須: `docs/deployment.md`
+- Backendの責務分割に関わる場合のみ: `docs/architecture.md`
+- APIの公開パスやレスポンスに関わる場合のみ: `docs/api-contract.md`
+
 ### テストや確認方法を決めるとき
 
 - 必須: `docs/testing.md`
@@ -180,6 +190,7 @@
 - コミットメッセージ規約: `docs/commit-guidelines.md`
 - UIルール: `docs/ui-guidelines.md`
 - API契約: `docs/api-contract.md`
+- デプロイ構成: `docs/deployment.md`
 - テスト観点: `docs/testing.md`
 - MVP実装順: `docs/issues/README.md`
 - ロードマップ外の作業履歴: `docs/worklog/README.md`

@@ -10,6 +10,12 @@ AWS Lambda / API Gateway / DynamoDB / CDK based backend for Nikki.
 - `pnpm format`: run Prettier
 - `pnpm build`: type-check TypeScript
 - `pnpm synth`: synthesize the CDK app
+- `pnpm cdk bootstrap`: prepare CDK bootstrap resources in the AWS account
+- `pnpm cdk deploy`: deploy the backend stack to AWS
+
+## Deployment
+
+See `../docs/deployment.md` for the AWS resources, first deploy steps, health check, Android URL configuration, and cleanup notes.
 
 ## Environment
 

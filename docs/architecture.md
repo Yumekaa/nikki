@@ -211,6 +211,7 @@ backend/src/repositories
 - Lambdaを定義する
 - DynamoDBテーブルを定義する
 - Lambdaに必要な権限を付与する
+- デプロイ時に作成されるAWSリソースの詳細は `docs/deployment.md` に集約する
 
 想定配置:
 
