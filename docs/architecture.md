@@ -180,6 +180,7 @@ backend/src/services
 
 - OpenAIなど外部AI APIとの通信
 - 外部API固有のリクエスト・レスポンス形式を閉じ込める
+- OpenAI APIキーはSSM Parameter Storeの `SecureString` から取得し、Androidアプリやコードへ埋め込まない
 
 想定配置:
 

@@ -100,7 +100,7 @@
 - API GatewayでHTTP APIを公開する
 - LambdaでAI API呼び出し、タグ生成、サマリー生成、同期APIを実装する
 - DynamoDBを将来のサーバー側データ保存先とする
-- 秘密情報はSSM Parameter StoreまたはSecrets Managerで扱う
+- OpenAI APIキーはSSM Parameter Storeの `SecureString` で扱う
 - S3は将来、画像・音声・エクスポートなどが必要になった時点で追加する
 
 ---

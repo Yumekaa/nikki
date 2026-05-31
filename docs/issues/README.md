@@ -91,26 +91,29 @@
 - [x] `023-display-summary-metrics.md`
   - タグ集計、人物、感情傾向などのSummaryMetricを表示する
 
-### Phase 6: 設定とプロンプト
+### Phase 6: OpenAI接続、設定、プロンプト
 
-- [ ] `024-create-settings-screen.md`
+- [ ] `024-connect-openai-provider-to-backend.md`
+  - `POST /ai/chat` をOpenAI APIへ接続する
+
+- [ ] `025-create-settings-screen.md`
   - 設定画面を作る
 
-- [ ] `025-create-prompt-profile-management.md`
+- [ ] `026-create-prompt-profile-management.md`
   - PromptProfileを保存・選択できるようにする
 
-- [ ] `026-apply-prompt-profile-to-ai-calls.md`
+- [ ] `027-apply-prompt-profile-to-ai-calls.md`
   - AI呼び出しでPromptProfileを使う
 
 ### Phase 7: 将来の同期準備
 
-- [ ] `027-add-sync-status-fields.md`
+- [ ] `028-add-sync-status-fields.md`
   - 同期用フィールドを確認・整備する
 
-- [ ] `028-design-sync-api.md`
+- [ ] `029-design-sync-api.md`
   - `POST /sync/push` と `GET /sync/pull` を設計する
 
-- [ ] `029-implement-initial-sync-push.md`
+- [ ] `030-implement-initial-sync-push.md`
   - RoomからサーバーDBへデータを送る初期同期を実装する
 
 ---

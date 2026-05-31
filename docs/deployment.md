@@ -198,6 +198,68 @@ pnpm synth
 
 ---
 
+## OpenAI APIキーのSSM登録
+
+OpenAI Provider接続後、LambdaはAWS Systems Manager Parameter Storeの `SecureString` からOpenAI APIキーを取得します。
+
+初期のSSM parameter名:
+
+```text
+/nikki/dev/openai/api-key
+```
+
+### AWS Consoleで作成する場合
+
+1. AWS Consoleで `Systems Manager` を開く
+2. 左メニューから `Parameter Store` を開く
+3. `Create parameter` を選ぶ
+4. Nameに `/nikki/dev/openai/api-key` を入力する
+5. Typeで `SecureString` を選ぶ
+6. KMS key sourceは初期検証ではAWS managed keyを使う
+7. ValueにOpenAI APIキーを入力する
+8. `Create parameter` で作成する
+
+### AWS CLIで作成する場合
+
+OpenAI APIキーはコマンド履歴に残りやすいため、PowerShellのプロンプトで入力してから登録します。
+
+```powershell
+$openAiApiKey = Read-Host "OpenAI API key" -AsSecureString
+$plainOpenAiApiKey = [Runtime.InteropServices.Marshal]::PtrToStringBSTR(
+    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($openAiApiKey)
+)
+aws ssm put-parameter `
+  --name "/nikki/dev/openai/api-key" `
+  --type "SecureString" `
+  --value $plainOpenAiApiKey `
+  --overwrite `
+  --region ap-northeast-1
+Remove-Variable openAiApiKey
+Remove-Variable plainOpenAiApiKey
+```
+
+登録確認:
+
+```powershell
+aws ssm get-parameter `
+  --name "/nikki/dev/openai/api-key" `
+  --with-decryption `
+  --region ap-northeast-1 `
+  --query "Parameter.Name"
+```
+
+APIキーの値そのものは表示・共有しません。
+
+### 注意
+
+- `SecureString` は値をAWS KMSで暗号化します
+- parameter名は暗号化されないため、名前に秘密情報を含めません
+- 初期検証ではAWS managed key `alias/aws/ssm` を使います
+- より厳密にアクセス制御したくなったら、customer managed KMS keyを検討します
+- Lambdaには対象parameterへの `ssm:GetParameter` 権限だけを付与します
+
+---
+
 ## 初回デプロイ手順
 
 ### 1. AWS CLIの認証確認
