@@ -44,6 +44,7 @@ class RemoteAiChatRepositoryTest {
             dailyThreadId = "daily-thread-id",
             logDate = LocalDate.parse("2026-04-26"),
             promptProfileId = "chat-calm-listener",
+            systemPrompt = "カスタム基本方針",
             messages = listOf(createMessage())
         )
 
@@ -55,6 +56,7 @@ class RemoteAiChatRepositoryTest {
         assertEquals("2026-04-26", requestBody.getString("logDate"))
         assertEquals("Asia/Tokyo", requestBody.getString("timezone"))
         assertEquals("chat-calm-listener", requestBody.getString("promptProfileId"))
+        assertEquals("カスタム基本方針", requestBody.getString("systemPrompt"))
         assertEquals("message-id", requestBody.getJSONArray("messages").getJSONObject(0).getString("id"))
         assertEquals("user", requestBody.getJSONArray("messages").getJSONObject(0).getString("role"))
         assertEquals("assistant-id", result.getOrThrow().id)
@@ -77,6 +79,7 @@ class RemoteAiChatRepositoryTest {
             dailyThreadId = "daily-thread-id",
             logDate = LocalDate.parse("2026-04-26"),
             promptProfileId = "chat-friendly-default",
+            systemPrompt = "カスタム基本方針",
             messages = listOf(createMessage())
         )
 

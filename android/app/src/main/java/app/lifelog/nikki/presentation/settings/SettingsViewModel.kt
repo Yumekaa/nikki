@@ -3,6 +3,7 @@ package app.lifelog.nikki.presentation.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import app.lifelog.nikki.domain.model.PromptProfiles
 import app.lifelog.nikki.domain.repository.PromptProfileRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,11 +24,30 @@ class SettingsViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            promptProfileRepository.observeChatSystemPrompt().collect { systemPrompt ->
+                _uiState.update { state ->
+                    state.copy(chatSystemPrompt = systemPrompt)
+                }
+            }
+        }
     }
 
     fun onChatPromptProfileSelected(promptProfileId: String) {
         viewModelScope.launch {
             promptProfileRepository.saveSelectedChatPromptProfileId(promptProfileId)
+        }
+    }
+
+    fun onChatSystemPromptChange(systemPrompt: String) {
+        viewModelScope.launch {
+            promptProfileRepository.saveChatSystemPrompt(systemPrompt)
+        }
+    }
+
+    fun onResetChatSystemPromptClick() {
+        viewModelScope.launch {
+            promptProfileRepository.saveChatSystemPrompt(PromptProfiles.DefaultChatSystemPrompt)
         }
     }
 }

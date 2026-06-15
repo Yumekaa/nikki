@@ -17,9 +17,14 @@ class SharedPreferencesPromptProfileRepository(
     private val selectedChatPromptProfileId = MutableStateFlow(
         readSelectedChatPromptProfileId()
     )
+    private val chatSystemPrompt = MutableStateFlow(
+        readChatSystemPrompt()
+    )
 
     override fun observeSelectedChatPromptProfileId(): Flow<String> =
         selectedChatPromptProfileId
+
+    override fun observeChatSystemPrompt(): Flow<String> = chatSystemPrompt
 
     override suspend fun saveSelectedChatPromptProfileId(promptProfileId: String) {
         val normalizedPromptProfileId = PromptProfiles.findChatProfile(promptProfileId).id
@@ -28,6 +33,15 @@ class SharedPreferencesPromptProfileRepository(
             .putString(KEY_SELECTED_CHAT_PROMPT_PROFILE_ID, normalizedPromptProfileId)
             .apply()
         selectedChatPromptProfileId.value = normalizedPromptProfileId
+    }
+
+    override suspend fun saveChatSystemPrompt(systemPrompt: String) {
+        val normalizedSystemPrompt = systemPrompt.trim()
+        sharedPreferences
+            .edit()
+            .putString(KEY_CHAT_SYSTEM_PROMPT, normalizedSystemPrompt)
+            .apply()
+        chatSystemPrompt.value = normalizedSystemPrompt
     }
 
     private fun readSelectedChatPromptProfileId(): String {
@@ -39,8 +53,16 @@ class SharedPreferencesPromptProfileRepository(
         return PromptProfiles.findChatProfile(savedPromptProfileId).id
     }
 
+    private fun readChatSystemPrompt(): String {
+        return sharedPreferences.getString(
+            KEY_CHAT_SYSTEM_PROMPT,
+            PromptProfiles.DefaultChatSystemPrompt
+        )?.takeIf { it.isNotBlank() } ?: PromptProfiles.DefaultChatSystemPrompt
+    }
+
     private companion object {
         const val SHARED_PREFERENCES_NAME = "nikki_prompt_profile_settings"
         const val KEY_SELECTED_CHAT_PROMPT_PROFILE_ID = "selected_chat_prompt_profile_id"
+        const val KEY_CHAT_SYSTEM_PROMPT = "chat_system_prompt"
     }
 }

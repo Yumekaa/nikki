@@ -9,6 +9,7 @@ interface AiChatRepository {
         dailyThreadId: String,
         logDate: LocalDate,
         promptProfileId: String,
+        systemPrompt: String,
         messages: List<Message>
     ): Result<AiChatReply>
 }

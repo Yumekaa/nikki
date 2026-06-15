@@ -75,6 +75,24 @@ describe("chat handler", () => {
     });
   });
 
+  it("returns invalid request when system prompt is blank", async () => {
+    const response = await createChatResponse({
+      body: JSON.stringify({
+        ...createValidChatRequest(),
+        systemPrompt: " "
+      })
+    });
+
+    expect(response.statusCode).toBe(400);
+    expect(JSON.parse(response.body ?? "")).toEqual({
+      error: {
+        code: ApiErrorCode.InvalidRequest,
+        message: "Request body does not match the chat request contract.",
+        retryable: false
+      }
+    });
+  });
+
   it("returns provider error when assistant provider fails", async () => {
     const response = await createChatResponse(
       {
@@ -125,7 +143,8 @@ const createValidChatRequest = () => ({
   dailyThreadId: "daily-thread-id",
   logDate: "2026-04-26",
   timezone: "Asia/Tokyo",
-  promptProfileId: "friendly-default",
+  promptProfileId: "chat-friendly-default",
+  systemPrompt: "カスタム基本方針",
   messages: [
     {
       id: "message-id",

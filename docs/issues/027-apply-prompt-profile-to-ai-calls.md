@@ -60,5 +60,6 @@ PromptProfileを保存・選択できるようになった後、`POST /ai/chat` 
 ## 実装結果
 
 - Androidは選択中のチャット用PromptProfile IDを `POST /ai/chat` の `promptProfileId` として送る
-- Backendは `promptProfileId` に応じてOpenAI system promptを組み立てる
+- Androidは設定画面で編集したSystem Prompt本文を `POST /ai/chat` の `systemPrompt` として送る
+- Backendは `systemPrompt` を基本方針として使い、`promptProfileId` に応じた口調Instructionを加えてOpenAI system promptを組み立てる
 - 未知IDは `chat-friendly-default` へフォールバックする

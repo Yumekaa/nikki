@@ -24,6 +24,7 @@ class RemoteAiChatRepository(
         dailyThreadId: String,
         logDate: LocalDate,
         promptProfileId: String,
+        systemPrompt: String,
         messages: List<Message>
     ): Result<AiChatReply> = runCatching {
         val response = httpTransport.postJson(
@@ -32,6 +33,7 @@ class RemoteAiChatRepository(
                 dailyThreadId = dailyThreadId,
                 logDate = logDate,
                 promptProfileId = promptProfileId,
+                systemPrompt = systemPrompt,
                 messages = messages
             )
         )
@@ -47,6 +49,7 @@ class RemoteAiChatRepository(
         dailyThreadId: String,
         logDate: LocalDate,
         promptProfileId: String,
+        systemPrompt: String,
         messages: List<Message>
     ): String = JSONObject()
         .put("requestId", requestIdProvider())
@@ -54,6 +57,7 @@ class RemoteAiChatRepository(
         .put("logDate", logDate.toString())
         .put("timezone", LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)
         .put("promptProfileId", promptProfileId)
+        .put("systemPrompt", systemPrompt)
         .put(
             "messages",
             JSONArray(

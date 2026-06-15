@@ -65,7 +65,8 @@ AIチャット応答を生成します。
   "dailyThreadId": "uuid",
   "logDate": "2026-04-26",
   "timezone": "Asia/Tokyo",
-  "promptProfileId": "friendly-default",
+  "promptProfileId": "chat-friendly-default",
+  "systemPrompt": "あなたは人生ログアプリ nikki の会話相手です。...",
   "messages": [
     {
       "id": "uuid",
@@ -97,6 +98,8 @@ AIチャット応答を生成します。
 - API失敗時も保存済みのユーザ発言は消さない
 - リトライ時に二重保存しないよう、Android側でMessage IDを管理する
 - `promptProfileId` は選択中のチャット用PromptProfile IDを送る
+- `systemPrompt` は設定画面で編集されたAI応答の基本方針を送る
+- Backendは `systemPrompt` に `promptProfileId` 由来の口調Instructionを加えてOpenAIへ渡す
 - Backendは未知の `promptProfileId` を受け取った場合、`chat-friendly-default` として扱う
 
 ---

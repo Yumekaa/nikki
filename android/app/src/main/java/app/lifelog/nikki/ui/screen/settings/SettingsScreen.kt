@@ -14,10 +14,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -43,7 +45,10 @@ fun SettingsScreen(
     SettingsContent(
         selectedChatPromptProfileId = uiState.selectedChatPromptProfileId,
         chatPromptProfiles = uiState.chatPromptProfiles,
+        chatSystemPrompt = uiState.chatSystemPrompt,
         onChatPromptProfileSelected = viewModel::onChatPromptProfileSelected,
+        onChatSystemPromptChange = viewModel::onChatSystemPromptChange,
+        onResetChatSystemPromptClick = viewModel::onResetChatSystemPromptClick,
         modifier = modifier
     )
 }
@@ -53,7 +58,10 @@ fun SettingsScreen(
 fun SettingsContent(
     selectedChatPromptProfileId: String,
     chatPromptProfiles: List<PromptProfile>,
+    chatSystemPrompt: String,
     onChatPromptProfileSelected: (String) -> Unit,
+    onChatSystemPromptChange: (String) -> Unit,
+    onResetChatSystemPromptClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -84,8 +92,8 @@ fun SettingsContent(
             }
             item {
                 SettingsSectionHeader(
-                    title = "AI人格",
-                    description = "今日のチャットで使う返答方針"
+                    title = "口調",
+                    description = "今日のチャットで使う返答の温度"
                 )
             }
             items(
@@ -96,6 +104,13 @@ fun SettingsContent(
                     promptProfile = promptProfile,
                     selected = promptProfile.id == selectedChatPromptProfileId,
                     onClick = { onChatPromptProfileSelected(promptProfile.id) }
+                )
+            }
+            item {
+                SystemPromptEditor(
+                    systemPrompt = chatSystemPrompt,
+                    onSystemPromptChange = onChatSystemPromptChange,
+                    onResetClick = onResetChatSystemPromptClick
                 )
             }
             item {
@@ -173,6 +188,44 @@ private fun PromptProfileRow(
     }
 }
 
+@Composable
+private fun SystemPromptEditor(
+    systemPrompt: String,
+    onSystemPromptChange: (String) -> Unit,
+    onResetClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "基本方針",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            TextButton(onClick = onResetClick) {
+                Text(text = "初期値に戻す")
+            }
+        }
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = systemPrompt,
+            onValueChange = onSystemPromptChange,
+            minLines = 8,
+            maxLines = 16,
+            textStyle = MaterialTheme.typography.bodyMedium,
+            shape = RoundedCornerShape(8.dp)
+        )
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun SettingsContentPreview() {
@@ -180,7 +233,10 @@ private fun SettingsContentPreview() {
         SettingsContent(
             selectedChatPromptProfileId = PromptProfiles.ChatCalmListener.id,
             chatPromptProfiles = PromptProfiles.ChatProfiles,
-            onChatPromptProfileSelected = {}
+            chatSystemPrompt = PromptProfiles.DefaultChatSystemPrompt,
+            onChatPromptProfileSelected = {},
+            onChatSystemPromptChange = {},
+            onResetChatSystemPromptClick = {}
         )
     }
 }

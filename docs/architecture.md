@@ -320,7 +320,7 @@ Backend APIとの通信に使う型です。
 
 Roomの正本データではない端末内設定は、Data LayerのRepositoryでAndroidの保存APIを隠蔽します。
 
-初期のPromptProfile選択値は `SharedPreferences` に保存します。UIやPresentation Layerは `PromptProfileRepository` を通して選択中IDを読み書きし、保存方式を直接知りません。
+初期のPromptProfile選択値とチャット応答用System Prompt本文は `SharedPreferences` に保存します。UIやPresentation Layerは `PromptProfileRepository` を通して選択中IDとSystem Prompt本文を読み書きし、保存方式を直接知りません。
 
 ---
 

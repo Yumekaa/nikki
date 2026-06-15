@@ -13,9 +13,10 @@ describe("openai chat provider", () => {
     expect(messages[0]).toEqual({
       role: "system",
       content: expect.stringContaining(
-        "appliedPromptProfileId: chat-calm-listener"
+        "appliedPromptProfileId=chat-calm-listener"
       )
     });
+    expect(messages[0].content).toContain("カスタム基本方針");
     expect(messages[0].content).toContain("落ち着いた聞き役");
     expect(messages.slice(1)).toEqual([
       {
@@ -36,7 +37,18 @@ describe("openai chat provider", () => {
     });
 
     expect(messages[0].content).toContain(
-      "appliedPromptProfileId: chat-friendly-default"
+      "appliedPromptProfileId=chat-friendly-default"
+    );
+  });
+
+  it("uses default system prompt when request does not include custom prompt", () => {
+    const messages = createOpenAiMessages({
+      ...createValidChatRequest(),
+      systemPrompt: undefined
+    });
+
+    expect(messages[0].content).toContain(
+      "nikki は、ユーザーが自分だけに向けて"
     );
   });
 
@@ -93,6 +105,7 @@ const createValidChatRequest = () => ({
   logDate: "2026-04-26",
   timezone: "Asia/Tokyo",
   promptProfileId: "chat-calm-listener",
+  systemPrompt: "カスタム基本方針",
   messages: [
     {
       id: "message-id",

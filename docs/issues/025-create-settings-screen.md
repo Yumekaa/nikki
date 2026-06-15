@@ -58,4 +58,4 @@ OpenAI Provider接続後、PromptProfileや将来の同期設定など、ユー�
 ## 実装結果
 
 - 設定画面への導線はBottom Navigationに追加する
-- 初期設定画面にはAI人格の選択のみを表示する
+- 設定画面には口調選択とAI応答の基本方針編集欄を表示する

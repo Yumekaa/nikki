@@ -13,6 +13,7 @@ export type ChatRequestDto = {
   logDate: string;
   timezone: string;
   promptProfileId: string;
+  systemPrompt?: string;
   messages: ChatMessageDto[];
 };
 

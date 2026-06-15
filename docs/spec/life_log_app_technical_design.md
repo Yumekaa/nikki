@@ -69,11 +69,11 @@
 ### AI人格
 
 - AIの人格はプロンプトによって操作する
-- チャット応答では、設定画面から組み込みのPromptProfileを選択できる
-- 選択中PromptProfile IDはAndroid端末内の軽量設定として保存し、`POST /ai/chat` の `promptProfileId` に設定する
-- Backendは `promptProfileId` に応じてsystem promptを選ぶ
+- チャット応答では、設定画面から組み込みの口調Profileを選択できる
+- チャット応答では、設定画面からSystem Prompt本文を編集できる
+- 選択中PromptProfile IDとSystem Prompt本文はAndroid端末内の軽量設定として保存し、`POST /ai/chat` の `promptProfileId` と `systemPrompt` に設定する
+- Backendは `systemPrompt` を基本方針として使い、`promptProfileId` に応じた口調Instructionを追加する
 - 未知の `promptProfileId` は既定の `chat-friendly-default` にフォールバックする
-- MVPではPromptProfileのユーザ編集は実装しない
 - プロンプト本文はユーザの意図で管理するため、現時点では詳細なプロンプト仕様書を持たない
 
 ---

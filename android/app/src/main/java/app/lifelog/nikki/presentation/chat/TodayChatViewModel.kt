@@ -113,10 +113,14 @@ class TodayChatViewModel(
         val promptProfileId = promptProfileRepository
             .observeSelectedChatPromptProfileId()
             .first()
+        val systemPrompt = promptProfileRepository
+            .observeChatSystemPrompt()
+            .first()
         val assistantReplyResult = chatRepository.requestAssistantMessage(
             dailyThreadId = dailyThreadId,
             logDate = savedMessage.logDate,
             promptProfileId = promptProfileId,
+            systemPrompt = systemPrompt,
             messages = contextMessages
         )
 

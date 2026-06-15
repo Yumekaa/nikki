@@ -62,5 +62,7 @@ OpenAI Provider接続後、返答の温度感や人格を検証できるよう�
 ## 実装結果
 
 - PromptProfileは組み込み定義から選択する
-- 選択中PromptProfile IDはRoomではなく `SharedPreferences` に保存する
+- PromptProfileは口調を切り替えるために使う
+- AI応答の基本方針であるSystem Prompt本文は設定画面から編集できる
+- 選択中PromptProfile IDとSystem Prompt本文はRoomではなく `SharedPreferences` に保存する
 - 未知のPromptProfile IDはAndroid側でも既定値へ正規化する

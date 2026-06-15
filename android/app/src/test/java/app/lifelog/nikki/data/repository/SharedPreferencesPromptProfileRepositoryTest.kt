@@ -2,6 +2,7 @@ package app.lifelog.nikki.data.repository
 
 import androidx.test.core.app.ApplicationProvider
 import app.lifelog.nikki.domain.model.PromptProfileId
+import app.lifelog.nikki.domain.model.PromptProfiles
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -52,6 +53,39 @@ class SharedPreferencesPromptProfileRepositoryTest {
         val promptProfileId = repository.observeSelectedChatPromptProfileId().first()
 
         assertEquals(PromptProfileId.CHAT_FRIENDLY_DEFAULT, promptProfileId)
+    }
+
+    @Test
+    fun observeChatSystemPrompt_returnsDefaultWhenNotSaved() = runBlocking {
+        val repository = createRepository()
+
+        val systemPrompt = repository.observeChatSystemPrompt().first()
+
+        assertEquals(PromptProfiles.DefaultChatSystemPrompt, systemPrompt)
+    }
+
+    @Test
+    fun saveChatSystemPrompt_persistsPrompt() = runBlocking {
+        val repository = createRepository()
+
+        repository.saveChatSystemPrompt("カスタム基本方針")
+
+        val recreatedRepository = createRepository()
+        val systemPrompt = recreatedRepository.observeChatSystemPrompt().first()
+
+        assertEquals("カスタム基本方針", systemPrompt)
+    }
+
+    @Test
+    fun changingSelectedPromptProfile_keepsCustomSystemPrompt() = runBlocking {
+        val repository = createRepository()
+
+        repository.saveChatSystemPrompt("カスタム基本方針")
+        repository.saveSelectedChatPromptProfileId(PromptProfileId.CHAT_CALM_LISTENER)
+
+        val systemPrompt = repository.observeChatSystemPrompt().first()
+
+        assertEquals("カスタム基本方針", systemPrompt)
     }
 
     private fun createRepository(): SharedPreferencesPromptProfileRepository =
