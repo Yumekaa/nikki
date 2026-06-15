@@ -107,10 +107,10 @@
 
 ### Phase 7: タグ・サマリー生成体験
 
-- [ ] `028-connect-tag-provider-to-backend.md`
+- [x] `028-connect-tag-provider-to-backend.md`
   - `POST /ai/tags` をOpenAI APIへ接続する
 
-- [ ] `029-generate-tags-from-history-screen.md`
+- [x] `029-generate-tags-from-history-screen.md`
   - 履歴画面から日付別にタグを生成・確認できるようにする
 
 - [ ] `030-generate-daily-summaries-from-summary-screen.md`
