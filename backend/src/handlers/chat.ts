@@ -93,6 +93,8 @@ const requestAssistantText = async (
     };
   } catch (error) {
     if (isAiTimeoutError(error)) {
+      logChatAiError("timeout", error, request);
+
       return {
         ok: false,
         response: apiErrorResponse(
@@ -105,6 +107,8 @@ const requestAssistantText = async (
     }
 
     if (isAiProviderError(error) || error instanceof Error) {
+      logChatAiError("provider_error", error, request);
+
       return {
         ok: false,
         response: apiErrorResponse(
@@ -116,6 +120,8 @@ const requestAssistantText = async (
       };
     }
 
+    logChatAiError("unknown_error", error, request);
+
     return {
       ok: false,
       response: apiErrorResponse(
@@ -126,6 +132,25 @@ const requestAssistantText = async (
       )
     };
   }
+};
+
+const logChatAiError = (
+  errorType: "timeout" | "provider_error" | "unknown_error",
+  error: unknown,
+  request: ChatRequestDto
+) => {
+  console.error(
+    JSON.stringify({
+      event: "chat_ai_response_failed",
+      errorType,
+      errorName: error instanceof Error ? error.name : typeof error,
+      errorMessage: error instanceof Error ? error.message : undefined,
+      requestId: request.requestId,
+      logDate: request.logDate,
+      promptProfileId: request.promptProfileId,
+      model: openAiConfig.model
+    })
+  );
 };
 
 type ChatRequestParseResult =
