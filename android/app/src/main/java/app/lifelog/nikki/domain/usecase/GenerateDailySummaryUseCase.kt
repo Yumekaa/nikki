@@ -33,16 +33,26 @@ class GenerateDailySummaryUseCase(
         limitDays: Int = DEFAULT_RECENT_MISSING_LIMIT_DAYS,
         now: Instant = nowProvider()
     ): List<Summary> {
-        val latestCompletedLogDate = latestCompletedLogDate(now)
-
-        return (0 until limitDays)
-            .map { latestCompletedLogDate.minusDays(it.toLong()) }
+        return getRecentCompletedLogDates(
+            limitDays = limitDays,
+            now = now
+        )
             .mapNotNull { targetLogDate ->
                 generateForLogDateIfNeeded(
                     targetLogDate = targetLogDate,
                     generatedAt = now
                 )
             }
+    }
+
+    fun getRecentCompletedLogDates(
+        limitDays: Int = DEFAULT_RECENT_MISSING_LIMIT_DAYS,
+        now: Instant = nowProvider()
+    ): List<LocalDate> {
+        val latestCompletedLogDate = latestCompletedLogDate(now)
+
+        return (0 until limitDays)
+            .map { latestCompletedLogDate.minusDays(it.toLong()) }
     }
 
     suspend fun generateForLogDateIfNeeded(

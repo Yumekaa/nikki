@@ -116,7 +116,7 @@
 - [x] `030-generate-daily-summaries-from-summary-screen.md`
   - サマリー画面から未生成の日次サマリーをまとめて生成できるようにする
 
-- [ ] `031-generate-missing-tags-before-summary.md`
+- [x] `031-generate-missing-tags-before-summary.md`
   - サマリー生成前に対象日の未生成タグも生成する
 
 ### Phase 8: チャット文脈強化

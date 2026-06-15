@@ -38,6 +38,7 @@ import app.lifelog.nikki.presentation.settings.SettingsViewModelFactory
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
 import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
+import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
 import app.lifelog.nikki.ui.screen.settings.SettingsScreen
@@ -99,6 +100,16 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase by lazy {
+        GenerateDailySummariesWithTagsUseCase(
+            messageRepository = messageRepository,
+            summaryRepository = summaryRepository,
+            tagRepository = tagRepository,
+            tagGenerationRepository = tagGenerationRepository,
+            generateDailySummaryUseCase = generateDailySummaryUseCase
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -125,7 +136,7 @@ class MainActivity : ComponentActivity() {
                     factory = SummaryListViewModelFactory(
                         summaryRepository = summaryRepository,
                         summaryMetricRepository = summaryMetricRepository,
-                        generateDailySummaryUseCase = generateDailySummaryUseCase
+                        generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase
                     )
                 )
                 val settingsViewModel: SettingsViewModel = viewModel(

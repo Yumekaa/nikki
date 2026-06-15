@@ -9,7 +9,7 @@ import app.lifelog.nikki.domain.model.SummaryMetric
 import app.lifelog.nikki.domain.model.SummaryType
 import app.lifelog.nikki.domain.repository.SummaryMetricRepository
 import app.lifelog.nikki.domain.repository.SummaryRepository
-import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
+import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import java.text.DecimalFormat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 class SummaryListViewModel(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
-    private val generateDailySummaryUseCase: GenerateDailySummaryUseCase
+    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SummaryListUiState())
     val uiState: StateFlow<SummaryListUiState> = _uiState
@@ -46,22 +46,22 @@ class SummaryListViewModel(
                 state.copy(
                     dailySummaryGeneration = DailySummaryGenerationUiState(
                         isGenerating = true,
-                        message = "日次サマリー生成中..."
+                        message = "タグと日次サマリー生成中..."
                     )
                 )
             }
 
             runCatching {
-                generateDailySummaryUseCase.generateRecentMissingSummaries()
+                generateDailySummariesWithTagsUseCase.generateRecentMissingSummariesWithTags()
             }.fold(
-                onSuccess = { summaries ->
+                onSuccess = { result ->
                     _uiState.update { state ->
                         state.copy(
                             dailySummaryGeneration = DailySummaryGenerationUiState(
-                                message = if (summaries.isEmpty()) {
+                                message = if (result.generatedSummaryCount == 0) {
                                     "生成対象の日次サマリーはありません"
                                 } else {
-                                    "日次サマリーを${summaries.size}件生成しました"
+                                    "タグ${result.generatedTagCount}件、日次サマリー${result.generatedSummaryCount}件を生成しました"
                                 }
                             )
                         )
@@ -71,7 +71,7 @@ class SummaryListViewModel(
                     _uiState.update { state ->
                         state.copy(
                             dailySummaryGeneration = DailySummaryGenerationUiState(
-                                message = "日次サマリー生成に失敗しました",
+                                message = "タグまたは日次サマリー生成に失敗しました",
                                 isError = true
                             )
                         )
@@ -159,7 +159,7 @@ class SummaryListViewModel(
 class SummaryListViewModelFactory(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
-    private val generateDailySummaryUseCase: GenerateDailySummaryUseCase
+    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -167,7 +167,7 @@ class SummaryListViewModelFactory(
             return SummaryListViewModel(
                 summaryRepository = summaryRepository,
                 summaryMetricRepository = summaryMetricRepository,
-                generateDailySummaryUseCase = generateDailySummaryUseCase
+                generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase
             ) as T
         }
 
