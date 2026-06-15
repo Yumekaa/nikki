@@ -53,7 +53,7 @@ AndroidからAWS上のLambdaへ到達する疎通は確認できたため、次�
 - [x] OpenAI API失敗時に `AI_PROVIDER_ERROR` または `AI_TIMEOUT` を返す
 - [x] Backend unit testを追加・更新する
 - [x] `pnpm lint`、`pnpm build`、`pnpm test`、`pnpm synth` を実行する
-- [ ] CDK deploy後にAndroidから本物のAI応答を確認する
+- [x] CDK deploy後にAndroidから本物のAI応答を確認する
 
 ## 受け入れ条件
 
@@ -63,7 +63,7 @@ AndroidからAWS上のLambdaへ到達する疎通は確認できたため、次�
 - [x] OpenAI APIエラー時、共通エラー形式でレスポンスが返る
 - [x] OpenAI APIエラー時もAndroid側のユーザ発言保存仕様を壊さない
 - [x] CDK synth結果にChatFunctionのSSM読み取り権限が含まれる
-- [ ] Androidから返信不要OFFで送信したとき、仮文言ではないAI応答が保存・表示される
+- [x] Androidから返信不要OFFで送信したとき、仮文言ではないAI応答が保存・表示される
 
 ## 確認方法
 
@@ -89,8 +89,9 @@ AndroidからAWS上のLambdaへ到達する疎通は確認できたため、次�
 - ChatFunctionの初期modelは `gpt-5.4-mini` とする
 - ChatFunctionのtimeoutは15秒のままとする
 - OpenAI API呼び出し側のtimeoutは12秒とする
+- SSM Parameter StoreのOpenAI APIキーは、ChatFunctionと同じ `ap-northeast-1` に作成する
+- 2026-06-15にAndroidエミュレーターから返信不要OFFで送信し、OpenAI由来の応答が保存・表示されることを確認した
 
 ## 未決事項
 
 - 初期プロンプト本文の最終文言
-- CDK deploy後のAndroid実機確認

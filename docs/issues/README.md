@@ -93,7 +93,7 @@
 
 ### Phase 6: OpenAI接続、設定、プロンプト
 
-- [ ] `024-connect-openai-provider-to-backend.md`
+- [x] `024-connect-openai-provider-to-backend.md`
   - `POST /ai/chat` をOpenAI APIへ接続する
 
 - [ ] `025-create-settings-screen.md`
