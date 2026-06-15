@@ -26,15 +26,19 @@ import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.data.repository.RoomSummaryMetricRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
 import app.lifelog.nikki.data.repository.RoomTagRepository
+import app.lifelog.nikki.data.repository.SharedPreferencesPromptProfileRepository
 import app.lifelog.nikki.debug.DebugDemoDataSeeder
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
 import app.lifelog.nikki.presentation.history.DateHistoryViewModelFactory
+import app.lifelog.nikki.presentation.settings.SettingsViewModel
+import app.lifelog.nikki.presentation.settings.SettingsViewModelFactory
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
+import app.lifelog.nikki.ui.screen.settings.SettingsScreen
 import app.lifelog.nikki.ui.screen.summary.SummaryListScreen
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import kotlinx.coroutines.launch
@@ -76,6 +80,10 @@ class MainActivity : ComponentActivity() {
             ?.let { baseUrl -> RemoteAiChatRepository(baseUrl) }
     }
 
+    private val promptProfileRepository: SharedPreferencesPromptProfileRepository by lazy {
+        SharedPreferencesPromptProfileRepository(applicationContext)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -87,6 +95,7 @@ class MainActivity : ComponentActivity() {
                 val todayChatViewModel: TodayChatViewModel = viewModel(
                     factory = TodayChatViewModelFactory(
                         messageRepository = messageRepository,
+                        promptProfileRepository = promptProfileRepository,
                         aiChatRepository = aiChatRepository
                     )
                 )
@@ -102,11 +111,17 @@ class MainActivity : ComponentActivity() {
                         summaryMetricRepository = summaryMetricRepository
                     )
                 )
+                val settingsViewModel: SettingsViewModel = viewModel(
+                    factory = SettingsViewModelFactory(
+                        promptProfileRepository = promptProfileRepository
+                    )
+                )
 
                 NikkiApp(
                     todayChatViewModel = todayChatViewModel,
                     dateHistoryViewModel = dateHistoryViewModel,
-                    summaryListViewModel = summaryListViewModel
+                    summaryListViewModel = summaryListViewModel,
+                    settingsViewModel = settingsViewModel
                 )
             }
         }
@@ -119,7 +134,8 @@ private enum class NikkiDestination(
 ) {
     Today(label = "今日", shortLabel = "今"),
     History(label = "履歴", shortLabel = "履"),
-    Summary(label = "サマリー", shortLabel = "要")
+    Summary(label = "サマリー", shortLabel = "要"),
+    Settings(label = "設定", shortLabel = "設")
 }
 
 @Composable
@@ -127,6 +143,7 @@ private fun NikkiApp(
     todayChatViewModel: TodayChatViewModel,
     dateHistoryViewModel: DateHistoryViewModel,
     summaryListViewModel: SummaryListViewModel,
+    settingsViewModel: SettingsViewModel,
     modifier: Modifier = Modifier
 ) {
     var selectedDestination by rememberSaveable {
@@ -167,6 +184,12 @@ private fun NikkiApp(
             )
             NikkiDestination.Summary -> SummaryListScreen(
                 viewModel = summaryListViewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+            NikkiDestination.Settings -> SettingsScreen(
+                viewModel = settingsViewModel,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

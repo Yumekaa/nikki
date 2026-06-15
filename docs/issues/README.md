@@ -96,13 +96,13 @@
 - [x] `024-connect-openai-provider-to-backend.md`
   - `POST /ai/chat` をOpenAI APIへ接続する
 
-- [ ] `025-create-settings-screen.md`
+- [x] `025-create-settings-screen.md`
   - 設定画面を作る
 
-- [ ] `026-create-prompt-profile-management.md`
+- [x] `026-create-prompt-profile-management.md`
   - PromptProfileを保存・選択できるようにする
 
-- [ ] `027-apply-prompt-profile-to-ai-calls.md`
+- [x] `027-apply-prompt-profile-to-ai-calls.md`
   - AI呼び出しでPromptProfileを使う
 
 ### Phase 7: 将来の同期準備

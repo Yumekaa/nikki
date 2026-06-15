@@ -9,17 +9,20 @@ import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.repository.AiChatRepository
 import app.lifelog.nikki.domain.repository.MessageRepository
+import app.lifelog.nikki.domain.repository.PromptProfileRepository
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TodayChatViewModel(
     private val messageRepository: MessageRepository,
+    private val promptProfileRepository: PromptProfileRepository,
     private val aiChatRepository: AiChatRepository? = null
 ) : ViewModel() {
     private val logDate: LocalDate = LocalDate.now(
@@ -107,9 +110,13 @@ class TodayChatViewModel(
         }
 
         val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
+        val promptProfileId = promptProfileRepository
+            .observeSelectedChatPromptProfileId()
+            .first()
         val assistantReplyResult = chatRepository.requestAssistantMessage(
             dailyThreadId = dailyThreadId,
             logDate = savedMessage.logDate,
+            promptProfileId = promptProfileId,
             messages = contextMessages
         )
 
@@ -147,6 +154,7 @@ class TodayChatViewModel(
 
 class TodayChatViewModelFactory(
     private val messageRepository: MessageRepository,
+    private val promptProfileRepository: PromptProfileRepository,
     private val aiChatRepository: AiChatRepository? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
@@ -154,6 +162,7 @@ class TodayChatViewModelFactory(
         if (modelClass.isAssignableFrom(TodayChatViewModel::class.java)) {
             return TodayChatViewModel(
                 messageRepository = messageRepository,
+                promptProfileRepository = promptProfileRepository,
                 aiChatRepository = aiChatRepository
             ) as T
         }

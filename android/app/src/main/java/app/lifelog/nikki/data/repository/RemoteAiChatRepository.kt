@@ -6,7 +6,6 @@ import app.lifelog.nikki.domain.model.AiChatReply
 import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
-import app.lifelog.nikki.domain.model.PromptProfileId
 import app.lifelog.nikki.domain.repository.AiChatRepository
 import java.time.Instant
 import java.time.LocalDate
@@ -24,6 +23,7 @@ class RemoteAiChatRepository(
     override suspend fun requestAssistantMessage(
         dailyThreadId: String,
         logDate: LocalDate,
+        promptProfileId: String,
         messages: List<Message>
     ): Result<AiChatReply> = runCatching {
         val response = httpTransport.postJson(
@@ -31,6 +31,7 @@ class RemoteAiChatRepository(
             body = buildRequestBody(
                 dailyThreadId = dailyThreadId,
                 logDate = logDate,
+                promptProfileId = promptProfileId,
                 messages = messages
             )
         )
@@ -45,13 +46,14 @@ class RemoteAiChatRepository(
     private fun buildRequestBody(
         dailyThreadId: String,
         logDate: LocalDate,
+        promptProfileId: String,
         messages: List<Message>
     ): String = JSONObject()
         .put("requestId", requestIdProvider())
         .put("dailyThreadId", dailyThreadId)
         .put("logDate", logDate.toString())
         .put("timezone", LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)
-        .put("promptProfileId", PromptProfileId.CHAT_FRIENDLY_DEFAULT)
+        .put("promptProfileId", promptProfileId)
         .put(
             "messages",
             JSONArray(

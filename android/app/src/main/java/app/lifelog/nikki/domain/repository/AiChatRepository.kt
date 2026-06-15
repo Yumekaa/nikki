@@ -8,6 +8,7 @@ interface AiChatRepository {
     suspend fun requestAssistantMessage(
         dailyThreadId: String,
         logDate: LocalDate,
+        promptProfileId: String,
         messages: List<Message>
     ): Result<AiChatReply>
 }

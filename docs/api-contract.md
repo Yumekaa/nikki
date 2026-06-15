@@ -96,6 +96,8 @@ AIチャット応答を生成します。
 - Android側はユーザ発言をRoomに保存してからこのAPIを呼ぶ
 - API失敗時も保存済みのユーザ発言は消さない
 - リトライ時に二重保存しないよう、Android側でMessage IDを管理する
+- `promptProfileId` は選択中のチャット用PromptProfile IDを送る
+- Backendは未知の `promptProfileId` を受け取った場合、`chat-friendly-default` として扱う
 
 ---
 

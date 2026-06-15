@@ -30,17 +30,17 @@ OpenAI Provider接続後、返答の温度感や人格を検証できるよう�
 
 ## 実装タスク
 
-- [ ] PromptProfileのDomain Modelを追加する
-- [ ] 保存方式を決める
-- [ ] 初期PromptProfileを追加する
-- [ ] 選択中PromptProfileを保存する
-- [ ] 設定画面にPromptProfile選択UIを追加する
+- [x] PromptProfileのDomain Modelを追加する
+- [x] 保存方式を決める
+- [x] 初期PromptProfileを追加する
+- [x] 選択中PromptProfileを保存する
+- [x] 設定画面にPromptProfile選択UIを追加する
 
 ## 受け入れ条件
 
-- [ ] PromptProfileを選択できる
-- [ ] アプリ再起動後も選択が維持される
-- [ ] 初期PromptProfileが未設定時の既定値になる
+- [x] PromptProfileを選択できる
+- [x] アプリ再起動後も選択が維持される
+- [x] 初期PromptProfileが未設定時の既定値になる
 
 ## 確認方法
 
@@ -57,4 +57,10 @@ OpenAI Provider接続後、返答の温度感や人格を検証できるよう�
 
 ## 未決事項
 
-- PromptProfileをRoomで持つか、DataStore相当の軽量設定で持つか
+- なし
+
+## 実装結果
+
+- PromptProfileは組み込み定義から選択する
+- 選択中PromptProfile IDはRoomではなく `SharedPreferences` に保存する
+- 未知のPromptProfile IDはAndroid側でも既定値へ正規化する

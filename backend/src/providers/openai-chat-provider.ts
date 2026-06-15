@@ -1,4 +1,4 @@
-import { MessageRole } from "../domain/index.js";
+import { getChatPromptProfile, MessageRole } from "../domain/index.js";
 import type { ChatRequestDto } from "../dto/chat.js";
 import { AiProviderError, AiTimeoutError } from "./ai-provider-error.js";
 
@@ -88,16 +88,19 @@ export const createOpenAiMessages = (
   ...request.messages.map(toOpenAiChatMessage)
 ];
 
-const createSystemPrompt = (request: ChatRequestDto) =>
-  [
+const createSystemPrompt = (request: ChatRequestDto) => {
+  const promptProfile = getChatPromptProfile(request.promptProfileId);
+
+  return [
     "あなたは人生ログアプリ nikki の会話相手です。",
-    "ユーザーの日常ログを受け止め、短く自然な日本語で返答してください。",
-    "大げさな助言よりも、記録を続けやすくなる一言や質問を優先してください。",
+    ...promptProfile.systemInstructions,
     "医療、法律、金融など専門判断が必要な内容では断定を避けてください。",
     `logDate: ${request.logDate}`,
     `timezone: ${request.timezone}`,
-    `promptProfileId: ${request.promptProfileId}`
+    `promptProfileId: ${request.promptProfileId}`,
+    `appliedPromptProfileId: ${promptProfile.id}`
   ].join("\n");
+};
 
 const toOpenAiChatMessage = (
   message: ChatRequestDto["messages"][number]

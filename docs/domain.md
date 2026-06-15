@@ -172,7 +172,9 @@ AI人格や生成方針を表す設定です。
 
 チャット応答、タグ生成、サマリー生成などのAI処理は、PromptProfileを参照して実行します。
 
-初期はフレンドリーなデフォルト人格を用意します。将来的にはユーザが編集・切り替えできるようにします。
+初期はチャット応答用のPromptProfileを複数用意し、ユーザが設定画面から選択できるようにします。
+
+MVPではPromptProfileの編集は行わず、アプリに組み込まれた定義から選択します。選択中のPromptProfile IDは端末内の軽量設定として保存し、AI呼び出し時にBackendへ渡します。
 
 ### Sync Status
 
@@ -259,6 +261,8 @@ MVPでは認証を実装しないため、`ownerId: String = "local"` を使い�
 ### PromptProfile ID
 
 - 初期チャット応答: `chat-friendly-default`
+- 静かな聞き役チャット応答: `chat-calm-listener`
+- 軽く楽しいチャット応答: `chat-playful-spark`
 - タグ生成: `tag-default`
 - サマリー生成: `summary-friendly-default`
 

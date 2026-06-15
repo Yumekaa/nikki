@@ -28,17 +28,17 @@ PromptProfileを保存・選択できるようになった後、`POST /ai/chat` 
 
 ## 実装タスク
 
-- [ ] AndroidのAIチャットリクエストへ選択中PromptProfile IDを反映する
-- [ ] BackendにPromptProfile定義を追加する
-- [ ] ChatFunctionでPromptProfileに応じたプロンプトを作る
-- [ ] 未知ID時の既定値またはエラー方針を決める
-- [ ] テストを追加する
+- [x] AndroidのAIチャットリクエストへ選択中PromptProfile IDを反映する
+- [x] BackendにPromptProfile定義を追加する
+- [x] ChatFunctionでPromptProfileに応じたプロンプトを作る
+- [x] 未知ID時の既定値またはエラー方針を決める
+- [x] テストを追加する
 
 ## 受け入れ条件
 
-- [ ] 選択中PromptProfile IDがBackendへ送られる
-- [ ] BackendがPromptProfileに応じたプロンプトを使う
-- [ ] 未知IDでも安全に失敗または既定値へフォールバックする
+- [x] 選択中PromptProfile IDがBackendへ送られる
+- [x] BackendがPromptProfileに応じたプロンプトを使う
+- [x] 未知IDでも安全に失敗または既定値へフォールバックする
 
 ## 確認方法
 
@@ -55,4 +55,10 @@ PromptProfileを保存・選択できるようになった後、`POST /ai/chat` 
 
 ## 未決事項
 
-- 未知PromptProfile IDを400にするか既定値に戻すか
+- なし
+
+## 実装結果
+
+- Androidは選択中のチャット用PromptProfile IDを `POST /ai/chat` の `promptProfileId` として送る
+- Backendは `promptProfileId` に応じてOpenAI system promptを組み立てる
+- 未知IDは `chat-friendly-default` へフォールバックする

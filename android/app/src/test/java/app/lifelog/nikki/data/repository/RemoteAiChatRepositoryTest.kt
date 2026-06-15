@@ -43,17 +43,18 @@ class RemoteAiChatRepositoryTest {
         val result = repository.requestAssistantMessage(
             dailyThreadId = "daily-thread-id",
             logDate = LocalDate.parse("2026-04-26"),
+            promptProfileId = "chat-calm-listener",
             messages = listOf(createMessage())
         )
 
         assertTrue(result.isSuccess)
         assertEquals("https://example.com/ai/chat", transport.postedUrl)
-        val requestBody = JSONObject(transport.postedBody)
+        val requestBody = JSONObject(requireNotNull(transport.postedBody))
         assertEquals("request-id", requestBody.getString("requestId"))
         assertEquals("daily-thread-id", requestBody.getString("dailyThreadId"))
         assertEquals("2026-04-26", requestBody.getString("logDate"))
         assertEquals("Asia/Tokyo", requestBody.getString("timezone"))
-        assertEquals("chat-friendly-default", requestBody.getString("promptProfileId"))
+        assertEquals("chat-calm-listener", requestBody.getString("promptProfileId"))
         assertEquals("message-id", requestBody.getJSONArray("messages").getJSONObject(0).getString("id"))
         assertEquals("user", requestBody.getJSONArray("messages").getJSONObject(0).getString("role"))
         assertEquals("assistant-id", result.getOrThrow().id)
@@ -75,6 +76,7 @@ class RemoteAiChatRepositoryTest {
         val result = repository.requestAssistantMessage(
             dailyThreadId = "daily-thread-id",
             logDate = LocalDate.parse("2026-04-26"),
+            promptProfileId = "chat-friendly-default",
             messages = listOf(createMessage())
         )
 

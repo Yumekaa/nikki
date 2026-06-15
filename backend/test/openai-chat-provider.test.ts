@@ -10,9 +10,13 @@ describe("openai chat provider", () => {
   it("creates OpenAI messages from chat request", () => {
     const messages = createOpenAiMessages(createValidChatRequest());
 
-    expect(messages[0]).toMatchObject({
-      role: "system"
+    expect(messages[0]).toEqual({
+      role: "system",
+      content: expect.stringContaining(
+        "appliedPromptProfileId: chat-calm-listener"
+      )
     });
+    expect(messages[0].content).toContain("落ち着いた聞き役");
     expect(messages.slice(1)).toEqual([
       {
         role: "user",
@@ -23,6 +27,17 @@ describe("openai chat provider", () => {
         content: "それはいい日だね。"
       }
     ]);
+  });
+
+  it("falls back to default prompt profile for unknown profile id", () => {
+    const messages = createOpenAiMessages({
+      ...createValidChatRequest(),
+      promptProfileId: "unknown-profile"
+    });
+
+    expect(messages[0].content).toContain(
+      "appliedPromptProfileId: chat-friendly-default"
+    );
   });
 
   it("returns assistant text from OpenAI response", async () => {
@@ -77,7 +92,7 @@ const createValidChatRequest = () => ({
   dailyThreadId: "daily-thread-id",
   logDate: "2026-04-26",
   timezone: "Asia/Tokyo",
-  promptProfileId: "friendly-default",
+  promptProfileId: "chat-calm-listener",
   messages: [
     {
       id: "message-id",
