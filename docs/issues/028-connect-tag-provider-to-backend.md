@@ -23,6 +23,7 @@
 - `POST /ai/tags` からOpenAI APIを呼び出すProviderを追加する
 - OpenAI APIキー取得は既存のSSM Parameter Store実装を再利用する
 - タグ生成用のプロンプトをBackendに追加する
+- 既存タグ候補を参照し、できるだけ既存タグを再利用する生成方針にする
 - OpenAI応答を `GeneratedTagDto[]` へ変換する
 - タグ生成失敗時に共通エラー形式を返す
 - Backend単体テストを追加・更新する
@@ -39,6 +40,7 @@
 
 - [ ] タグ生成Providerの配置を決める
 - [ ] タグ生成用system promptを定義する
+- [ ] 既存タグ候補を優先し、新規タグ最大3個までにするルールをpromptへ反映する
 - [ ] OpenAI応答のJSON schemaまたはパース方針を決める
 - [ ] `POST /ai/tags` handlerからProviderを呼ぶ
 - [ ] AI providerエラーを共通エラー形式へ変換する
@@ -49,6 +51,8 @@
 
 - [ ] 有効な `POST /ai/tags` リクエストで、ログ内容に応じたタグ候補が返る
 - [ ] 返却タグに `name`、`normalizedName`、`messageIds`、`confidence` が含まれる
+- [ ] 既存タグ候補がある場合、意味が合うものは既存タグ名で返る
+- [ ] 1回の生成で新規タグ相当のタグが最大3個に抑えられる
 - [ ] OpenAI APIキーがコードやAndroidに直書きされない
 - [ ] OpenAI API失敗時、共通エラー形式でレスポンスが返る
 - [ ] 既存のAPI契約テストが通る
@@ -69,6 +73,6 @@
 
 ## 未決事項
 
-- タグ数の上限
 - タグ名に `#` を含めるかBackendで正規化するか
 - confidenceの算出方針
+- 既存タグ候補が空の場合の初期タグ生成方針

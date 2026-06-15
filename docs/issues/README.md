@@ -119,15 +119,20 @@
 - [ ] `031-generate-missing-tags-before-summary.md`
   - サマリー生成前に対象日の未生成タグも生成する
 
-### Phase 8: 将来の同期準備
+### Phase 8: チャット文脈強化
 
-- [ ] `032-add-sync-status-fields.md`
+- [ ] `032-add-past-context-to-chat-response.md`
+  - チャット応答で、当日の全Messageに加えて直近サマリーと頻出タグを参照する
+
+### Phase 9: 将来の同期準備
+
+- [ ] `033-add-sync-status-fields.md`
   - 同期用フィールドを確認・整備する
 
-- [ ] `033-design-sync-api.md`
+- [ ] `034-design-sync-api.md`
   - `POST /sync/push` と `GET /sync/pull` を設計する
 
-- [ ] `034-implement-initial-sync-push.md`
+- [ ] `035-implement-initial-sync-push.md`
   - RoomからサーバーDBへデータを送る初期同期を実装する
 
 ---
@@ -151,3 +156,11 @@
 ## 未決事項
 
 - Phaseごとのリリース単位
+
+## 将来候補
+
+- 長期Memoryとユーザープロフィール
+  - AIがユーザーの継続的な傾向、よく出るテーマ、好み、苦手な状況などを圧縮して保存する
+  - ユーザー自身が、AIに記憶された自分のプロフィールを後から見られるようにする
+  - チャット応答やサマリー生成で参照し、毎回初対面のような応答になることを避ける
+  - MVPでは実装しない。保存形式、更新タイミング、編集/削除UI、プライバシー方針を別イシューで設計する

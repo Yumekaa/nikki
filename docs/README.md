@@ -20,6 +20,10 @@
   - 詳細設計メモ
   - データ保存、Room、バックエンド、AI処理、サマリー生成タイミングなどを書く
 
+- `docs/spec/summary_generation_format.md`
+  - サマリー生成フォーマット仕様
+  - 日次・週次・月次サマリーでAIが生成するセクション、抽出ルール、出力形式を書く
+
 ### 設計・ルール
 
 - `docs/domain.md`
@@ -92,6 +96,7 @@
 
 - 必須: `docs/spec/life_log_app_spec.md`
 - 実装方式に関わる場合のみ: `docs/spec/life_log_app_technical_design.md`
+- サマリー生成内容に関わる場合のみ: `docs/spec/summary_generation_format.md`
 - 用語が増える場合のみ: `docs/domain.md`
 
 ### 設計判断を確認・変更するとき

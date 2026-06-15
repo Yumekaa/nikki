@@ -74,7 +74,31 @@ AIチャット応答を生成します。
       "text": "今日飲んだフラペチーノが美味しかった",
       "createdAt": "2026-04-26T22:30:00+09:00"
     }
-  ]
+  ],
+  "context": {
+    "recentDailySummaries": [
+      {
+        "periodStartDate": "2026-04-25",
+        "periodEndDate": "2026-04-25",
+        "body": "昨日は作業環境の見直しと日記アプリの仕様検討が中心だった。",
+        "aiComment": "地味だけど、後から効いてくる整備の日でした。"
+      }
+    ],
+    "recentWeeklySummaries": [
+      {
+        "periodStartDate": "2026-04-20",
+        "periodEndDate": "2026-04-26",
+        "body": "個人開発と学習の話題が多い週だった。",
+        "aiComment": "作る話になると文章が少し元気になる週でした。"
+      }
+    ],
+    "frequentTags": [
+      {
+        "name": "#個人開発",
+        "usageCount": 8
+      }
+    ]
+  }
 }
 ```
 
@@ -101,6 +125,12 @@ AIチャット応答を生成します。
 - `systemPrompt` は設定画面で編集されたAI応答の基本方針を送る
 - Backendは `systemPrompt` に `promptProfileId` 由来の口調Instructionを加えてOpenAIへ渡す
 - Backendは未知の `promptProfileId` を受け取った場合、`chat-friendly-default` として扱う
+- `messages` には、同一 `logDate` のMessageを全件、`createdAt` 昇順で送る
+- `context.recentDailySummaries` には、直近3日分の日次サマリーを最大3件送る
+- `context.recentWeeklySummaries` には、直近1件の週次サマリーを最大1件送る
+- `context.frequentTags` には、直近14日間の頻出タグ上位10件を送る
+- `context` は、過去の生Messageを大量に送らず、AI応答の初対面感を減らすための圧縮済み文脈として扱う
+- 長期Memoryやユーザープロフィールは、このAPI契約にはまだ含めない
 
 ---
 
@@ -123,6 +153,14 @@ AIチャット応答を生成します。
       "createdAt": "2026-04-26T22:30:00+09:00"
     }
   ],
+  "existingTags": [
+    {
+      "name": "#おいしい発見",
+      "normalizedName": "おいしい発見",
+      "usageCount": 12,
+      "lastUsedLogDate": "2026-04-20"
+    }
+  ],
   "promptProfileId": "tag-default"
 }
 ```
@@ -141,6 +179,16 @@ AIチャット応答を生成します。
   ]
 }
 ```
+
+### 仕様
+
+- Backendは、可能な限り `existingTags` からタグを選ぶ
+- 既存タグでは表現しづらい観点がある場合だけ、新規タグを返してよい
+- 1回のレスポンスで返すタグは最大5個を目安にする
+- 1回のレスポンスで新規作成相当のタグは最大3個までにする
+- 同じ意味のタグや表記ゆれを複数返さない
+- Androidは、タグ生成時に頻出タグや最近使ったタグを `existingTags` として渡す
+- `existingTags` の取得件数や選び方は実装イシューで確定する
 
 ---
 
@@ -191,10 +239,28 @@ AIチャット応答を生成します。
         "rank": 1
       }
     ],
+    "highlights": [
+      {
+        "highlightType": "memorable_quote",
+        "title": "今日の印象的な発言",
+        "body": "「まず動くところまで持っていこう」",
+        "sourceMessageIds": ["uuid"],
+        "rank": 1
+      }
+    ],
     "generatedAt": "2026-04-27T04:10:00+09:00"
   }
 }
 ```
+
+### 仕様
+
+- `metrics` は、数値、割合、ランキング、推移として扱える集計値を返す
+- `highlights` は、印象的な発言、行動ログ、AIが見つけたパターン、名言・迷言など、読んで面白い切り抜きを返す
+- 日次・週次・月次で、返す `metrics` と `highlights` の重点は変えてよい
+- サマリー本文、AIコメント、ハイライト本文には、必要に応じて絵文字や軽い見出しを含めてよい
+- `highlights` の詳細な型、保存形式、Android側のRoom schemaは実装イシューで確定する
+- 日次・週次・月次サマリーの生成セクションと抽出ルールは `docs/spec/summary_generation_format.md` に従う
 
 ---
 
