@@ -12,7 +12,15 @@ export type TagGenerationRequestDto = {
   dailyThreadId: string;
   logDate: string;
   messages: TagMessageDto[];
+  existingTags?: ExistingTagDto[];
   promptProfileId: string;
+};
+
+export type ExistingTagDto = {
+  name: string;
+  normalizedName: string;
+  usageCount?: number;
+  lastUsedLogDate?: string;
 };
 
 export type GeneratedTagDto = {

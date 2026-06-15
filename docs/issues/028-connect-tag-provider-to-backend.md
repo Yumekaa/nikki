@@ -38,29 +38,35 @@
 
 ## 実装タスク
 
-- [ ] タグ生成Providerの配置を決める
-- [ ] タグ生成用system promptを定義する
-- [ ] 既存タグ候補を優先し、新規タグ最大3個までにするルールをpromptへ反映する
-- [ ] OpenAI応答のJSON schemaまたはパース方針を決める
-- [ ] `POST /ai/tags` handlerからProviderを呼ぶ
-- [ ] AI providerエラーを共通エラー形式へ変換する
-- [ ] Backend unit testを追加・更新する
-- [ ] `pnpm format:check`、`pnpm lint`、`pnpm build`、`pnpm test` を実行する
+- [x] タグ生成Providerの配置を決める
+- [x] タグ生成用system promptを定義する
+- [x] 既存タグ候補を優先し、新規タグ最大3個までにするルールをpromptへ反映する
+- [x] OpenAI応答のJSON schemaまたはパース方針を決める
+- [x] `POST /ai/tags` handlerからProviderを呼ぶ
+- [x] AI providerエラーを共通エラー形式へ変換する
+- [x] Backend unit testを追加・更新する
+- [x] `pnpm format:check`、`pnpm lint`、`pnpm build`、`pnpm test` を実行する
 
 ## 受け入れ条件
 
-- [ ] 有効な `POST /ai/tags` リクエストで、ログ内容に応じたタグ候補が返る
-- [ ] 返却タグに `name`、`normalizedName`、`messageIds`、`confidence` が含まれる
-- [ ] 既存タグ候補がある場合、意味が合うものは既存タグ名で返る
-- [ ] 1回の生成で新規タグ相当のタグが最大3個に抑えられる
-- [ ] OpenAI APIキーがコードやAndroidに直書きされない
-- [ ] OpenAI API失敗時、共通エラー形式でレスポンスが返る
-- [ ] 既存のAPI契約テストが通る
+- [x] 有効な `POST /ai/tags` リクエストで、ログ内容に応じたタグ候補が返る
+- [x] 返却タグに `name`、`normalizedName`、`messageIds`、`confidence` が含まれる
+- [x] 既存タグ候補がある場合、意味が合うものは既存タグ名で返る
+- [x] 1回の生成で新規タグ相当のタグが最大3個に抑えられる
+- [x] OpenAI APIキーがコードやAndroidに直書きされない
+- [x] OpenAI API失敗時、共通エラー形式でレスポンスが返る
+- [x] 既存のAPI契約テストが通る
 
 ## 確認方法
 
 1. `backend` で `pnpm format:check`、`pnpm lint`、`pnpm build`、`pnpm test` を実行する
+   - 実行済み: `pnpm format:check`
+   - 実行済み: `pnpm lint`
+   - 実行済み: `pnpm build`
+   - 実行済み: `pnpm test`
+   - 結果: 成功
 2. デプロイ後、手動で `POST /ai/tags` を呼び、固定 `#ログ` ではないタグが返ることを確認する
+   - 未実行: デプロイはユーザーが手動で行う
 
 ## 影響範囲
 
