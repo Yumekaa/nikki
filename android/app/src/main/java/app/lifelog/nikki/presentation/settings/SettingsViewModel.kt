@@ -27,7 +27,10 @@ class SettingsViewModel(
         viewModelScope.launch {
             promptProfileRepository.observeChatSystemPrompt().collect { systemPrompt ->
                 _uiState.update { state ->
-                    state.copy(chatSystemPrompt = systemPrompt)
+                    state.copy(
+                        savedChatSystemPrompt = systemPrompt,
+                        draftChatSystemPrompt = systemPrompt
+                    )
                 }
             }
         }
@@ -40,14 +43,25 @@ class SettingsViewModel(
     }
 
     fun onChatSystemPromptChange(systemPrompt: String) {
-        viewModelScope.launch {
-            promptProfileRepository.saveChatSystemPrompt(systemPrompt)
+        _uiState.update { state ->
+            state.copy(draftChatSystemPrompt = systemPrompt)
         }
     }
 
     fun onResetChatSystemPromptClick() {
+        _uiState.update { state ->
+            state.copy(draftChatSystemPrompt = PromptProfiles.DefaultChatSystemPrompt)
+        }
+    }
+
+    fun onSaveChatSystemPromptClick() {
+        val systemPrompt = _uiState.value.draftChatSystemPrompt
+        if (systemPrompt.isBlank()) {
+            return
+        }
+
         viewModelScope.launch {
-            promptProfileRepository.saveChatSystemPrompt(PromptProfiles.DefaultChatSystemPrompt)
+            promptProfileRepository.saveChatSystemPrompt(systemPrompt)
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -45,10 +46,13 @@ fun SettingsScreen(
     SettingsContent(
         selectedChatPromptProfileId = uiState.selectedChatPromptProfileId,
         chatPromptProfiles = uiState.chatPromptProfiles,
-        chatSystemPrompt = uiState.chatSystemPrompt,
+        draftChatSystemPrompt = uiState.draftChatSystemPrompt,
+        hasUnsavedChatSystemPrompt = uiState.hasUnsavedChatSystemPrompt,
+        canSaveChatSystemPrompt = uiState.canSaveChatSystemPrompt,
         onChatPromptProfileSelected = viewModel::onChatPromptProfileSelected,
         onChatSystemPromptChange = viewModel::onChatSystemPromptChange,
         onResetChatSystemPromptClick = viewModel::onResetChatSystemPromptClick,
+        onSaveChatSystemPromptClick = viewModel::onSaveChatSystemPromptClick,
         modifier = modifier
     )
 }
@@ -58,10 +62,13 @@ fun SettingsScreen(
 fun SettingsContent(
     selectedChatPromptProfileId: String,
     chatPromptProfiles: List<PromptProfile>,
-    chatSystemPrompt: String,
+    draftChatSystemPrompt: String,
+    hasUnsavedChatSystemPrompt: Boolean,
+    canSaveChatSystemPrompt: Boolean,
     onChatPromptProfileSelected: (String) -> Unit,
     onChatSystemPromptChange: (String) -> Unit,
     onResetChatSystemPromptClick: () -> Unit,
+    onSaveChatSystemPromptClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -108,9 +115,12 @@ fun SettingsContent(
             }
             item {
                 SystemPromptEditor(
-                    systemPrompt = chatSystemPrompt,
+                    systemPrompt = draftChatSystemPrompt,
+                    hasUnsavedChanges = hasUnsavedChatSystemPrompt,
+                    canSave = canSaveChatSystemPrompt,
                     onSystemPromptChange = onChatSystemPromptChange,
-                    onResetClick = onResetChatSystemPromptClick
+                    onResetClick = onResetChatSystemPromptClick,
+                    onSaveClick = onSaveChatSystemPromptClick
                 )
             }
             item {
@@ -191,8 +201,11 @@ private fun PromptProfileRow(
 @Composable
 private fun SystemPromptEditor(
     systemPrompt: String,
+    hasUnsavedChanges: Boolean,
+    canSave: Boolean,
     onSystemPromptChange: (String) -> Unit,
     onResetClick: () -> Unit,
+    onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -214,6 +227,15 @@ private fun SystemPromptEditor(
                 Text(text = "初期値に戻す")
             }
         }
+        Text(
+            text = if (hasUnsavedChanges) "未保存の変更あり" else "保存済み",
+            style = MaterialTheme.typography.bodySmall,
+            color = if (hasUnsavedChanges) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = systemPrompt,
@@ -223,6 +245,18 @@ private fun SystemPromptEditor(
             textStyle = MaterialTheme.typography.bodyMedium,
             shape = RoundedCornerShape(8.dp)
         )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Button(
+                enabled = canSave,
+                shape = RoundedCornerShape(8.dp),
+                onClick = onSaveClick
+            ) {
+                Text(text = "保存")
+            }
+        }
     }
 }
 
@@ -233,10 +267,13 @@ private fun SettingsContentPreview() {
         SettingsContent(
             selectedChatPromptProfileId = PromptProfiles.ChatCalmListener.id,
             chatPromptProfiles = PromptProfiles.ChatProfiles,
-            chatSystemPrompt = PromptProfiles.DefaultChatSystemPrompt,
+            draftChatSystemPrompt = PromptProfiles.DefaultChatSystemPrompt,
+            hasUnsavedChatSystemPrompt = false,
+            canSaveChatSystemPrompt = false,
             onChatPromptProfileSelected = {},
             onChatSystemPromptChange = {},
-            onResetChatSystemPromptClick = {}
+            onResetChatSystemPromptClick = {},
+            onSaveChatSystemPromptClick = {}
         )
     }
 }

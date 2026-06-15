@@ -70,7 +70,7 @@
 
 - AIの人格はプロンプトによって操作する
 - チャット応答では、設定画面から組み込みの口調Profileを選択できる
-- チャット応答では、設定画面からSystem Prompt本文を編集できる
+- チャット応答では、設定画面からSystem Prompt本文を下書き編集し、保存ボタンで反映できる
 - 選択中PromptProfile IDとSystem Prompt本文はAndroid端末内の軽量設定として保存し、`POST /ai/chat` の `promptProfileId` と `systemPrompt` に設定する
 - Backendは `systemPrompt` を基本方針として使い、`promptProfileId` に応じた口調Instructionを追加する
 - 未知の `promptProfileId` は既定の `chat-friendly-default` にフォールバックする
