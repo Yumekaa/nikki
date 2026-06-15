@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +60,7 @@ fun DateHistoryScreen(
         selectedItem = uiState.selectedItem,
         onDateSelected = viewModel::onDateSelected,
         onBackToList = viewModel::onBackToList,
+        onGenerateTagsClick = viewModel::onGenerateTagsClick,
         modifier = modifier
     )
 }
@@ -68,6 +72,7 @@ fun DateHistoryContent(
     selectedItem: DateHistoryDetailUi?,
     onDateSelected: (LocalDate) -> Unit,
     onBackToList: () -> Unit,
+    onGenerateTagsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -96,6 +101,7 @@ fun DateHistoryContent(
         if (selectedItem != null) {
             DateHistoryDetailContent(
                 selectedItem = selectedItem,
+                onGenerateTagsClick = onGenerateTagsClick,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
@@ -138,6 +144,7 @@ fun DateHistoryContent(
 @Composable
 private fun DateHistoryDetailContent(
     selectedItem: DateHistoryDetailUi,
+    onGenerateTagsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -154,6 +161,12 @@ private fun DateHistoryDetailContent(
                 color = MaterialTheme.colorScheme.onBackground
             )
         }
+        item {
+            HistoryTagGenerationPanel(
+                selectedItem = selectedItem,
+                onGenerateTagsClick = onGenerateTagsClick
+            )
+        }
         items(
             items = selectedItem.messages,
             key = { it.id }
@@ -162,6 +175,64 @@ private fun DateHistoryDetailContent(
         }
         item {
             Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun HistoryTagGenerationPanel(
+    selectedItem: DateHistoryDetailUi,
+    onGenerateTagsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "タグ",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Button(
+                onClick = onGenerateTagsClick,
+                enabled = !selectedItem.tagGeneration.isGenerating
+            ) {
+                Text(text = "タグ生成")
+            }
+        }
+        if (selectedItem.tags.isNotEmpty()) {
+            HistoryTagRow(tags = selectedItem.tags)
+        } else {
+            Text(
+                text = "まだタグはありません",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        selectedItem.tagGeneration.message?.let { message ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (selectedItem.tagGeneration.isGenerating) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp))
+                }
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selectedItem.tagGeneration.isError) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
         }
     }
 }
@@ -316,7 +387,8 @@ private fun DateHistoryContentPreview() {
             ),
             selectedItem = null,
             onDateSelected = {},
-            onBackToList = {}
+            onBackToList = {},
+            onGenerateTagsClick = {}
         )
     }
 }
@@ -343,7 +415,8 @@ private fun DateHistoryDetailContentPreview() {
                 )
             ),
             onDateSelected = {},
-            onBackToList = {}
+            onBackToList = {},
+            onGenerateTagsClick = {}
         )
     }
 }

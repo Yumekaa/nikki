@@ -17,5 +17,13 @@ data class DateHistoryItemUi(
 
 data class DateHistoryDetailUi(
     val logDate: LocalDate,
-    val messages: List<TodayChatMessageUi>
+    val messages: List<TodayChatMessageUi>,
+    val tags: List<String> = emptyList(),
+    val tagGeneration: TagGenerationUiState = TagGenerationUiState()
+)
+
+data class TagGenerationUiState(
+    val isGenerating: Boolean = false,
+    val message: String? = null,
+    val isError: Boolean = false
 )

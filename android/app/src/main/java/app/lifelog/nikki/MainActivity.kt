@@ -22,6 +22,7 @@ import androidx.room.Room
 import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
+import app.lifelog.nikki.data.repository.RemoteTagGenerationRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.data.repository.RoomSummaryMetricRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
@@ -80,6 +81,12 @@ class MainActivity : ComponentActivity() {
             ?.let { baseUrl -> RemoteAiChatRepository(baseUrl) }
     }
 
+    private val tagGenerationRepository: RemoteTagGenerationRepository? by lazy {
+        BuildConfig.NIKKI_API_BASE_URL
+            .takeIf { it.isNotBlank() }
+            ?.let { baseUrl -> RemoteTagGenerationRepository(baseUrl) }
+    }
+
     private val promptProfileRepository: SharedPreferencesPromptProfileRepository by lazy {
         SharedPreferencesPromptProfileRepository(applicationContext)
     }
@@ -102,7 +109,8 @@ class MainActivity : ComponentActivity() {
                 val dateHistoryViewModel: DateHistoryViewModel = viewModel(
                     factory = DateHistoryViewModelFactory(
                         messageRepository = messageRepository,
-                        tagRepository = tagRepository
+                        tagRepository = tagRepository,
+                        tagGenerationRepository = tagGenerationRepository
                     )
                 )
                 val summaryListViewModel: SummaryListViewModel = viewModel(

@@ -131,6 +131,29 @@ class RoomTagRepositoryTest {
         assertEquals(listOf("#カフェ", "#散歩"), actual)
     }
 
+    @Test
+    fun getExistingTagCandidates_returnsFrequentRecentTags() = runBlocking {
+        database.dailyThreadDao().insert(createDailyThread())
+        database.messageDao().insert(createMessage(id = "message-1"))
+        database.messageDao().insert(createMessage(id = "message-2"))
+        database.tagDao().insert(createTag(id = "tag-cafe", name = "#カフェ"))
+        database.tagDao().insert(createTag(id = "tag-walk", name = "#散歩"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-1", tagId = "tag-cafe"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-2", tagId = "tag-cafe"))
+        database.messageTagDao().insert(createMessageTag(messageId = "message-2", tagId = "tag-walk"))
+
+        val actual = repository.getExistingTagCandidates(
+            startLogDate = LocalDate.parse("2026-04-20"),
+            endLogDate = LocalDate.parse("2026-04-27"),
+            limit = 10
+        )
+
+        assertEquals(listOf("#カフェ", "#散歩"), actual.map { it.name })
+        assertEquals(listOf(2, 1), actual.map { it.usageCount })
+        assertEquals("カフェ", actual.first().normalizedName)
+        assertEquals(LocalDate.parse("2026-04-27"), actual.first().lastUsedLogDate)
+    }
+
     private fun createDailyThread(): DailyThreadEntity = DailyThreadEntity(
         id = "daily-thread-1",
         ownerId = OwnerDefaults.LOCAL_OWNER_ID,

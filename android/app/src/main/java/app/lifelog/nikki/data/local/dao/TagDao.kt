@@ -51,4 +51,35 @@ interface TagDao {
         """
     )
     suspend fun findByLogDate(ownerId: String, logDate: String): List<TagEntity>
+
+    @Query(
+        """
+        SELECT tags.name AS name,
+            COUNT(*) AS usageCount,
+            MAX(messages.logDate) AS lastUsedLogDate
+        FROM tags
+        INNER JOIN message_tags ON message_tags.tagId = tags.id
+        INNER JOIN messages ON messages.id = message_tags.messageId
+        WHERE messages.ownerId = :ownerId
+            AND messages.logDate BETWEEN :startLogDate AND :endLogDate
+            AND messages.deletedAtEpochMillis IS NULL
+            AND tags.deletedAtEpochMillis IS NULL
+            AND message_tags.deletedAtEpochMillis IS NULL
+        GROUP BY tags.id, tags.name
+        ORDER BY usageCount DESC, lastUsedLogDate DESC, tags.name ASC
+        LIMIT :limit
+        """
+    )
+    suspend fun findExistingTagCandidates(
+        ownerId: String,
+        startLogDate: String,
+        endLogDate: String,
+        limit: Int
+    ): List<ExistingTagCandidateRow>
 }
+
+data class ExistingTagCandidateRow(
+    val name: String,
+    val usageCount: Long,
+    val lastUsedLogDate: String?
+)

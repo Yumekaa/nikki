@@ -38,24 +38,24 @@
 
 ## 実装タスク
 
-- [ ] `TagGenerationRepository` のDomain interfaceを追加する
-- [ ] `RemoteTagGenerationRepository` を追加する
-- [ ] 履歴詳細UIにタグ表示とタグ生成ボタンを追加する
-- [ ] `DateHistoryViewModel` から対象日のMessageでタグ生成を呼ぶ
-- [ ] 既存タグ候補を取得してタグ生成APIへ渡す
-- [ ] 生成タグを `TagRepository.saveGeneratedTags` で保存する
-- [ ] 生成状態を `DateHistoryUiState` に追加する
-- [ ] Android unit testを追加・更新する
+- [x] `TagGenerationRepository` のDomain interfaceを追加する
+- [x] `RemoteTagGenerationRepository` を追加する
+- [x] 履歴詳細UIにタグ表示とタグ生成ボタンを追加する
+- [x] `DateHistoryViewModel` から対象日のMessageでタグ生成を呼ぶ
+- [x] 既存タグ候補を取得してタグ生成APIへ渡す
+- [x] 生成タグを `TagRepository.saveGeneratedTags` で保存する
+- [x] 生成状態を `DateHistoryUiState` に追加する
+- [x] Android unit testを追加・更新する
 
 ## 受け入れ条件
 
-- [ ] 履歴詳細で日付単位のタグ生成ボタンを押せる
-- [ ] 生成中であることが画面上で分かる
-- [ ] 生成成功後、保存済みタグが履歴画面に表示される
-- [ ] タグ生成APIへ既存タグ候補が渡される
-- [ ] 対象日のMessageがない場合は生成しない
-- [ ] 生成失敗時も既存ログや既存タグが失われない
-- [ ] 同じタグや紐づけが重複保存されない
+- [x] 履歴詳細で日付単位のタグ生成ボタンを押せる
+- [x] 生成中であることが画面上で分かる
+- [x] 生成成功後、保存済みタグが履歴画面に表示される
+- [x] タグ生成APIへ既存タグ候補が渡される
+- [x] 対象日のMessageがない場合は生成しない
+- [x] 生成失敗時も既存ログや既存タグが失われない
+- [x] 同じタグや紐づけが重複保存されない
 
 ## 確認方法
 
@@ -74,6 +74,6 @@
 
 ## 未決事項
 
-- 生成済み判定を「タグが1つでもある日」とするか「Message単位で未タグがある日」とするか
-- タグ生成ボタンを履歴一覧にも出すか
-- 既存タグ候補を頻出上位、最近使用、または両方から何件送るか
+- 生成済みでも手動再生成は可能とする。重複保存はRoom側で防ぐ。
+- タグ生成ボタンは履歴詳細のみとする。
+- 既存タグ候補は、対象日を含む直近14日間から使用回数順・最終使用日順で最大10件送る。

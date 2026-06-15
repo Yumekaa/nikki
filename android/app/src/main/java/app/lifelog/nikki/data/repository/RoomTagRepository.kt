@@ -4,6 +4,7 @@ import app.lifelog.nikki.data.local.dao.MessageTagDao
 import app.lifelog.nikki.data.local.dao.TagDao
 import app.lifelog.nikki.data.local.entity.MessageTagEntity
 import app.lifelog.nikki.data.local.entity.TagEntity
+import app.lifelog.nikki.domain.model.ExistingTagCandidate
 import app.lifelog.nikki.domain.model.GeneratedTag
 import app.lifelog.nikki.domain.model.SyncStatus
 import app.lifelog.nikki.domain.repository.TagRepository
@@ -41,6 +42,26 @@ class RoomTagRepository(
             ownerId = ownerId,
             logDate = logDate.toString()
         ).map { it.name }
+
+    override suspend fun getExistingTagCandidates(
+        startLogDate: LocalDate,
+        endLogDate: LocalDate,
+        limit: Int,
+        ownerId: String
+    ): List<ExistingTagCandidate> =
+        tagDao.findExistingTagCandidates(
+            ownerId = ownerId,
+            startLogDate = startLogDate.toString(),
+            endLogDate = endLogDate.toString(),
+            limit = limit
+        ).map { row ->
+            ExistingTagCandidate(
+                name = row.name,
+                normalizedName = row.name.trim().removePrefix("#"),
+                usageCount = row.usageCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                lastUsedLogDate = row.lastUsedLogDate?.let(LocalDate::parse)
+            )
+        }
 
     private suspend fun getOrCreateTag(
         ownerId: String,
