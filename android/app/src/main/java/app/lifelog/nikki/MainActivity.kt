@@ -37,6 +37,7 @@ import app.lifelog.nikki.presentation.settings.SettingsViewModel
 import app.lifelog.nikki.presentation.settings.SettingsViewModelFactory
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
+import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
 import app.lifelog.nikki.ui.screen.settings.SettingsScreen
@@ -91,6 +92,13 @@ class MainActivity : ComponentActivity() {
         SharedPreferencesPromptProfileRepository(applicationContext)
     }
 
+    private val generateDailySummaryUseCase: GenerateDailySummaryUseCase by lazy {
+        GenerateDailySummaryUseCase(
+            messageRepository = messageRepository,
+            summaryRepository = summaryRepository
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -116,7 +124,8 @@ class MainActivity : ComponentActivity() {
                 val summaryListViewModel: SummaryListViewModel = viewModel(
                     factory = SummaryListViewModelFactory(
                         summaryRepository = summaryRepository,
-                        summaryMetricRepository = summaryMetricRepository
+                        summaryMetricRepository = summaryMetricRepository,
+                        generateDailySummaryUseCase = generateDailySummaryUseCase
                     )
                 )
                 val settingsViewModel: SettingsViewModel = viewModel(

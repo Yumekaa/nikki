@@ -23,6 +23,32 @@ class GenerateDailySummaryUseCase(
     suspend fun generatePreviousDayIfNeeded(now: Instant = nowProvider()): Summary? {
         val targetLogDate = previousDayTargetLogDate(now) ?: return null
 
+        return generateForLogDateIfNeeded(
+            targetLogDate = targetLogDate,
+            generatedAt = now
+        )
+    }
+
+    suspend fun generateRecentMissingSummaries(
+        limitDays: Int = DEFAULT_RECENT_MISSING_LIMIT_DAYS,
+        now: Instant = nowProvider()
+    ): List<Summary> {
+        val latestCompletedLogDate = latestCompletedLogDate(now)
+
+        return (0 until limitDays)
+            .map { latestCompletedLogDate.minusDays(it.toLong()) }
+            .mapNotNull { targetLogDate ->
+                generateForLogDateIfNeeded(
+                    targetLogDate = targetLogDate,
+                    generatedAt = now
+                )
+            }
+    }
+
+    suspend fun generateForLogDateIfNeeded(
+        targetLogDate: LocalDate,
+        generatedAt: Instant = nowProvider()
+    ): Summary? {
         if (summaryRepository.getSummariesByPeriod(
                 summaryType = SummaryType.DAILY,
                 periodStartLogDate = targetLogDate,
@@ -38,7 +64,6 @@ class GenerateDailySummaryUseCase(
             return null
         }
 
-        val generatedAt = now
         val summary = Summary(
             id = idProvider(),
             summaryType = SummaryType.DAILY,
@@ -68,6 +93,19 @@ class GenerateDailySummaryUseCase(
         }
     }
 
+    private fun latestCompletedLogDate(now: Instant): LocalDate {
+        val localNow = ZonedDateTime.ofInstant(now, zoneId)
+        val boundaryHour = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES / MINUTES_PER_HOUR
+        val boundaryMinute = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES % MINUTES_PER_HOUR
+        val todayBoundary = localNow.toLocalDate().atTime(boundaryHour, boundaryMinute).atZone(zoneId)
+
+        return if (localNow.isBefore(todayBoundary)) {
+            localNow.toLocalDate().minusDays(2)
+        } else {
+            localNow.toLocalDate().minusDays(1)
+        }
+    }
+
     private fun createLocalDailySummaryBody(messages: List<Message>): String {
         val userTexts = messages
             .filter { it.text.isNotBlank() }
@@ -78,5 +116,6 @@ class GenerateDailySummaryUseCase(
 
     private companion object {
         const val MINUTES_PER_HOUR = 60
+        const val DEFAULT_RECENT_MISSING_LIMIT_DAYS = 5
     }
 }

@@ -113,7 +113,7 @@
 - [x] `029-generate-tags-from-history-screen.md`
   - 履歴画面から日付別にタグを生成・確認できるようにする
 
-- [ ] `030-generate-daily-summaries-from-summary-screen.md`
+- [x] `030-generate-daily-summaries-from-summary-screen.md`
   - サマリー画面から未生成の日次サマリーをまとめて生成できるようにする
 
 - [ ] `031-generate-missing-tags-before-summary.md`

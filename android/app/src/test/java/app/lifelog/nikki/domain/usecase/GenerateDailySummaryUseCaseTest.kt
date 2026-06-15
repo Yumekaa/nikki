@@ -94,6 +94,67 @@ class GenerateDailySummaryUseCaseTest {
         assertEquals(emptyList<Summary>(), summaryRepository.savedSummaries)
     }
 
+    @Test
+    fun generateRecentMissingSummaries_generatesMissingSummariesForLastFiveCompletedDays() = runBlocking {
+        val summaryRepository = FakeSummaryRepository(
+            existingSummaries = listOf(
+                createSummary(
+                    id = "summary-existing",
+                    logDate = LocalDate.parse("2026-04-24")
+                )
+            )
+        )
+        val useCase = createUseCase(
+            messageRepository = FakeMessageRepository(
+                messagesByLogDate = mapOf(
+                    LocalDate.parse("2026-04-26") to listOf(createMessage(id = "message-26")),
+                    LocalDate.parse("2026-04-25") to listOf(createMessage(id = "message-25")),
+                    LocalDate.parse("2026-04-24") to listOf(createMessage(id = "message-24")),
+                    LocalDate.parse("2026-04-23") to listOf(createMessage(id = "message-23")),
+                    LocalDate.parse("2026-04-22") to listOf(createMessage(id = "message-22")),
+                    LocalDate.parse("2026-04-21") to listOf(createMessage(id = "message-21"))
+                )
+            ),
+            summaryRepository = summaryRepository
+        )
+
+        val actual = useCase.generateRecentMissingSummaries(
+            now = Instant.parse("2026-04-26T19:00:00Z")
+        )
+
+        assertEquals(
+            listOf(
+                LocalDate.parse("2026-04-26"),
+                LocalDate.parse("2026-04-25"),
+                LocalDate.parse("2026-04-23"),
+                LocalDate.parse("2026-04-22")
+            ),
+            actual.map { it.periodStartLogDate }
+        )
+        assertEquals(4, summaryRepository.savedSummaries.size)
+    }
+
+    @Test
+    fun generateRecentMissingSummaries_usesPreviousCompletedLogDateBeforeBoundary() = runBlocking {
+        val summaryRepository = FakeSummaryRepository()
+        val useCase = createUseCase(
+            messageRepository = FakeMessageRepository(
+                messagesByLogDate = mapOf(
+                    LocalDate.parse("2026-04-25") to listOf(createMessage(id = "message-25")),
+                    LocalDate.parse("2026-04-26") to listOf(createMessage(id = "message-26"))
+                )
+            ),
+            summaryRepository = summaryRepository
+        )
+
+        val actual = useCase.generateRecentMissingSummaries(
+            limitDays = 1,
+            now = Instant.parse("2026-04-26T18:59:00Z")
+        )
+
+        assertEquals(listOf(LocalDate.parse("2026-04-25")), actual.map { it.periodStartLogDate })
+    }
+
     private fun createUseCase(
         messageRepository: MessageRepository,
         summaryRepository: SummaryRepository
@@ -104,8 +165,8 @@ class GenerateDailySummaryUseCaseTest {
         nowProvider = { Instant.parse("2026-04-26T19:00:00Z") }
     )
 
-    private fun createMessage(): Message = Message(
-        id = "message-1",
+    private fun createMessage(id: String = "message-1"): Message = Message(
+        id = id,
         dailyThreadId = "daily-thread-1",
         logDate = LocalDate.parse("2026-04-26"),
         role = MessageRole.USER,
@@ -116,11 +177,14 @@ class GenerateDailySummaryUseCaseTest {
         updatedAt = Instant.parse("2026-04-26T13:30:00Z")
     )
 
-    private fun createSummary(): Summary = Summary(
-        id = "summary-existing",
+    private fun createSummary(
+        id: String = "summary-existing",
+        logDate: LocalDate = LocalDate.parse("2026-04-26")
+    ): Summary = Summary(
+        id = id,
         summaryType = SummaryType.DAILY,
-        periodStartLogDate = LocalDate.parse("2026-04-26"),
-        periodEndLogDate = LocalDate.parse("2026-04-26"),
+        periodStartLogDate = logDate,
+        periodEndLogDate = logDate,
         body = "Existing summary",
         aiComment = null,
         promptProfileId = "summary-friendly-default",
@@ -183,7 +247,7 @@ private class FakeSummaryRepository(
         periodStartLogDate: LocalDate,
         periodEndLogDate: LocalDate,
         ownerId: String
-    ): List<Summary> = existingSummaries.filter {
+    ): List<Summary> = (existingSummaries + savedSummaries).filter {
         it.summaryType == summaryType &&
             it.periodStartLogDate == periodStartLogDate &&
             it.periodEndLogDate == periodEndLogDate

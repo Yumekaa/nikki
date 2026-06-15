@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -31,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.lifelog.nikki.presentation.summary.DailySummaryGenerationUiState
 import app.lifelog.nikki.presentation.summary.SummaryListItemUi
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
@@ -52,7 +55,9 @@ fun SummaryListScreen(
     if (selectedItem == null) {
         SummaryListContent(
             items = uiState.items,
+            dailySummaryGeneration = uiState.dailySummaryGeneration,
             onSummarySelected = viewModel::onSummarySelected,
+            onGenerateDailySummariesClick = viewModel::onGenerateDailySummariesClick,
             modifier = modifier
         )
     } else {
@@ -68,7 +73,9 @@ fun SummaryListScreen(
 @Composable
 fun SummaryListContent(
     items: List<SummaryListItemUi>,
+    dailySummaryGeneration: DailySummaryGenerationUiState,
     onSummarySelected: (String) -> Unit,
+    onGenerateDailySummariesClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -81,42 +88,95 @@ fun SummaryListContent(
                         style = MaterialTheme.typography.titleLarge
                     )
                 },
+                actions = {
+                    TextButton(
+                        onClick = onGenerateDailySummariesClick,
+                        enabled = !dailySummaryGeneration.isGenerating
+                    ) {
+                        Text(text = "日次生成")
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
             )
         }
     ) { innerPadding ->
-        if (items.isEmpty()) {
-            EmptySummaryState(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 24.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
+            SummaryGenerationStatus(
+                dailySummaryGeneration = dailySummaryGeneration,
+                modifier = Modifier.padding(horizontal = 16.dp)
             )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            if (items.isEmpty()) {
+                EmptySummaryState(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    item {
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
+                    items(
+                        items = items,
+                        key = { it.id }
+                    ) { item ->
+                        SummaryRow(
+                            item = item,
+                            onClick = { onSummarySelected(item.id) }
+                        )
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SummaryGenerationStatus(
+    dailySummaryGeneration: DailySummaryGenerationUiState,
+    modifier: Modifier = Modifier
+) {
+    dailySummaryGeneration.message?.let { message ->
+        Surface(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                item {
-                    Spacer(modifier = Modifier.height(4.dp))
+                if (dailySummaryGeneration.isGenerating) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp))
                 }
-                items(
-                    items = items,
-                    key = { it.id }
-                ) { item ->
-                    SummaryRow(
-                        item = item,
-                        onClick = { onSummarySelected(item.id) }
-                    )
-                }
-                item {
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (dailySummaryGeneration.isError) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
             }
         }
     }
@@ -409,7 +469,9 @@ private fun SummaryListContentPreview() {
                     )
                 )
             ),
-            onSummarySelected = {}
+            dailySummaryGeneration = DailySummaryGenerationUiState(),
+            onSummarySelected = {},
+            onGenerateDailySummariesClick = {}
         )
     }
 }

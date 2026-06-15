@@ -9,6 +9,7 @@ import app.lifelog.nikki.domain.model.SummaryMetric
 import app.lifelog.nikki.domain.model.SummaryType
 import app.lifelog.nikki.domain.repository.SummaryMetricRepository
 import app.lifelog.nikki.domain.repository.SummaryRepository
+import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
 import java.text.DecimalFormat
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,8 @@ import kotlinx.coroutines.launch
 
 class SummaryListViewModel(
     private val summaryRepository: SummaryRepository,
-    private val summaryMetricRepository: SummaryMetricRepository
+    private val summaryMetricRepository: SummaryMetricRepository,
+    private val generateDailySummaryUseCase: GenerateDailySummaryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SummaryListUiState())
     val uiState: StateFlow<SummaryListUiState> = _uiState
@@ -27,7 +29,7 @@ class SummaryListViewModel(
             summaryRepository.observeSummariesByType(SummaryType.DAILY).collect { summaries ->
                 _uiState.update { state ->
                     val items = summaries.map { it.toSummaryListItemUi() }
-                    SummaryListUiState(
+                    state.copy(
                         items = items,
                         selectedItem = state.selectedItem?.let { selected ->
                             items.firstOrNull { it.id == selected.id }
@@ -35,6 +37,47 @@ class SummaryListViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun onGenerateDailySummariesClick() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    dailySummaryGeneration = DailySummaryGenerationUiState(
+                        isGenerating = true,
+                        message = "日次サマリー生成中..."
+                    )
+                )
+            }
+
+            runCatching {
+                generateDailySummaryUseCase.generateRecentMissingSummaries()
+            }.fold(
+                onSuccess = { summaries ->
+                    _uiState.update { state ->
+                        state.copy(
+                            dailySummaryGeneration = DailySummaryGenerationUiState(
+                                message = if (summaries.isEmpty()) {
+                                    "生成対象の日次サマリーはありません"
+                                } else {
+                                    "日次サマリーを${summaries.size}件生成しました"
+                                }
+                            )
+                        )
+                    }
+                },
+                onFailure = {
+                    _uiState.update { state ->
+                        state.copy(
+                            dailySummaryGeneration = DailySummaryGenerationUiState(
+                                message = "日次サマリー生成に失敗しました",
+                                isError = true
+                            )
+                        )
+                    }
+                }
+            )
         }
     }
 
@@ -115,14 +158,16 @@ class SummaryListViewModel(
 
 class SummaryListViewModelFactory(
     private val summaryRepository: SummaryRepository,
-    private val summaryMetricRepository: SummaryMetricRepository
+    private val summaryMetricRepository: SummaryMetricRepository,
+    private val generateDailySummaryUseCase: GenerateDailySummaryUseCase
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         if (modelClass.isAssignableFrom(SummaryListViewModel::class.java)) {
             return SummaryListViewModel(
                 summaryRepository = summaryRepository,
-                summaryMetricRepository = summaryMetricRepository
+                summaryMetricRepository = summaryMetricRepository,
+                generateDailySummaryUseCase = generateDailySummaryUseCase
             ) as T
         }
 

@@ -4,7 +4,8 @@ import java.time.LocalDate
 
 data class SummaryListUiState(
     val items: List<SummaryListItemUi> = emptyList(),
-    val selectedItem: SummaryListItemUi? = null
+    val selectedItem: SummaryListItemUi? = null,
+    val dailySummaryGeneration: DailySummaryGenerationUiState = DailySummaryGenerationUiState()
 )
 
 data class SummaryListItemUi(
@@ -25,4 +26,10 @@ data class SummaryMetricGroupUi(
 data class SummaryMetricItemUi(
     val label: String,
     val valueText: String
+)
+
+data class DailySummaryGenerationUiState(
+    val isGenerating: Boolean = false,
+    val message: String? = null,
+    val isError: Boolean = false
 )
