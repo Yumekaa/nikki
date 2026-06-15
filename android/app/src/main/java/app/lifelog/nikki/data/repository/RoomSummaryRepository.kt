@@ -30,6 +30,18 @@ class RoomSummaryRepository(
         periodEndLogDate = periodEndLogDate.toString()
     ).map { it.toDomain() }
 
+    override suspend fun getRecentSummariesByType(
+        summaryType: String,
+        beforeLogDate: LocalDate,
+        limit: Int,
+        ownerId: String
+    ): List<Summary> = summaryDao.findRecentBySummaryType(
+        ownerId = ownerId,
+        summaryType = summaryType,
+        beforeLogDate = beforeLogDate.toString(),
+        limit = limit
+    ).map { it.toDomain() }
+
     override fun observeSummariesByType(
         summaryType: String,
         ownerId: String

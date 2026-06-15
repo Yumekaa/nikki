@@ -37,6 +37,7 @@ import app.lifelog.nikki.presentation.settings.SettingsViewModel
 import app.lifelog.nikki.presentation.settings.SettingsViewModelFactory
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
+import app.lifelog.nikki.domain.usecase.BuildChatContextUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
@@ -110,6 +111,13 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val buildChatContextUseCase: BuildChatContextUseCase by lazy {
+        BuildChatContextUseCase(
+            summaryRepository = summaryRepository,
+            tagRepository = tagRepository
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
@@ -122,7 +130,8 @@ class MainActivity : ComponentActivity() {
                     factory = TodayChatViewModelFactory(
                         messageRepository = messageRepository,
                         promptProfileRepository = promptProfileRepository,
-                        aiChatRepository = aiChatRepository
+                        aiChatRepository = aiChatRepository,
+                        buildChatContextUseCase = buildChatContextUseCase
                     )
                 )
                 val dateHistoryViewModel: DateHistoryViewModel = viewModel(

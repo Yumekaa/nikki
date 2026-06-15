@@ -40,24 +40,24 @@ AIチャット応答で、当日の会話履歴だけでなく、直近サマリ
 
 ## 実装タスク
 
-- [ ] Chat API DTOに `context` を追加する
-- [ ] Androidで直近3日分の日次サマリーを取得する
-- [ ] Androidで直近1件の週次サマリーを取得する
-- [ ] Androidで直近14日間の頻出タグ上位10件を取得する
-- [ ] `RemoteAiChatRepository` から `context` を送る
-- [ ] Backendで `context` を受け取り、OpenAIリクエストへ反映する
-- [ ] Android unit testを追加・更新する
-- [ ] Backend unit testを追加・更新する
+- [x] Chat API DTOに `context` を追加する
+- [x] Androidで直近3日分の日次サマリーを取得する
+- [x] Androidで直近1件の週次サマリーを取得する
+- [x] Androidで直近14日間の頻出タグ上位10件を取得する
+- [x] `RemoteAiChatRepository` から `context` を送る
+- [x] Backendで `context` を受け取り、OpenAIリクエストへ反映する
+- [x] Android unit testを追加・更新する
+- [x] Backend unit testを追加・更新する
 
 ## 受け入れ条件
 
-- [ ] チャット応答時、同一 `logDate` のMessageは全件送られる
-- [ ] チャット応答時、直近3日分の日次サマリーが最大3件送られる
-- [ ] チャット応答時、直近1件の週次サマリーが最大1件送られる
-- [ ] チャット応答時、直近14日間の頻出タグ上位10件が送られる
-- [ ] 他の日付の生Messageは送られない
-- [ ] 過去コンテキストが存在しない場合でもチャット応答できる
-- [ ] 既存のPromptProfileとSystem Promptが引き続き反映される
+- [x] チャット応答時、同一 `logDate` のMessageは全件送られる
+- [x] チャット応答時、直近3日分の日次サマリーが最大3件送られる
+- [x] チャット応答時、直近1件の週次サマリーが最大1件送られる
+- [x] チャット応答時、直近14日間の頻出タグ上位10件が送られる
+- [x] 他の日付の生Messageは送られない
+- [x] 過去コンテキストが存在しない場合でもチャット応答できる
+- [x] 既存のPromptProfileとSystem Promptが引き続き反映される
 
 ## 確認方法
 
@@ -77,4 +77,4 @@ AIチャット応答で、当日の会話履歴だけでなく、直近サマリ
 
 ## 未決事項
 
-- `context` をOpenAIのsystem messageに含めるか、別のdeveloper/user messageに分けるか
+- `context` はOpenAIのsystem message内に内部情報として含める。過去の生Messageは送らず、サマリーと頻出タグだけを圧縮済み文脈として渡す。

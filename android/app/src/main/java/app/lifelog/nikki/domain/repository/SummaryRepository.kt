@@ -15,6 +15,13 @@ interface SummaryRepository {
         ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
     ): List<Summary>
 
+    suspend fun getRecentSummariesByType(
+        summaryType: String,
+        beforeLogDate: LocalDate,
+        limit: Int,
+        ownerId: String = OwnerDefaults.LOCAL_OWNER_ID
+    ): List<Summary>
+
     fun observeSummariesByType(
         summaryType: String,
         ownerId: String = OwnerDefaults.LOCAL_OWNER_ID

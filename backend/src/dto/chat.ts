@@ -7,6 +7,24 @@ export type ChatMessageDto = {
   createdAt: string;
 };
 
+export type ChatContextSummaryDto = {
+  periodStartDate: string;
+  periodEndDate: string;
+  body: string;
+  aiComment?: string;
+};
+
+export type ChatContextTagDto = {
+  name: string;
+  usageCount: number;
+};
+
+export type ChatContextDto = {
+  recentDailySummaries: ChatContextSummaryDto[];
+  recentWeeklySummaries: ChatContextSummaryDto[];
+  frequentTags: ChatContextTagDto[];
+};
+
 export type ChatRequestDto = {
   requestId: string;
   dailyThreadId: string;
@@ -15,6 +33,7 @@ export type ChatRequestDto = {
   promptProfileId: string;
   systemPrompt?: string;
   messages: ChatMessageDto[];
+  context?: ChatContextDto;
 };
 
 export type ChatResponseDto = {

@@ -3,6 +3,7 @@ package app.lifelog.nikki.presentation.chat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import app.lifelog.nikki.domain.model.ChatContext
 import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
@@ -10,6 +11,7 @@ import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.repository.AiChatRepository
 import app.lifelog.nikki.domain.repository.MessageRepository
 import app.lifelog.nikki.domain.repository.PromptProfileRepository
+import app.lifelog.nikki.domain.usecase.BuildChatContextUseCase
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -23,7 +25,8 @@ import kotlinx.coroutines.launch
 class TodayChatViewModel(
     private val messageRepository: MessageRepository,
     private val promptProfileRepository: PromptProfileRepository,
-    private val aiChatRepository: AiChatRepository? = null
+    private val aiChatRepository: AiChatRepository? = null,
+    private val buildChatContextUseCase: BuildChatContextUseCase? = null
 ) : ViewModel() {
     private val logDate: LocalDate = LocalDate.now(
         ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)
@@ -116,12 +119,15 @@ class TodayChatViewModel(
         val systemPrompt = promptProfileRepository
             .observeChatSystemPrompt()
             .first()
+        val chatContext = buildChatContextUseCase?.build(savedMessage.logDate)
+            ?: ChatContext()
         val assistantReplyResult = chatRepository.requestAssistantMessage(
             dailyThreadId = dailyThreadId,
             logDate = savedMessage.logDate,
             promptProfileId = promptProfileId,
             systemPrompt = systemPrompt,
-            messages = contextMessages
+            messages = contextMessages,
+            context = chatContext
         )
 
         if (assistantReplyResult.isFailure) {
@@ -159,7 +165,8 @@ class TodayChatViewModel(
 class TodayChatViewModelFactory(
     private val messageRepository: MessageRepository,
     private val promptProfileRepository: PromptProfileRepository,
-    private val aiChatRepository: AiChatRepository? = null
+    private val aiChatRepository: AiChatRepository? = null,
+    private val buildChatContextUseCase: BuildChatContextUseCase? = null
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -167,7 +174,8 @@ class TodayChatViewModelFactory(
             return TodayChatViewModel(
                 messageRepository = messageRepository,
                 promptProfileRepository = promptProfileRepository,
-                aiChatRepository = aiChatRepository
+                aiChatRepository = aiChatRepository,
+                buildChatContextUseCase = buildChatContextUseCase
             ) as T
         }
 

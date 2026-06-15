@@ -38,6 +38,24 @@ interface SummaryDao {
         SELECT * FROM summaries
         WHERE ownerId = :ownerId
             AND summaryType = :summaryType
+            AND periodEndLogDate < :beforeLogDate
+            AND deletedAtEpochMillis IS NULL
+        ORDER BY periodEndLogDate DESC, generatedAtEpochMillis DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun findRecentBySummaryType(
+        ownerId: String,
+        summaryType: String,
+        beforeLogDate: String,
+        limit: Int
+    ): List<SummaryEntity>
+
+    @Query(
+        """
+        SELECT * FROM summaries
+        WHERE ownerId = :ownerId
+            AND summaryType = :summaryType
             AND deletedAtEpochMillis IS NULL
         ORDER BY periodStartLogDate DESC, generatedAtEpochMillis DESC
         """

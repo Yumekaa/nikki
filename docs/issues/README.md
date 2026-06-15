@@ -121,7 +121,7 @@
 
 ### Phase 8: チャット文脈強化
 
-- [ ] `032-add-past-context-to-chat-response.md`
+- [x] `032-add-past-context-to-chat-response.md`
   - チャット応答で、当日の全Messageに加えて直近サマリーと頻出タグを参照する
 
 ### Phase 9: 将来の同期準備

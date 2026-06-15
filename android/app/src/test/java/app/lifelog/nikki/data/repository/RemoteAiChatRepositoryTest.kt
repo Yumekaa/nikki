@@ -2,6 +2,9 @@ package app.lifelog.nikki.data.repository
 
 import app.lifelog.nikki.data.remote.HttpResponse
 import app.lifelog.nikki.data.remote.HttpTransport
+import app.lifelog.nikki.domain.model.ChatContext
+import app.lifelog.nikki.domain.model.ChatContextSummary
+import app.lifelog.nikki.domain.model.ChatContextTag
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.model.Source
@@ -45,7 +48,24 @@ class RemoteAiChatRepositoryTest {
             logDate = LocalDate.parse("2026-04-26"),
             promptProfileId = "chat-calm-listener",
             systemPrompt = "カスタム基本方針",
-            messages = listOf(createMessage())
+            messages = listOf(createMessage()),
+            context = ChatContext(
+                recentDailySummaries = listOf(
+                    ChatContextSummary(
+                        periodStartDate = LocalDate.parse("2026-04-25"),
+                        periodEndDate = LocalDate.parse("2026-04-25"),
+                        body = "昨日はAWSを触った。",
+                        aiComment = "少し前進した日です。"
+                    )
+                ),
+                recentWeeklySummaries = emptyList(),
+                frequentTags = listOf(
+                    ChatContextTag(
+                        name = "#個人開発",
+                        usageCount = 3
+                    )
+                )
+            )
         )
 
         assertTrue(result.isSuccess)
@@ -59,6 +79,15 @@ class RemoteAiChatRepositoryTest {
         assertEquals("カスタム基本方針", requestBody.getString("systemPrompt"))
         assertEquals("message-id", requestBody.getJSONArray("messages").getJSONObject(0).getString("id"))
         assertEquals("user", requestBody.getJSONArray("messages").getJSONObject(0).getString("role"))
+        val context = requestBody.getJSONObject("context")
+        assertEquals(
+            "2026-04-25",
+            context.getJSONArray("recentDailySummaries").getJSONObject(0).getString("periodStartDate")
+        )
+        assertEquals(
+            "#個人開発",
+            context.getJSONArray("frequentTags").getJSONObject(0).getString("name")
+        )
         assertEquals("assistant-id", result.getOrThrow().id)
         assertEquals("それはいい日だね。", result.getOrThrow().text)
     }

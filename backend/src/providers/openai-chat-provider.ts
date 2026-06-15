@@ -106,7 +106,67 @@ const createSystemPrompt = (request: ChatRequestDto) => {
     `logDate=${request.logDate}`,
     `timezone=${request.timezone}`,
     `promptProfileId=${request.promptProfileId}`,
-    `appliedPromptProfileId=${promptProfile.id}`
+    `appliedPromptProfileId=${promptProfile.id}`,
+    "",
+    createContextPromptSection(request)
+  ].join("\n");
+};
+
+const createContextPromptSection = (request: ChatRequestDto) => {
+  if (request.context == null) {
+    return "過去コンテキスト: なし";
+  }
+
+  const sections = [
+    "過去コンテキスト:",
+    formatSummarySection(
+      "直近日次サマリー",
+      request.context.recentDailySummaries
+    ),
+    formatSummarySection(
+      "直近週次サマリー",
+      request.context.recentWeeklySummaries
+    ),
+    formatTagSection(request.context.frequentTags)
+  ].filter((section) => section.trim().length > 0);
+
+  return sections.join("\n");
+};
+
+const formatSummarySection = (
+  title: string,
+  summaries: NonNullable<ChatRequestDto["context"]>["recentDailySummaries"]
+) => {
+  if (summaries.length === 0) {
+    return `${title}: なし`;
+  }
+
+  return [
+    `${title}:`,
+    ...summaries.map((summary) =>
+      [
+        `- ${summary.periodStartDate}..${summary.periodEndDate}`,
+        `  body: ${summary.body}`,
+        summary.aiComment == null
+          ? undefined
+          : `  aiComment: ${summary.aiComment}`
+      ]
+        .filter((line): line is string => line != null)
+        .join("\n")
+    )
+  ].join("\n");
+};
+
+const formatTagSection = (
+  tags: NonNullable<ChatRequestDto["context"]>["frequentTags"]
+) => {
+  if (tags.length === 0) {
+    return "頻出タグ: なし";
+  }
+
+  return [
+    "頻出タグ:",
+    ...tags.map((tag) => `- ${tag.name}: ${tag.usageCount}`)
   ].join("\n");
 };
 

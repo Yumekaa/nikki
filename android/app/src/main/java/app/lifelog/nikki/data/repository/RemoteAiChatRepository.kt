@@ -3,6 +3,9 @@ package app.lifelog.nikki.data.repository
 import app.lifelog.nikki.data.remote.HttpTransport
 import app.lifelog.nikki.data.remote.UrlConnectionHttpTransport
 import app.lifelog.nikki.domain.model.AiChatReply
+import app.lifelog.nikki.domain.model.ChatContext
+import app.lifelog.nikki.domain.model.ChatContextSummary
+import app.lifelog.nikki.domain.model.ChatContextTag
 import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
@@ -25,7 +28,8 @@ class RemoteAiChatRepository(
         logDate: LocalDate,
         promptProfileId: String,
         systemPrompt: String,
-        messages: List<Message>
+        messages: List<Message>,
+        context: ChatContext
     ): Result<AiChatReply> = runCatching {
         val response = httpTransport.postJson(
             url = chatEndpointUrl,
@@ -34,7 +38,8 @@ class RemoteAiChatRepository(
                 logDate = logDate,
                 promptProfileId = promptProfileId,
                 systemPrompt = systemPrompt,
-                messages = messages
+                messages = messages,
+                context = context
             )
         )
 
@@ -50,7 +55,8 @@ class RemoteAiChatRepository(
         logDate: LocalDate,
         promptProfileId: String,
         systemPrompt: String,
-        messages: List<Message>
+        messages: List<Message>,
+        context: ChatContext
     ): String = JSONObject()
         .put("requestId", requestIdProvider())
         .put("dailyThreadId", dailyThreadId)
@@ -70,7 +76,32 @@ class RemoteAiChatRepository(
                 }
             )
         )
+        .put("context", context.toJson())
         .toString()
+
+    private fun ChatContext.toJson(): JSONObject = JSONObject()
+        .put(
+            "recentDailySummaries",
+            JSONArray(recentDailySummaries.map { it.toJson() })
+        )
+        .put(
+            "recentWeeklySummaries",
+            JSONArray(recentWeeklySummaries.map { it.toJson() })
+        )
+        .put(
+            "frequentTags",
+            JSONArray(frequentTags.map { it.toJson() })
+        )
+
+    private fun ChatContextSummary.toJson(): JSONObject = JSONObject()
+        .put("periodStartDate", periodStartDate.toString())
+        .put("periodEndDate", periodEndDate.toString())
+        .put("body", body)
+        .put("aiComment", aiComment)
+
+    private fun ChatContextTag.toJson(): JSONObject = JSONObject()
+        .put("name", name)
+        .put("usageCount", usageCount)
 
     private fun parseAssistantMessage(body: String): AiChatReply {
         val message = JSONObject(body).getJSONObject("message")

@@ -211,7 +211,8 @@ const isChatRequestDto = (value: unknown): value is ChatRequestDto => {
     isOptionalSystemPrompt(value.systemPrompt) &&
     Array.isArray(value.messages) &&
     value.messages.length > 0 &&
-    value.messages.every(isChatMessageDto)
+    value.messages.every(isChatMessageDto) &&
+    isOptionalChatContextDto(value.context)
   );
 };
 
@@ -247,3 +248,58 @@ const isMessageRole = (value: unknown) =>
   value === MessageRole.User ||
   value === MessageRole.Assistant ||
   value === MessageRole.System;
+
+const isOptionalChatContextDto = (value: unknown) => {
+  if (value === undefined) {
+    return true;
+  }
+
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    Array.isArray(value.recentDailySummaries) &&
+    value.recentDailySummaries.length <= 3 &&
+    value.recentDailySummaries.every(isChatContextSummaryDto) &&
+    Array.isArray(value.recentWeeklySummaries) &&
+    value.recentWeeklySummaries.length <= 1 &&
+    value.recentWeeklySummaries.every(isChatContextSummaryDto) &&
+    Array.isArray(value.frequentTags) &&
+    value.frequentTags.length <= 10 &&
+    value.frequentTags.every(isChatContextTagDto)
+  );
+};
+
+const isChatContextSummaryDto = (value: unknown) => {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isLogDateString(value.periodStartDate) &&
+    isLogDateString(value.periodEndDate) &&
+    isNonEmptyString(value.body) &&
+    value.body.length <= 4000 &&
+    isOptionalContextText(value.aiComment)
+  );
+};
+
+const isChatContextTagDto = (value: unknown) => {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isNonEmptyString(value.name) &&
+    typeof value.usageCount === "number" &&
+    Number.isInteger(value.usageCount) &&
+    value.usageCount >= 0
+  );
+};
+
+const isOptionalContextText = (value: unknown): value is string | undefined =>
+  value === undefined ||
+  (typeof value === "string" &&
+    value.trim().length > 0 &&
+    value.length <= 2000);

@@ -231,6 +231,16 @@ private class WeeklyFakeSummaryRepository(
             it.periodEndLogDate == periodEndLogDate
     }
 
+    override suspend fun getRecentSummariesByType(
+        summaryType: String,
+        beforeLogDate: LocalDate,
+        limit: Int,
+        ownerId: String
+    ): List<Summary> = existingSummaries
+        .filter { it.summaryType == summaryType && it.periodEndLogDate < beforeLogDate }
+        .sortedByDescending { it.periodEndLogDate }
+        .take(limit)
+
     override fun observeSummariesByType(
         summaryType: String,
         ownerId: String
