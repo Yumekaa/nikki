@@ -29,6 +29,7 @@
 - 外部AI APIの呼び出し
 - Backendの `POST /ai/summaries` 実装
 - サマリー一覧・詳細UI
+- サマリー画面やアプリ起動時からの生成トリガー
 - SummaryMetric生成
 - 週次・月次サマリー
 
@@ -70,3 +71,4 @@
 ## 未決事項
 
 - 外部AI provider接続後、ローカル生成本文をAI生成結果に差し替える。
+- 通常利用中に日次サマリーを生成するUI/トリガーは `030-generate-daily-summaries-from-summary-screen.md` で扱う。

@@ -105,15 +105,29 @@
 - [x] `027-apply-prompt-profile-to-ai-calls.md`
   - AI呼び出しでPromptProfileを使う
 
-### Phase 7: 将来の同期準備
+### Phase 7: タグ・サマリー生成体験
 
-- [ ] `028-add-sync-status-fields.md`
+- [ ] `028-connect-tag-provider-to-backend.md`
+  - `POST /ai/tags` をOpenAI APIへ接続する
+
+- [ ] `029-generate-tags-from-history-screen.md`
+  - 履歴画面から日付別にタグを生成・確認できるようにする
+
+- [ ] `030-generate-daily-summaries-from-summary-screen.md`
+  - サマリー画面から未生成の日次サマリーをまとめて生成できるようにする
+
+- [ ] `031-generate-missing-tags-before-summary.md`
+  - サマリー生成前に対象日の未生成タグも生成する
+
+### Phase 8: 将来の同期準備
+
+- [ ] `032-add-sync-status-fields.md`
   - 同期用フィールドを確認・整備する
 
-- [ ] `029-design-sync-api.md`
+- [ ] `033-design-sync-api.md`
   - `POST /sync/push` と `GET /sync/pull` を設計する
 
-- [ ] `030-implement-initial-sync-push.md`
+- [ ] `034-implement-initial-sync-push.md`
   - RoomからサーバーDBへデータを送る初期同期を実装する
 
 ---
