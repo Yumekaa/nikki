@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -239,7 +238,6 @@ private fun ChatInputBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .imePadding()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -255,18 +253,6 @@ private fun ChatInputBar(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
-                    modifier = Modifier.weight(1f),
-                    value = text,
-                    onValueChange = onTextChange,
-                    placeholder = {
-                        Text(text = "今日のこと")
-                    },
-                    minLines = 1,
-                    maxLines = 4,
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    shape = RoundedCornerShape(8.dp)
-                )
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -285,6 +271,18 @@ private fun ChatInputBar(
                         onCheckedChange = onReplyNotRequiredChange
                     )
                 }
+                OutlinedTextField(
+                    modifier = Modifier.weight(1f),
+                    value = text,
+                    onValueChange = onTextChange,
+                    placeholder = {
+                        Text(text = "今日のこと")
+                    },
+                    minLines = 1,
+                    maxLines = 4,
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    shape = RoundedCornerShape(8.dp)
+                )
                 Button(
                     enabled = text.isNotBlank(),
                     shape = RoundedCornerShape(8.dp),
