@@ -15,7 +15,7 @@ import { tableNames } from "../infrastructure/table-names.js";
 
 const openAiApiKeyParameterName = "/nikki/dev/openai/api-key";
 const openAiApiKeyParameterResourceName = openAiApiKeyParameterName.slice(1);
-const openAiModel = "gpt-5.4-mini";
+const openAiModel = "gpt-5.2";
 
 export class NikkiBackendStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -59,31 +59,40 @@ export class NikkiBackendStack extends Stack {
       arnFormat: ArnFormat.SLASH_RESOURCE_NAME
     });
 
-    chatFunction.addToRolePolicy(
-      new PolicyStatement({
-        actions: ["ssm:GetParameter"],
-        resources: [openAiApiKeyParameterArn]
-      })
-    );
-    chatFunction.addToRolePolicy(
-      new PolicyStatement({
-        actions: ["kms:Decrypt"],
-        resources: ["*"],
-        conditions: {
-          StringEquals: {
-            "kms:ViaService": `ssm.${Stack.of(this).region}.amazonaws.com`,
-            "kms:EncryptionContext:PARAMETER_ARN": openAiApiKeyParameterArn
+    const grantOpenAiApiKeyParameterRead = (lambdaFunction: NodejsFunction) => {
+      lambdaFunction.addToRolePolicy(
+        new PolicyStatement({
+          actions: ["ssm:GetParameter"],
+          resources: [openAiApiKeyParameterArn]
+        })
+      );
+      lambdaFunction.addToRolePolicy(
+        new PolicyStatement({
+          actions: ["kms:Decrypt"],
+          resources: ["*"],
+          conditions: {
+            StringEquals: {
+              "kms:ViaService": `ssm.${Stack.of(this).region}.amazonaws.com`,
+              "kms:EncryptionContext:PARAMETER_ARN": openAiApiKeyParameterArn
+            }
           }
-        }
-      })
-    );
+        })
+      );
+    };
+
+    grantOpenAiApiKeyParameterRead(chatFunction);
 
     const tagsFunction = new NodejsFunction(this, "TagsFunction", {
       entry: "src/handlers/tags.ts",
       handler: "handler",
       runtime: Runtime.NODEJS_22_X,
-      timeout: Duration.seconds(15)
+      timeout: Duration.seconds(15),
+      environment: {
+        OPENAI_API_KEY_PARAMETER_NAME: openAiApiKeyParameterName,
+        OPENAI_MODEL: openAiModel
+      }
     });
+    grantOpenAiApiKeyParameterRead(tagsFunction);
 
     const api = new LambdaRestApi(this, "NikkiApi", {
       handler: healthFunction,
