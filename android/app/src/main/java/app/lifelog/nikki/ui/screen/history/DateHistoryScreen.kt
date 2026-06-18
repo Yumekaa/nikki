@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,6 +42,7 @@ import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.presentation.history.DateHistoryDetailUi
 import app.lifelog.nikki.presentation.history.DateHistoryItemUi
+import app.lifelog.nikki.presentation.history.TagGenerationUiState
 import app.lifelog.nikki.presentation.history.DateHistoryViewModel
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
@@ -58,9 +60,11 @@ fun DateHistoryScreen(
     DateHistoryContent(
         items = uiState.items,
         selectedItem = uiState.selectedItem,
+        bulkTagGeneration = uiState.bulkTagGeneration,
         onDateSelected = viewModel::onDateSelected,
         onBackToList = viewModel::onBackToList,
         onGenerateTagsClick = viewModel::onGenerateTagsClick,
+        onGenerateMissingTagsClick = viewModel::onGenerateMissingTagsClick,
         modifier = modifier
     )
 }
@@ -70,9 +74,11 @@ fun DateHistoryScreen(
 fun DateHistoryContent(
     items: List<DateHistoryItemUi>,
     selectedItem: DateHistoryDetailUi?,
+    bulkTagGeneration: TagGenerationUiState,
     onDateSelected: (LocalDate) -> Unit,
     onBackToList: () -> Unit,
     onGenerateTagsClick: () -> Unit,
+    onGenerateMissingTagsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -124,6 +130,12 @@ fun DateHistoryContent(
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
                 }
+                item {
+                    BulkTagGenerationPanel(
+                        tagGeneration = bulkTagGeneration,
+                        onGenerateMissingTagsClick = onGenerateMissingTagsClick
+                    )
+                }
                 items(
                     items = items,
                     key = { it.logDate.toString() }
@@ -136,6 +148,49 @@ fun DateHistoryContent(
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BulkTagGenerationPanel(
+    tagGeneration: TagGenerationUiState,
+    onGenerateMissingTagsClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalAlignment = Alignment.End
+    ) {
+        Button(
+            onClick = onGenerateMissingTagsClick,
+            enabled = !tagGeneration.isGenerating,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary
+            )
+        ) {
+            Text(text = "未生成タグをまとめて生成する")
+        }
+        tagGeneration.message?.let { message ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (tagGeneration.isGenerating) {
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp))
+                }
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (tagGeneration.isError) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
             }
         }
     }
@@ -201,9 +256,13 @@ private fun HistoryTagGenerationPanel(
             )
             Button(
                 onClick = onGenerateTagsClick,
-                enabled = !selectedItem.tagGeneration.isGenerating
+                enabled = !selectedItem.tagGeneration.isGenerating,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary
+                )
             ) {
-                Text(text = "タグ生成")
+                Text(text = "タグ生成する")
             }
         }
         if (selectedItem.tags.isNotEmpty()) {
@@ -386,9 +445,11 @@ private fun DateHistoryContentPreview() {
                 )
             ),
             selectedItem = null,
+            bulkTagGeneration = TagGenerationUiState(),
             onDateSelected = {},
             onBackToList = {},
-            onGenerateTagsClick = {}
+            onGenerateTagsClick = {},
+            onGenerateMissingTagsClick = {}
         )
     }
 }
@@ -414,9 +475,11 @@ private fun DateHistoryDetailContentPreview() {
                     )
                 )
             ),
+            bulkTagGeneration = TagGenerationUiState(),
             onDateSelected = {},
             onBackToList = {},
-            onGenerateTagsClick = {}
+            onGenerateTagsClick = {},
+            onGenerateMissingTagsClick = {}
         )
     }
 }

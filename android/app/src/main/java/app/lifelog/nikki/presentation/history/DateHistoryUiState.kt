@@ -5,7 +5,8 @@ import java.time.LocalDate
 
 data class DateHistoryUiState(
     val items: List<DateHistoryItemUi> = emptyList(),
-    val selectedItem: DateHistoryDetailUi? = null
+    val selectedItem: DateHistoryDetailUi? = null,
+    val bulkTagGeneration: TagGenerationUiState = TagGenerationUiState()
 )
 
 data class DateHistoryItemUi(
