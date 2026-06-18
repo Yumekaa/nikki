@@ -57,6 +57,10 @@
   - テスト・検証方針
   - 重点的に確認すべき仕様、手動確認、ユニットテスト方針を書く
 
+- `docs/development-workflow.md`
+  - 開発作業プレイブック
+  - 今回うまく回った作業サイクル、ユーザとのすり合わせ、検証、コミット単位を書く
+
 ### タスク管理
 
 - `docs/issue-guidelines.md`
@@ -154,6 +158,12 @@
 - 必須: `docs/README.md`
 - 重複を見つけた場合は、単一情報源へ寄せて他のドキュメントから参照する
 
+### 開発作法を振り返るとき
+
+- 必須: `docs/development-workflow.md`
+- AGENTS.mdへ昇格する必要がある短いルールだけを抽出する
+- 他リポジトリにも持ち出したい場合のみ、Skill化やAgent化を検討する
+
 ### コミットするとき
 
 - 必須: `docs/commit-guidelines.md`
@@ -197,6 +207,7 @@
 - API契約: `docs/api-contract.md`
 - デプロイ構成: `docs/deployment.md`
 - テスト観点: `docs/testing.md`
+- 開発作業プレイブック: `docs/development-workflow.md`
 - MVP実装順: `docs/issues/README.md`
 - ロードマップ外の作業履歴: `docs/worklog/README.md`
 - AI人格の扱い: `docs/spec/life_log_app_technical_design.md`

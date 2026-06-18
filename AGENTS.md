@@ -9,6 +9,7 @@
 - `docs/spec/life_log_app_spec.md` は要求仕様書として扱う。
 - `docs/spec/life_log_app_technical_design.md` は詳細設計書として扱う。
 - `docs/domain.md`、`docs/architecture.md`、`docs/ui-guidelines.md`、`docs/api-contract.md`、`docs/testing.md` を実装時の参照ドキュメントとして扱う。
+- 開発作業の進め方に迷う場合は `docs/development-workflow.md` を参照する。
 
 ## イシュー単位の作業
 
@@ -17,6 +18,8 @@
 - MVPまでのロードマップとして `docs/issues/README.md` を使う。
 - 各イシューは単独で実行できる粒度にし、対象範囲、対象外、受け入れ条件、確認方法を明確に書く。
 - 実装内容がまだ曖昧で、実装可能な粒度まで計画やイシュー分解が完了していない場合は、コードを書かない。先に仕様、対象範囲、受け入れ条件、確認方法をドキュメント化し、ユーザと合意してから実装に進む。
+- 小さな修正を超える作業では、原則として「状況確認 → 計画/イシュー化 → 実装 → 検証 → ドキュメント更新 → 1意図1コミット」の流れを使う。
+- ユーザの好みやプロダクト体験に強く関わるプロンプト、サマリー内容、UI体験は、実装前に方針をすり合わせる。
 
 ## Git操作
 
@@ -24,11 +27,19 @@
 - 許可対象は、`git status`、`git diff`、`git log`、`git show`、`git add`、`git commit` など、ローカルの確認とコミット作成に必要な操作に限る。
 - 小さな修正を超える実装では、原則として1イシューまたは1作業単位ごとにコミットする。
 - コミット前に `git status` と `git diff` を確認し、ユーザの未コミット変更や対象外の変更を同じコミットに混ぜない。
-- コミットメッセージは `docs/commit-guidelines.md` に従い、GitmojiとConventional Commits風のtypeを組み合わせた短い日本語または英語にする。
+- コミットメッセージは `docs/commit-guidelines.md` に従い、GitmojiとConventional Commits風のtypeを組み合わせた短い日本語にする。
 - `git push`、`git pull`、`git fetch`、`git merge`、`git rebase`、`git branch`、`git switch`、`git checkout`、`git reset`、remote設定変更、タグ操作、履歴改変、force系操作は、ユーザが明示的に依頼した場合を除き実行しない。
 - Codexのコマンド自動承認ルールは `.codex/rules/default.rules` に定義し、ローカルGitの確認・ステージ・コミットのみを許可する。
 - 破壊的なGit操作やリモートに影響するGit操作が必要な場合は、実行前に目的、影響範囲、必要なコマンドを説明し、ユーザの承認を得る。
 - コミット後は、コミットに含めた変更概要と、実行した確認を報告する。
+
+## 外部サービスとデプロイ
+
+- AWS、SSM、IAM、課金、デプロイに関わる操作は慎重に扱う。
+- 外部サービス、認証、秘密情報、課金、デプロイに関わる操作は慎重に扱う。
+- デプロイコマンドやクラウド上のリソース作成・変更コマンドは、ユーザが明示的に依頼した場合を除き実行しない。
+- 外部サービスの設定手順を案内する場合は、用語、目的、危険な選択肢、確認方法を短く説明する。
+- APIキーなどの秘密情報はクライアントアプリやGit管理対象ファイルに入れない。
 
 ## フォーマットとLint
 
