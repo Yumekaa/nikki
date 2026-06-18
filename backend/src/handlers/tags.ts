@@ -57,6 +57,8 @@ export const createTagGenerationResponse = async (
     return tagResult.response;
   }
 
+  logTagGenerationSucceeded(parseResult.request, tagResult.tags);
+
   const body: TagGenerationResponseDto = {
     tags: tagResult.tags
   };
@@ -144,6 +146,22 @@ const logTagAiError = (
       logDate: request.logDate,
       promptProfileId: request.promptProfileId,
       model: openAiConfig.model
+    })
+  );
+};
+
+const logTagGenerationSucceeded = (
+  request: TagGenerationRequestDto,
+  tags: GeneratedTagDto[]
+) => {
+  console.info(
+    JSON.stringify({
+      event: "tag_generation_succeeded",
+      requestId: request.requestId,
+      logDate: request.logDate,
+      promptProfileId: request.promptProfileId,
+      model: openAiConfig.model,
+      tags
     })
   );
 };

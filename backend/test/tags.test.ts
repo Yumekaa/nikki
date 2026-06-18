@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiErrorCode, MessageRole } from "../src/domain/index.js";
 import { createTagGenerationResponse } from "../src/handlers/tags.js";
 import {
@@ -7,7 +7,13 @@ import {
 } from "../src/providers/ai-provider-error.js";
 
 describe("tags handler", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("returns generated tags for a valid request", async () => {
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+
     const response = await createTagGenerationResponse(
       {
         body: JSON.stringify(createValidTagGenerationRequest())
@@ -35,6 +41,12 @@ describe("tags handler", () => {
         }
       ]
     });
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringContaining('"event":"tag_generation_succeeded"')
+    );
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringContaining('"normalizedName":"おいしい発見"')
+    );
   });
 
   it("passes existing tags to tag provider", async () => {

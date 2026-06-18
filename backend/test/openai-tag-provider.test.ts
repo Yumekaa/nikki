@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { MessageRole } from "../src/domain/index.js";
 import {
   createOpenAiTagMessages,
@@ -7,6 +7,10 @@ import {
 import { AiProviderError } from "../src/providers/ai-provider-error.js";
 
 describe("openai tag provider", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("creates OpenAI messages from tag request", () => {
     const messages = createOpenAiTagMessages(createValidTagRequest());
 
@@ -15,6 +19,12 @@ describe("openai tag provider", () => {
       content: expect.stringContaining("新規タグは最大3個")
     });
     expect(messages[0].content).toContain("返却タグは最大5個");
+    expect(messages[0].content).toContain(
+      "本文に出てきた具体物、出来事、場所、感情、困りごと、成果、面白い固有語"
+    );
+    expect(messages[0].content).toContain(
+      "禁止タグ: #ログ, #日記, #記録, #メモ, #今日, #雑記, #感想, #出来事。"
+    );
     expect(messages[1]).toEqual({
       role: "user",
       content: expect.stringContaining("#個人開発")
@@ -102,6 +112,64 @@ describe("openai tag provider", () => {
       expect.objectContaining({ normalizedName: "Android" }),
       expect.objectContaining({ normalizedName: "料理" })
     ]);
+  });
+
+  it("filters generic tags from OpenAI response", async () => {
+    const provider = createOpenAiTagProvider({
+      apiKeyProvider: async () => "test-api-key",
+      model: "test-model",
+      fetchFunction: async () =>
+        Response.json({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  tags: [
+                    createTagCandidate("ログ"),
+                    createTagCandidate("カメムシ")
+                  ]
+                })
+              }
+            }
+          ]
+        })
+    });
+
+    await expect(provider(createValidTagRequest())).resolves.toEqual([
+      expect.objectContaining({ normalizedName: "カメムシ" })
+    ]);
+  });
+
+  it("logs raw and normalized tag responses", async () => {
+    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+    const provider = createOpenAiTagProvider({
+      apiKeyProvider: async () => "test-api-key",
+      model: "test-model",
+      fetchFunction: async () =>
+        Response.json({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  tags: [createTagCandidate("カメムシ")]
+                })
+              }
+            }
+          ]
+        })
+    });
+
+    await provider(createValidTagRequest());
+
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringContaining('"event":"tag_ai_raw_response"')
+    );
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringContaining('"event":"tag_ai_normalized_response"')
+    );
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.stringContaining('"normalizedName":"カメムシ"')
+    );
   });
 
   it("throws provider error when OpenAI returns non-2xx", async () => {

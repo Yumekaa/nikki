@@ -41,6 +41,16 @@ const OPENAI_CHAT_COMPLETIONS_URL =
 const DEFAULT_TIMEOUT_MILLIS = 12_000;
 const MAX_TAGS = 5;
 const MAX_NEW_TAGS = 3;
+const GENERIC_TAG_NORMALIZED_NAMES = new Set([
+  "ログ",
+  "日記",
+  "記録",
+  "メモ",
+  "今日",
+  "雑記",
+  "感想",
+  "出来事"
+]);
 
 export const createOpenAiTagProvider = ({
   apiKeyProvider,
@@ -77,7 +87,7 @@ export const createOpenAiTagProvider = ({
         throw new AiProviderError(`OpenAI API returned ${response.status}.`);
       }
 
-      return parseGeneratedTags(await response.json(), request);
+      return parseGeneratedTags(await response.json(), request, model);
     } catch (error) {
       if (isAbortError(error)) {
         throw new AiTimeoutError();
@@ -127,6 +137,7 @@ const createTagSystemPrompt = (request: TagGenerationRequestDto) =>
     "ルール:",
     "- 返却タグは最大5個です。",
     "- existingTagsで表現できる場合は、なるべく既存タグを再利用してください。",
+    "- ただし既存タグでも汎用すぎるタグは使わないでください。",
     "- 新規タグは最大3個までです。",
     "- 同じ意味のタグや表記ゆれを複数返さないでください。",
     "- nameは必ず#から始めてください。",
@@ -134,6 +145,11 @@ const createTagSystemPrompt = (request: TagGenerationRequestDto) =>
     "- messageIdsには根拠になったユーザーMessage IDだけを入れてください。",
     "- confidenceは0から1の数値にしてください。",
     "- 一時的すぎる単語より、あとで探す手がかりになる粒度を優先してください。",
+    "- 本文に出てきた具体物、出来事、場所、感情、困りごと、成果、面白い固有語を優先してください。",
+    "- 生活のネタになる単語がある場合は、抽象化しすぎず拾ってください。",
+    "- 禁止タグ: #ログ, #日記, #記録, #メモ, #今日, #雑記, #感想, #出来事。",
+    "- 悪い例: #ログ, #日記, #気持ち, #生活。",
+    "- 良い例: #カメムシ, #仕事, #未完了タスク, #家の不安, #最悪な日。",
     "",
     "内部情報:",
     `requestId=${request.requestId}`,
@@ -143,7 +159,8 @@ const createTagSystemPrompt = (request: TagGenerationRequestDto) =>
 
 const parseGeneratedTags = (
   body: unknown,
-  request: TagGenerationRequestDto
+  request: TagGenerationRequestDto,
+  model: string
 ): GeneratedTagDto[] => {
   if (!isOpenAiChatCompletionResponse(body)) {
     throw new AiProviderError("OpenAI API response did not match schema.");
@@ -155,13 +172,27 @@ const parseGeneratedTags = (
     throw new AiProviderError("OpenAI API response did not include tags.");
   }
 
+  logOpenAiTagRawResponse({
+    request,
+    model,
+    rawContent: content
+  });
+
   const parsedContent = parseJsonContent(content);
 
   if (!isOpenAiTagResponse(parsedContent)) {
     throw new AiProviderError("OpenAI tag response did not match schema.");
   }
 
-  return normalizeGeneratedTags(parsedContent.tags, request);
+  const normalizedTags = normalizeGeneratedTags(parsedContent.tags, request);
+
+  logOpenAiTagNormalizedResponse({
+    request,
+    model,
+    tags: normalizedTags
+  });
+
+  return normalizedTags;
 };
 
 const parseJsonContent = (content: string): unknown => {
@@ -208,7 +239,11 @@ const normalizeGeneratedTags = (
 
     const normalizedName = normalizeTagName(tag.normalizedName || tag.name);
 
-    if (normalizedName === "" || seenNormalizedNames.has(normalizedName)) {
+    if (
+      normalizedName === "" ||
+      seenNormalizedNames.has(normalizedName) ||
+      isGenericTagName(normalizedName)
+    ) {
       continue;
     }
 
@@ -250,6 +285,51 @@ const normalizeGeneratedTags = (
 
 const normalizeTagName = (tagName: string) =>
   tagName.trim().replace(/^#+/, "").replace(/\s+/g, " ");
+
+const isGenericTagName = (normalizedName: string) =>
+  GENERIC_TAG_NORMALIZED_NAMES.has(normalizedName);
+
+const logOpenAiTagRawResponse = ({
+  request,
+  model,
+  rawContent
+}: {
+  request: TagGenerationRequestDto;
+  model: string;
+  rawContent: string;
+}) => {
+  console.info(
+    JSON.stringify({
+      event: "tag_ai_raw_response",
+      requestId: request.requestId,
+      logDate: request.logDate,
+      promptProfileId: request.promptProfileId,
+      model,
+      rawContent
+    })
+  );
+};
+
+const logOpenAiTagNormalizedResponse = ({
+  request,
+  model,
+  tags
+}: {
+  request: TagGenerationRequestDto;
+  model: string;
+  tags: GeneratedTagDto[];
+}) => {
+  console.info(
+    JSON.stringify({
+      event: "tag_ai_normalized_response",
+      requestId: request.requestId,
+      logDate: request.logDate,
+      promptProfileId: request.promptProfileId,
+      model,
+      tags
+    })
+  );
+};
 
 const clampConfidence = (confidence: number) =>
   Math.min(1, Math.max(0, confidence));
