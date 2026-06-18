@@ -37,25 +37,25 @@ class DebugDemoDataSeederTest {
 
     @Test
     fun seed_canRunWhenDailyThreadAndTagAlreadyExist() = runBlocking {
-        database.dailyThreadDao().insert(createDailyThread(id = "existing-day", logDate = "2026-05-31"))
-        database.tagDao().insert(createTag(id = "existing-tag-cleanup", name = "#片付け"))
+        database.dailyThreadDao().insert(createDailyThread(id = "existing-day", logDate = "2000-01-03"))
+        database.tagDao().insert(createTag(id = "existing-tag-demo", name = "#デモ"))
 
         DebugDemoDataSeeder.seed(database)
         DebugDemoDataSeeder.seed(database)
 
         val todayMessages = database.messageDao().findByLogDate(
             ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-            logDate = "2026-05-31"
+            logDate = "2000-01-03"
         )
         val todayTags = database.tagDao().findByLogDate(
             ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-            logDate = "2026-05-31"
+            logDate = "2000-01-03"
         )
 
         assertEquals(2, todayMessages.size)
         assertTrue(todayMessages.all { it.dailyThreadId == "existing-day" })
-        assertEquals(listOf("#片付け"), todayTags.map { it.name })
-        assertEquals("existing-tag-cleanup", todayTags.single().id)
+        assertEquals(listOf("#デモ"), todayTags.map { it.name })
+        assertEquals("existing-tag-demo", todayTags.single().id)
     }
 
     private fun createDailyThread(id: String, logDate: String): DailyThreadEntity =

@@ -20,70 +20,70 @@ import kotlinx.coroutines.withContext
 
 object DebugDemoDataSeeder {
     suspend fun seed(database: NikkiDatabase) = withContext(Dispatchers.IO) {
-        val baseTime = 1_780_208_400_000L
+        val baseTime = 946_684_800_000L
         val days = listOf(
             DemoDay(
-                id = "debug-day-2026-05-31",
-                logDate = "2026-05-31",
+                id = "debug-day-2000-01-03",
+                logDate = "2000-01-03",
                 messages = listOf(
                     DemoMessage(
-                        id = "debug-message-2026-05-31-1",
+                        id = "debug-message-2000-01-03-1",
                         role = MessageRole.USER,
-                        text = "今日は朝から少しだけ部屋を片付けた。小さいけど視界がすっきりした。",
+                        text = "【デモデータ】今日はサンプル用に部屋を片付けたことにする。実際のログではありません。",
                         replyRequested = true,
                         createdAtOffset = 500
                     ),
                     DemoMessage(
-                        id = "debug-message-2026-05-31-2",
+                        id = "debug-message-2000-01-03-2",
                         role = MessageRole.ASSISTANT,
-                        text = "視界がすっきりした感覚は、今日のよい変化として残しておきたいですね。",
+                        text = "【デモ返信】これは表示確認用のAIメッセージです。",
                         replyRequested = true,
                         createdAtOffset = 800
                     )
                 )
             ),
             DemoDay(
-                id = "debug-day-2026-05-30",
-                logDate = "2026-05-30",
+                id = "debug-day-2000-01-02",
+                logDate = "2000-01-02",
                 messages = listOf(
                     DemoMessage(
-                        id = "debug-message-2026-05-30-1",
+                        id = "debug-message-2000-01-02-1",
                         role = MessageRole.USER,
-                        text = "朝は少し眠かったけど、駅まで歩いたら頭が起きてきた。",
+                        text = "【デモデータ】朝の散歩ログのサンプル。タグ表示確認用。",
                         replyRequested = false,
                         createdAtOffset = 1_000
                     ),
                     DemoMessage(
-                        id = "debug-message-2026-05-30-2",
+                        id = "debug-message-2000-01-02-2",
                         role = MessageRole.USER,
-                        text = "昼にカフェで作業。短い時間だけど集中できた。",
+                        text = "【デモデータ】カフェで作業したというサンプル文。実際の行動ではありません。",
                         replyRequested = true,
                         createdAtOffset = 2_000
                     ),
                     DemoMessage(
-                        id = "debug-message-2026-05-30-3",
+                        id = "debug-message-2000-01-02-3",
                         role = MessageRole.ASSISTANT,
-                        text = "歩いて切り替えられたことと、短時間でも集中できたことを残しておきます。",
+                        text = "【デモ返信】タグ付き履歴の見た目を確認するための返信です。",
                         replyRequested = true,
                         createdAtOffset = 3_000
                     )
                 )
             ),
             DemoDay(
-                id = "debug-day-2026-05-29",
-                logDate = "2026-05-29",
+                id = "debug-day-2000-01-01",
+                logDate = "2000-01-01",
                 messages = listOf(
                     DemoMessage(
-                        id = "debug-message-2026-05-29-1",
+                        id = "debug-message-2000-01-01-1",
                         role = MessageRole.USER,
-                        text = "夕方に少し疲れた。予定を減らしたらだいぶ楽になった。",
+                        text = "【デモデータ】日次サマリー表示確認用の古いサンプルログ。",
                         replyRequested = true,
                         createdAtOffset = 4_000
                     ),
                     DemoMessage(
-                        id = "debug-message-2026-05-29-2",
+                        id = "debug-message-2000-01-01-2",
                         role = MessageRole.ASSISTANT,
-                        text = "予定を減らす判断ができたのは、ちゃんと自分の状態を見ていたからだと思います。",
+                        text = "【デモ返信】サマリー詳細の表示確認に使う返信です。",
                         replyRequested = true,
                         createdAtOffset = 5_000
                     )
@@ -121,11 +121,11 @@ object DebugDemoDataSeeder {
         }
 
         val tags = listOf(
-            DemoTag("debug-tag-cleanup", "#片付け", listOf("debug-message-2026-05-31-1")),
-            DemoTag("debug-tag-walk", "#散歩", listOf("debug-message-2026-05-30-1")),
-            DemoTag("debug-tag-cafe", "#カフェ", listOf("debug-message-2026-05-30-2")),
-            DemoTag("debug-tag-focus", "#集中", listOf("debug-message-2026-05-30-2")),
-            DemoTag("debug-tag-rest", "#休息", listOf("debug-message-2026-05-29-1"))
+            DemoTag("debug-tag-demo", "#デモ", listOf("debug-message-2000-01-03-1")),
+            DemoTag("debug-tag-walk", "#散歩サンプル", listOf("debug-message-2000-01-02-1")),
+            DemoTag("debug-tag-cafe", "#カフェサンプル", listOf("debug-message-2000-01-02-2")),
+            DemoTag("debug-tag-focus", "#集中サンプル", listOf("debug-message-2000-01-02-2")),
+            DemoTag("debug-tag-summary", "#サマリーサンプル", listOf("debug-message-2000-01-01-1"))
         )
         tags.forEach { tag ->
             val tagId = getOrCreateTagId(
@@ -147,13 +147,13 @@ object DebugDemoDataSeeder {
 
         database.summaryDao().insertIgnore(
             SummaryEntity(
-                id = "debug-summary-2026-05-29",
+                id = "debug-summary-2000-01-01",
                 ownerId = OwnerDefaults.LOCAL_OWNER_ID,
                 summaryType = SummaryType.DAILY,
-                periodStartLogDate = "2026-05-29",
-                periodEndLogDate = "2026-05-29",
-                body = "この日は夕方に疲れを感じたが、予定を減らして回復する選択ができた。無理に進めるより、状態に合わせて調整したことが印象的。",
-                aiComment = "がんばる方向だけでなく、減らす判断もちゃんと前進として残してよさそうです。",
+                periodStartLogDate = "2000-01-01",
+                periodEndLogDate = "2000-01-01",
+                body = "【デモサマリー】これはサマリー表示確認用の古いサンプルです。実際のログではありません。",
+                aiComment = "【デモコメント】デバッグ版でサマリーの見た目を確認するためのコメントです。",
                 promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
                 generatedAtEpochMillis = baseTime + 10_000,
                 createdAtEpochMillis = baseTime + 10_000,
@@ -166,9 +166,9 @@ object DebugDemoDataSeeder {
             SummaryMetricEntity(
                 id = "debug-summary-metric-rest",
                 ownerId = OwnerDefaults.LOCAL_OWNER_ID,
-                summaryId = "debug-summary-2026-05-29",
+                summaryId = "debug-summary-2000-01-01",
                 metricType = MetricType.TAG_COUNT,
-                label = "#休息",
+                label = "#サマリーサンプル",
                 value = 1.0,
                 createdAtEpochMillis = baseTime + 10_000,
                 deletedAtEpochMillis = null
