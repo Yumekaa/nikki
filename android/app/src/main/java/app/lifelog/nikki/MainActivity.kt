@@ -40,6 +40,8 @@ import app.lifelog.nikki.presentation.summary.SummaryListViewModelFactory
 import app.lifelog.nikki.domain.usecase.BuildChatContextUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
+import app.lifelog.nikki.domain.usecase.GenerateMonthlySummaryUseCase
+import app.lifelog.nikki.domain.usecase.GenerateWeeklySummaryUseCase
 import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
 import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
 import app.lifelog.nikki.ui.screen.settings.SettingsScreen
@@ -111,6 +113,20 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase by lazy {
+        GenerateWeeklySummaryUseCase(
+            messageRepository = messageRepository,
+            summaryRepository = summaryRepository
+        )
+    }
+
+    private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase by lazy {
+        GenerateMonthlySummaryUseCase(
+            messageRepository = messageRepository,
+            summaryRepository = summaryRepository
+        )
+    }
+
     private val buildChatContextUseCase: BuildChatContextUseCase by lazy {
         BuildChatContextUseCase(
             summaryRepository = summaryRepository,
@@ -145,7 +161,9 @@ class MainActivity : ComponentActivity() {
                     factory = SummaryListViewModelFactory(
                         summaryRepository = summaryRepository,
                         summaryMetricRepository = summaryMetricRepository,
-                        generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase
+                        generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase,
+                        generateWeeklySummaryUseCase = generateWeeklySummaryUseCase,
+                        generateMonthlySummaryUseCase = generateMonthlySummaryUseCase
                     )
                 )
                 val settingsViewModel: SettingsViewModel = viewModel(

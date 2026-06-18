@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -26,6 +30,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.lifelog.nikki.presentation.summary.DailySummaryGenerationUiState
+import app.lifelog.nikki.presentation.summary.SummaryGenerationUiState
 import app.lifelog.nikki.presentation.summary.SummaryListItemUi
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
@@ -55,9 +62,11 @@ fun SummaryListScreen(
     if (selectedItem == null) {
         SummaryListContent(
             items = uiState.items,
-            dailySummaryGeneration = uiState.dailySummaryGeneration,
+            summaryGeneration = uiState.summaryGeneration,
             onSummarySelected = viewModel::onSummarySelected,
             onGenerateDailySummariesClick = viewModel::onGenerateDailySummariesClick,
+            onGenerateWeeklySummaryClick = viewModel::onGenerateWeeklySummaryClick,
+            onGenerateMonthlySummaryClick = viewModel::onGenerateMonthlySummaryClick,
             modifier = modifier
         )
     } else {
@@ -73,11 +82,15 @@ fun SummaryListScreen(
 @Composable
 fun SummaryListContent(
     items: List<SummaryListItemUi>,
-    dailySummaryGeneration: DailySummaryGenerationUiState,
+    summaryGeneration: SummaryGenerationUiState,
     onSummarySelected: (String) -> Unit,
     onGenerateDailySummariesClick: () -> Unit,
+    onGenerateWeeklySummaryClick: () -> Unit,
+    onGenerateMonthlySummaryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var isGenerationMenuExpanded by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         topBar = {
@@ -89,11 +102,43 @@ fun SummaryListContent(
                     )
                 },
                 actions = {
-                    TextButton(
-                        onClick = onGenerateDailySummariesClick,
-                        enabled = !dailySummaryGeneration.isGenerating
-                    ) {
-                        Text(text = "日次生成")
+                    Box {
+                        Button(
+                            onClick = { isGenerationMenuExpanded = true },
+                            enabled = !summaryGeneration.isGenerating,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary
+                            )
+                        ) {
+                            Text(text = "サマリー生成する")
+                        }
+                        DropdownMenu(
+                            expanded = isGenerationMenuExpanded,
+                            onDismissRequest = { isGenerationMenuExpanded = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(text = "日次サマリー生成する") },
+                                onClick = {
+                                    isGenerationMenuExpanded = false
+                                    onGenerateDailySummariesClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(text = "週次サマリー生成する") },
+                                onClick = {
+                                    isGenerationMenuExpanded = false
+                                    onGenerateWeeklySummaryClick()
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { Text(text = "月次サマリー生成する") },
+                                onClick = {
+                                    isGenerationMenuExpanded = false
+                                    onGenerateMonthlySummaryClick()
+                                }
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -108,7 +153,7 @@ fun SummaryListContent(
                 .padding(innerPadding)
         ) {
             SummaryGenerationStatus(
-                dailySummaryGeneration = dailySummaryGeneration,
+                summaryGeneration = summaryGeneration,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
             if (items.isEmpty()) {
@@ -149,10 +194,10 @@ fun SummaryListContent(
 
 @Composable
 private fun SummaryGenerationStatus(
-    dailySummaryGeneration: DailySummaryGenerationUiState,
+    summaryGeneration: SummaryGenerationUiState,
     modifier: Modifier = Modifier
 ) {
-    dailySummaryGeneration.message?.let { message ->
+    summaryGeneration.message?.let { message ->
         Surface(
             modifier = modifier
                 .fillMaxWidth()
@@ -165,13 +210,13 @@ private fun SummaryGenerationStatus(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (dailySummaryGeneration.isGenerating) {
+                if (summaryGeneration.isGenerating) {
                     CircularProgressIndicator(modifier = Modifier.size(16.dp))
                 }
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (dailySummaryGeneration.isError) {
+                    color = if (summaryGeneration.isError) {
                         MaterialTheme.colorScheme.error
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -220,6 +265,11 @@ private fun SummaryRow(
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = item.summaryTypeLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = item.bodyPreview.ifBlank { "本文なし" },
@@ -288,7 +338,7 @@ fun SummaryDetailContent(
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "日次サマリー",
+                        text = item.summaryTypeLabel,
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -453,6 +503,8 @@ private fun SummaryListContentPreview() {
             items = listOf(
                 SummaryListItemUi(
                     id = "summary-1",
+                    summaryType = "daily",
+                    summaryTypeLabel = "日次サマリー",
                     periodStartLogDate = LocalDate.parse("2026-04-27"),
                     periodEndLogDate = LocalDate.parse("2026-04-27"),
                     bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
@@ -469,9 +521,11 @@ private fun SummaryListContentPreview() {
                     )
                 )
             ),
-            dailySummaryGeneration = DailySummaryGenerationUiState(),
+            summaryGeneration = SummaryGenerationUiState(),
             onSummarySelected = {},
-            onGenerateDailySummariesClick = {}
+            onGenerateDailySummariesClick = {},
+            onGenerateWeeklySummaryClick = {},
+            onGenerateMonthlySummaryClick = {}
         )
     }
 }
@@ -483,6 +537,8 @@ private fun SummaryDetailContentPreview() {
         SummaryDetailContent(
             item = SummaryListItemUi(
                 id = "summary-1",
+                summaryType = "daily",
+                summaryTypeLabel = "日次サマリー",
                 periodStartLogDate = LocalDate.parse("2026-04-27"),
                 periodEndLogDate = LocalDate.parse("2026-04-27"),
                 bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",

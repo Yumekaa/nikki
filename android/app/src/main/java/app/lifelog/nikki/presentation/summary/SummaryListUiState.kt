@@ -5,11 +5,13 @@ import java.time.LocalDate
 data class SummaryListUiState(
     val items: List<SummaryListItemUi> = emptyList(),
     val selectedItem: SummaryListItemUi? = null,
-    val dailySummaryGeneration: DailySummaryGenerationUiState = DailySummaryGenerationUiState()
+    val summaryGeneration: SummaryGenerationUiState = SummaryGenerationUiState()
 )
 
 data class SummaryListItemUi(
     val id: String,
+    val summaryType: String,
+    val summaryTypeLabel: String,
     val periodStartLogDate: LocalDate,
     val periodEndLogDate: LocalDate,
     val bodyPreview: String,
@@ -28,7 +30,7 @@ data class SummaryMetricItemUi(
     val valueText: String
 )
 
-data class DailySummaryGenerationUiState(
+data class SummaryGenerationUiState(
     val isGenerating: Boolean = false,
     val message: String? = null,
     val isError: Boolean = false

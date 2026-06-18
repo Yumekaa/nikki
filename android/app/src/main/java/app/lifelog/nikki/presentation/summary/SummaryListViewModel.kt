@@ -10,7 +10,10 @@ import app.lifelog.nikki.domain.model.SummaryType
 import app.lifelog.nikki.domain.repository.SummaryMetricRepository
 import app.lifelog.nikki.domain.repository.SummaryRepository
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
+import app.lifelog.nikki.domain.usecase.GenerateMonthlySummaryUseCase
+import app.lifelog.nikki.domain.usecase.GenerateWeeklySummaryUseCase
 import java.text.DecimalFormat
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -19,14 +22,25 @@ import kotlinx.coroutines.launch
 class SummaryListViewModel(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
-    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase
+    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase,
+    private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase,
+    private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(SummaryListUiState())
     val uiState: StateFlow<SummaryListUiState> = _uiState
 
     init {
         viewModelScope.launch {
-            summaryRepository.observeSummariesByType(SummaryType.DAILY).collect { summaries ->
+            combine(
+                summaryRepository.observeSummariesByType(SummaryType.DAILY),
+                summaryRepository.observeSummariesByType(SummaryType.WEEKLY),
+                summaryRepository.observeSummariesByType(SummaryType.MONTHLY)
+            ) { daily, weekly, monthly ->
+                (daily + weekly + monthly).sortedWith(
+                    compareByDescending<Summary> { it.periodEndLogDate }
+                        .thenByDescending { it.generatedAt }
+                )
+            }.collect { summaries ->
                 _uiState.update { state ->
                     val items = summaries.map { it.toSummaryListItemUi() }
                     state.copy(
@@ -44,7 +58,7 @@ class SummaryListViewModel(
         viewModelScope.launch {
             _uiState.update { state ->
                 state.copy(
-                    dailySummaryGeneration = DailySummaryGenerationUiState(
+                    summaryGeneration = SummaryGenerationUiState(
                         isGenerating = true,
                         message = "タグと日次サマリー生成中..."
                     )
@@ -57,7 +71,7 @@ class SummaryListViewModel(
                 onSuccess = { result ->
                     _uiState.update { state ->
                         state.copy(
-                            dailySummaryGeneration = DailySummaryGenerationUiState(
+                            summaryGeneration = SummaryGenerationUiState(
                                 message = if (result.generatedSummaryCount == 0) {
                                     "生成対象の日次サマリーはありません"
                                 } else {
@@ -70,8 +84,90 @@ class SummaryListViewModel(
                 onFailure = {
                     _uiState.update { state ->
                         state.copy(
-                            dailySummaryGeneration = DailySummaryGenerationUiState(
+                            summaryGeneration = SummaryGenerationUiState(
                                 message = "タグまたは日次サマリー生成に失敗しました",
+                                isError = true
+                            )
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun onGenerateWeeklySummaryClick() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    summaryGeneration = SummaryGenerationUiState(
+                        isGenerating = true,
+                        message = "週次サマリー生成中..."
+                    )
+                )
+            }
+
+            runCatching {
+                generateWeeklySummaryUseCase.generatePreviousWeekIfNeeded()
+            }.fold(
+                onSuccess = { summary ->
+                    _uiState.update { state ->
+                        state.copy(
+                            summaryGeneration = SummaryGenerationUiState(
+                                message = if (summary == null) {
+                                    "生成対象の週次サマリーはありません"
+                                } else {
+                                    "週次サマリーを生成しました"
+                                }
+                            )
+                        )
+                    }
+                },
+                onFailure = {
+                    _uiState.update { state ->
+                        state.copy(
+                            summaryGeneration = SummaryGenerationUiState(
+                                message = "週次サマリー生成に失敗しました",
+                                isError = true
+                            )
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun onGenerateMonthlySummaryClick() {
+        viewModelScope.launch {
+            _uiState.update { state ->
+                state.copy(
+                    summaryGeneration = SummaryGenerationUiState(
+                        isGenerating = true,
+                        message = "月次サマリー生成中..."
+                    )
+                )
+            }
+
+            runCatching {
+                generateMonthlySummaryUseCase.generatePreviousMonthIfNeeded()
+            }.fold(
+                onSuccess = { summary ->
+                    _uiState.update { state ->
+                        state.copy(
+                            summaryGeneration = SummaryGenerationUiState(
+                                message = if (summary == null) {
+                                    "生成対象の月次サマリーはありません"
+                                } else {
+                                    "月次サマリーを生成しました"
+                                }
+                            )
+                        )
+                    }
+                },
+                onFailure = {
+                    _uiState.update { state ->
+                        state.copy(
+                            summaryGeneration = SummaryGenerationUiState(
+                                message = "月次サマリー生成に失敗しました",
                                 isError = true
                             )
                         )
@@ -110,6 +206,8 @@ class SummaryListViewModel(
 
     private fun Summary.toSummaryListItemUi(): SummaryListItemUi = SummaryListItemUi(
         id = id,
+        summaryType = summaryType,
+        summaryTypeLabel = summaryTypeLabel(summaryType),
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
         bodyPreview = body.lineSequence().firstOrNull().orEmpty(),
@@ -151,6 +249,13 @@ class SummaryListViewModel(
         else -> 100
     }
 
+    private fun summaryTypeLabel(summaryType: String): String = when (summaryType) {
+        SummaryType.DAILY -> "日次サマリー"
+        SummaryType.WEEKLY -> "週次サマリー"
+        SummaryType.MONTHLY -> "月次サマリー"
+        else -> "サマリー"
+    }
+
     private companion object {
         val MetricValueFormat = DecimalFormat("0.##")
     }
@@ -159,7 +264,9 @@ class SummaryListViewModel(
 class SummaryListViewModelFactory(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
-    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase
+    private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase,
+    private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase,
+    private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -167,7 +274,9 @@ class SummaryListViewModelFactory(
             return SummaryListViewModel(
                 summaryRepository = summaryRepository,
                 summaryMetricRepository = summaryMetricRepository,
-                generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase
+                generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase,
+                generateWeeklySummaryUseCase = generateWeeklySummaryUseCase,
+                generateMonthlySummaryUseCase = generateMonthlySummaryUseCase
             ) as T
         }
 
