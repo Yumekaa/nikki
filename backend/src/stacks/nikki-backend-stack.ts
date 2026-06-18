@@ -94,6 +94,18 @@ export class NikkiBackendStack extends Stack {
     });
     grantOpenAiApiKeyParameterRead(tagsFunction);
 
+    const summariesFunction = new NodejsFunction(this, "SummariesFunction", {
+      entry: "src/handlers/summaries.ts",
+      handler: "handler",
+      runtime: Runtime.NODEJS_22_X,
+      timeout: Duration.seconds(20),
+      environment: {
+        OPENAI_API_KEY_PARAMETER_NAME: openAiApiKeyParameterName,
+        OPENAI_MODEL: openAiModel
+      }
+    });
+    grantOpenAiApiKeyParameterRead(summariesFunction);
+
     const api = new LambdaRestApi(this, "NikkiApi", {
       handler: healthFunction,
       proxy: false
@@ -107,5 +119,8 @@ export class NikkiBackendStack extends Stack {
     aiResource
       .addResource("tags")
       .addMethod("POST", new LambdaIntegration(tagsFunction));
+    aiResource
+      .addResource("summaries")
+      .addMethod("POST", new LambdaIntegration(summariesFunction));
   }
 }

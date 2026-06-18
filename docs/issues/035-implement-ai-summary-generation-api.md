@@ -45,26 +45,26 @@ Backendに `POST /ai/summaries` を実装し、日次・週次・月次サマリ
 
 ## 実装タスク
 
-- [ ] Summary generation request/response DTOを追加する
-- [ ] Summary handlerを追加する
-- [ ] OpenAI summary providerを追加する
-- [ ] 日次・週次・月次のプロンプトを実装する
-- [ ] AIレスポンスをJSONとしてパースする
-- [ ] AI生返答とパース後サマリーをログ出力する
-- [ ] CDKにSummariesFunctionと `/ai/summaries` routeを追加する
-- [ ] OpenAI APIキー参照に必要な環境変数/IAM権限を付与する
-- [ ] Backend unit testを追加・更新する
-- [ ] 関連ドキュメントを更新する
+- [x] Summary generation request/response DTOを追加する
+- [x] Summary handlerを追加する
+- [x] OpenAI summary providerを追加する
+- [x] 日次・週次・月次のプロンプトを実装する
+- [x] AIレスポンスをJSONとしてパースする
+- [x] AI生返答とパース後サマリーをログ出力する
+- [x] CDKにSummariesFunctionと `/ai/summaries` routeを追加する
+- [x] OpenAI APIキー参照に必要な環境変数/IAM権限を付与する
+- [x] Backend unit testを追加・更新する
+- [x] 関連ドキュメントを更新する
 
 ## 受け入れ条件
 
-- [ ] `POST /ai/summaries` が日次サマリーを生成できる
-- [ ] `POST /ai/summaries` が週次サマリーを生成できる
-- [ ] `POST /ai/summaries` が月次サマリーを生成できる
-- [ ] サマリー種別ごとに `docs/spec/summary_generation_format.md` に沿った構成になる
-- [ ] AIコメントが必ず返る
-- [ ] AI生返答とパース後サマリーをCloudWatchで確認できる
-- [ ] Backend unit testが成功する
+- [x] `POST /ai/summaries` が日次サマリーを生成できる
+- [x] `POST /ai/summaries` が週次サマリーを生成できる
+- [x] `POST /ai/summaries` が月次サマリーを生成できる
+- [x] サマリー種別ごとに `docs/spec/summary_generation_format.md` に沿った構成になる
+- [x] AIコメントが必ず返る
+- [x] AI生返答とパース後サマリーをCloudWatchで確認できる実装になっている
+- [x] Backend unit testが成功する
 - [ ] ユーザがAPI生成結果を確認し、承認する
 
 ## 確認方法

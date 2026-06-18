@@ -224,7 +224,18 @@ AIチャット応答を生成します。
       "name": "#おいしい発見",
       "messageIds": ["uuid"]
     }
-  ]
+  ],
+  "context": {
+    "previousSummaries": [
+      {
+        "summaryType": "daily",
+        "periodStartDate": "2026-04-25",
+        "periodEndDate": "2026-04-25",
+        "body": "昨日は作業環境の見直しと日記アプリの仕様検討が中心だった。",
+        "aiComment": "地味だけど、後から効いてくる整備の日でした。"
+      }
+    ]
+  }
 }
 ```
 
@@ -244,9 +255,9 @@ AIチャット応答を生成します。
         "rank": 1
       }
     ],
-    "highlights": [
+    "sections": [
       {
-        "highlightType": "memorable_quote",
+        "sectionType": "memorable_quote",
         "title": "今日の印象的な発言",
         "body": "「まず動くところまで持っていこう」",
         "sourceMessageIds": ["uuid"],
@@ -261,11 +272,14 @@ AIチャット応答を生成します。
 ### 仕様
 
 - `metrics` は、数値、割合、ランキング、推移として扱える集計値を返す
-- `highlights` は、印象的な発言、行動ログ、AIが見つけたパターン、名言・迷言など、読んで面白い切り抜きを返す
-- 日次・週次・月次で、返す `metrics` と `highlights` の重点は変えてよい
-- サマリー本文、AIコメント、ハイライト本文には、必要に応じて絵文字や軽い見出しを含めてよい
-- `highlights` の詳細な型、保存形式、Android側のRoom schemaは実装イシューで確定する
+- `sections` は、印象的な発言、行動ログ、AIが見つけたパターン、名言・迷言など、読んで面白い切り抜きを返す
+- 日次・週次・月次で、返す `metrics` と `sections` の重点は変えてよい
+- サマリー本文、AIコメント、セクション本文には、必要に応じて絵文字や軽い見出しを含めてよい
+- Androidは `sections` を `summary_sections` に保存する
 - 日次・週次・月次サマリーの生成セクションと抽出ルールは `docs/spec/summary_generation_format.md` に従う
+- `context.previousSummaries` には、直近の同種サマリーを入れる
+- Androidは、日次は直近1件、週次は直近2件、月次は直近3件の同種サマリーを送る
+- Androidの一括生成対象は、日次は直近5日、週次は直近4週、月次は直近3か月を上限にする
 
 ---
 
