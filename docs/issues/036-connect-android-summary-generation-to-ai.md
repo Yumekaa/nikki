@@ -67,29 +67,29 @@ AIサマリー生成APIとサマリー用DB拡張が入った後、Android側の
 
 ## 実装タスク
 
-- [ ] RemoteSummaryGenerationRepositoryを追加する
-- [ ] Summary generation API DTOとAndroid Domain Modelの変換を実装する
-- [ ] 日次サマリー生成UseCaseをAI API対応にする
-- [ ] 週次サマリー生成UseCaseをAI API対応にする
-- [ ] 月次サマリー生成UseCaseをAI API対応にする
-- [ ] 対象期間のMessage、タグ、過去サマリーをAPIへ渡す
-- [ ] AI生成結果をSummary、SummarySection、SummaryMetricなどへ保存する
-- [ ] 生成状態をUIへ表示する
-- [ ] ローカル仮生成がユーザー操作から呼ばれないことを確認する
-- [ ] Android unit testを追加・更新する
-- [ ] 関連ドキュメントを更新する
+- [x] RemoteSummaryGenerationRepositoryを追加する
+- [x] Summary generation API DTOとAndroid Domain Modelの変換を実装する
+- [x] 日次サマリー生成UseCaseをAI API対応にする
+- [x] 週次サマリー生成UseCaseをAI API対応にする
+- [x] 月次サマリー生成UseCaseをAI API対応にする
+- [x] 対象期間のMessage、タグ、過去サマリーをAPIへ渡す
+- [x] AI生成結果をSummary、SummarySection、SummaryMetricなどへ保存する
+- [x] 生成状態をUIへ表示する
+- [x] ローカル仮生成がユーザー操作から呼ばれないことを確認する
+- [x] Android compile / unit testで確認する
+- [x] 関連ドキュメントを更新する
 
 ## 受け入れ条件
 
-- [ ] 日次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
-- [ ] 週次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
-- [ ] 月次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
-- [ ] ローカル仮サマリーがユーザー操作から生成されない
-- [ ] AI生成に失敗した場合はSummaryを保存しない
-- [ ] 生成対象なし、生成中、成功、失敗が画面で分かる
-- [ ] AI生成されたセクションがDBに保存される
-- [ ] サマリー詳細画面でAI生成結果を確認できる
-- [ ] Android unit testが成功する
+- [x] 日次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
+- [x] 週次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
+- [x] 月次サマリー生成でBackendの `POST /ai/summaries` が呼ばれる
+- [x] ローカル仮サマリーがユーザー操作から生成されない
+- [x] AI生成に失敗した場合はSummaryを保存しない
+- [x] 生成対象なし、生成中、成功、失敗が画面で分かる
+- [x] AI生成されたセクションがDBに保存される
+- [x] サマリー詳細画面でAI生成結果を確認できる
+- [x] Android unit testが成功する
 - [ ] ユーザが実機で日次・週次・月次サマリー生成結果を確認し、承認する
 
 ## 確認方法

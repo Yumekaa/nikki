@@ -24,7 +24,7 @@
   - タグ
   - 要約
   - AIコメント
-  - ハイライト
+  - セクション
   - 日次・週次・月次サマリー
 
 一次ログは原則として変更しません。解釈・エンタメ層は後から再生成・再編集できるものとして扱います。
@@ -185,11 +185,11 @@ Summaryに紐づく集計値です。
 - 感情傾向
 - 印象に残った出来事ランキング
 
-### Summary Highlight
+### Summary Section
 
 Summaryに紐づく、読んで面白い切り抜きやAIの解釈です。
 
-Summary Metricが数値やランキングを扱うのに対して、Summary Highlightは数値化しづらい意味のある項目を扱います。
+Summary Metricが数値やランキングを扱うのに対して、Summary Sectionは数値化しづらい意味のある項目を扱います。
 
 例:
 
@@ -202,7 +202,7 @@ Summary Metricが数値やランキングを扱うのに対して、Summary High
 - 成長ログ
 - 今月の名言・迷言
 
-Summary Highlightは、可能であれば元になったMessage IDを保持し、ユーザが一次ログへ戻れるようにします。
+Summary Sectionは、可能であれば元になったMessage IDを保持し、ユーザが一次ログへ戻れるようにします。
 
 ### AI Comment
 

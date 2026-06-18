@@ -126,16 +126,16 @@
 
 ### Phase 9: AIタグ・AIサマリーの本実装
 
-- [ ] `033-improve-tag-generation-quality-and-logging.md`
+- [x] `033-improve-tag-generation-quality-and-logging.md`
   - タグ生成品質とログを改善する
 
-- [ ] `034-extend-summary-db-for-ai-sections.md`
+- [x] `034-extend-summary-db-for-ai-sections.md`
   - AIサマリー用DBを拡張する
 
-- [ ] `035-implement-ai-summary-generation-api.md`
+- [x] `035-implement-ai-summary-generation-api.md`
   - AIサマリー生成APIを実装する
 
-- [ ] `036-connect-android-summary-generation-to-ai.md`
+- [x] `036-connect-android-summary-generation-to-ai.md`
   - Androidのサマリー生成をAIへ差し替える
 
 ### Phase 10: 将来の同期準備

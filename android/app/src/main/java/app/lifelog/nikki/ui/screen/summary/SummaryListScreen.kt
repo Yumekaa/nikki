@@ -45,6 +45,7 @@ import app.lifelog.nikki.presentation.summary.SummaryListItemUi
 import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
 import app.lifelog.nikki.presentation.summary.SummaryMetricItemUi
+import app.lifelog.nikki.presentation.summary.SummarySectionUi
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -356,6 +357,11 @@ fun SummaryDetailContent(
                     body = item.aiComment?.takeIf { it.isNotBlank() } ?: "コメントなし"
                 )
             }
+            if (item.sections.isNotEmpty()) {
+                item {
+                    SummarySections(sections = item.sections)
+                }
+            }
             item {
                 SummaryMetricSection(
                     metricGroups = item.metrics
@@ -364,6 +370,24 @@ fun SummaryDetailContent(
             item {
                 Spacer(modifier = Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun SummarySections(
+    sections: List<SummarySectionUi>,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        sections.forEach { section ->
+            DetailSection(
+                title = section.title,
+                body = section.body
+            )
         }
     }
 }

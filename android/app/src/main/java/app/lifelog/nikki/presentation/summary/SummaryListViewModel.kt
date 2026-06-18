@@ -9,6 +9,7 @@ import app.lifelog.nikki.domain.model.SummaryMetric
 import app.lifelog.nikki.domain.model.SummaryType
 import app.lifelog.nikki.domain.repository.SummaryMetricRepository
 import app.lifelog.nikki.domain.repository.SummaryRepository
+import app.lifelog.nikki.domain.repository.SummarySectionRepository
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import app.lifelog.nikki.domain.usecase.GenerateMonthlySummaryUseCase
 import app.lifelog.nikki.domain.usecase.GenerateWeeklySummaryUseCase
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class SummaryListViewModel(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
+    private val summarySectionRepository: SummarySectionRepository,
     private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase,
     private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase,
     private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase
@@ -107,16 +109,16 @@ class SummaryListViewModel(
             }
 
             runCatching {
-                generateWeeklySummaryUseCase.generatePreviousWeekIfNeeded()
+                generateWeeklySummaryUseCase.generateRecentMissingWeeks()
             }.fold(
-                onSuccess = { summary ->
+                onSuccess = { summaries ->
                     _uiState.update { state ->
                         state.copy(
                             summaryGeneration = SummaryGenerationUiState(
-                                message = if (summary == null) {
+                                message = if (summaries.isEmpty()) {
                                     "生成対象の週次サマリーはありません"
                                 } else {
-                                    "週次サマリーを生成しました"
+                                    "週次サマリー${summaries.size}件を生成しました"
                                 }
                             )
                         )
@@ -148,16 +150,16 @@ class SummaryListViewModel(
             }
 
             runCatching {
-                generateMonthlySummaryUseCase.generatePreviousMonthIfNeeded()
+                generateMonthlySummaryUseCase.generateRecentMissingMonths()
             }.fold(
-                onSuccess = { summary ->
+                onSuccess = { summaries ->
                     _uiState.update { state ->
                         state.copy(
                             summaryGeneration = SummaryGenerationUiState(
-                                message = if (summary == null) {
+                                message = if (summaries.isEmpty()) {
                                     "生成対象の月次サマリーはありません"
                                 } else {
-                                    "月次サマリーを生成しました"
+                                    "月次サマリー${summaries.size}件を生成しました"
                                 }
                             )
                         )
@@ -185,13 +187,22 @@ class SummaryListViewModel(
         }
         viewModelScope.launch {
             val metrics = summaryMetricRepository.getMetricsBySummaryId(summaryId)
+            val sections = summarySectionRepository.getSectionsBySummaryId(summaryId)
             _uiState.update { state ->
                 val selectedItem = state.selectedItem
                 if (selectedItem?.id != summaryId) {
                     state
                 } else {
                     state.copy(
-                        selectedItem = selectedItem.copy(metrics = metrics.toMetricGroupsUi())
+                        selectedItem = selectedItem.copy(
+                            metrics = metrics.toMetricGroupsUi(),
+                            sections = sections.map {
+                                SummarySectionUi(
+                                    title = it.title,
+                                    body = it.body
+                                )
+                            }
+                        )
                     )
                 }
             }
@@ -264,6 +275,7 @@ class SummaryListViewModel(
 class SummaryListViewModelFactory(
     private val summaryRepository: SummaryRepository,
     private val summaryMetricRepository: SummaryMetricRepository,
+    private val summarySectionRepository: SummarySectionRepository,
     private val generateDailySummariesWithTagsUseCase: GenerateDailySummariesWithTagsUseCase,
     private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase,
     private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase
@@ -274,6 +286,7 @@ class SummaryListViewModelFactory(
             return SummaryListViewModel(
                 summaryRepository = summaryRepository,
                 summaryMetricRepository = summaryMetricRepository,
+                summarySectionRepository = summarySectionRepository,
                 generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase,
                 generateWeeklySummaryUseCase = generateWeeklySummaryUseCase,
                 generateMonthlySummaryUseCase = generateMonthlySummaryUseCase

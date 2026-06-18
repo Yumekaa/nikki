@@ -17,7 +17,13 @@ data class SummaryListItemUi(
     val bodyPreview: String,
     val body: String,
     val aiComment: String?,
-    val metrics: List<SummaryMetricGroupUi> = emptyList()
+    val metrics: List<SummaryMetricGroupUi> = emptyList(),
+    val sections: List<SummarySectionUi> = emptyList()
+)
+
+data class SummarySectionUi(
+    val title: String,
+    val body: String
 )
 
 data class SummaryMetricGroupUi(

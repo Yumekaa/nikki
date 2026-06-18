@@ -21,11 +21,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.room.Room
 import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
+import app.lifelog.nikki.data.local.MIGRATION_1_2
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
+import app.lifelog.nikki.data.repository.RemoteSummaryGenerationRepository
 import app.lifelog.nikki.data.repository.RemoteTagGenerationRepository
 import app.lifelog.nikki.data.repository.RoomMessageRepository
 import app.lifelog.nikki.data.repository.RoomSummaryMetricRepository
 import app.lifelog.nikki.data.repository.RoomSummaryRepository
+import app.lifelog.nikki.data.repository.RoomSummarySectionRepository
 import app.lifelog.nikki.data.repository.RoomTagRepository
 import app.lifelog.nikki.data.repository.SharedPreferencesPromptProfileRepository
 import app.lifelog.nikki.debug.DebugDemoDataSeeder
@@ -55,7 +58,7 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             NikkiDatabase::class.java,
             NikkiDatabase.DATABASE_NAME
-        ).build()
+        ).addMigrations(MIGRATION_1_2).build()
     }
 
     private val messageRepository: RoomMessageRepository by lazy {
@@ -71,6 +74,10 @@ class MainActivity : ComponentActivity() {
 
     private val summaryMetricRepository: RoomSummaryMetricRepository by lazy {
         RoomSummaryMetricRepository(summaryMetricDao = database.summaryMetricDao())
+    }
+
+    private val summarySectionRepository: RoomSummarySectionRepository by lazy {
+        RoomSummarySectionRepository(summarySectionDao = database.summarySectionDao())
     }
 
     private val tagRepository: RoomTagRepository by lazy {
@@ -92,6 +99,12 @@ class MainActivity : ComponentActivity() {
             ?.let { baseUrl -> RemoteTagGenerationRepository(baseUrl) }
     }
 
+    private val summaryGenerationRepository: RemoteSummaryGenerationRepository? by lazy {
+        BuildConfig.NIKKI_API_BASE_URL
+            .takeIf { it.isNotBlank() }
+            ?.let { baseUrl -> RemoteSummaryGenerationRepository(baseUrl) }
+    }
+
     private val promptProfileRepository: SharedPreferencesPromptProfileRepository by lazy {
         SharedPreferencesPromptProfileRepository(applicationContext)
     }
@@ -99,7 +112,11 @@ class MainActivity : ComponentActivity() {
     private val generateDailySummaryUseCase: GenerateDailySummaryUseCase by lazy {
         GenerateDailySummaryUseCase(
             messageRepository = messageRepository,
-            summaryRepository = summaryRepository
+            summaryRepository = summaryRepository,
+            summaryGenerationRepository = summaryGenerationRepository,
+            summaryMetricRepository = summaryMetricRepository,
+            summarySectionRepository = summarySectionRepository,
+            tagRepository = tagRepository
         )
     }
 
@@ -116,14 +133,22 @@ class MainActivity : ComponentActivity() {
     private val generateWeeklySummaryUseCase: GenerateWeeklySummaryUseCase by lazy {
         GenerateWeeklySummaryUseCase(
             messageRepository = messageRepository,
-            summaryRepository = summaryRepository
+            summaryRepository = summaryRepository,
+            summaryGenerationRepository = summaryGenerationRepository,
+            summaryMetricRepository = summaryMetricRepository,
+            summarySectionRepository = summarySectionRepository,
+            tagRepository = tagRepository
         )
     }
 
     private val generateMonthlySummaryUseCase: GenerateMonthlySummaryUseCase by lazy {
         GenerateMonthlySummaryUseCase(
             messageRepository = messageRepository,
-            summaryRepository = summaryRepository
+            summaryRepository = summaryRepository,
+            summaryGenerationRepository = summaryGenerationRepository,
+            summaryMetricRepository = summaryMetricRepository,
+            summarySectionRepository = summarySectionRepository,
+            tagRepository = tagRepository
         )
     }
 
@@ -161,6 +186,7 @@ class MainActivity : ComponentActivity() {
                     factory = SummaryListViewModelFactory(
                         summaryRepository = summaryRepository,
                         summaryMetricRepository = summaryMetricRepository,
+                        summarySectionRepository = summarySectionRepository,
                         generateDailySummariesWithTagsUseCase = generateDailySummariesWithTagsUseCase,
                         generateWeeklySummaryUseCase = generateWeeklySummaryUseCase,
                         generateMonthlySummaryUseCase = generateMonthlySummaryUseCase

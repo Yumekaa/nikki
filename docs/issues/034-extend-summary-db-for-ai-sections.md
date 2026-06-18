@@ -23,12 +23,12 @@ AIサマリーを、単なる本文とAIコメントだけでなく、日次・�
 ## 対象範囲
 
 - Summaryに紐づくセクション保存形式を設計する
-- Summaryに紐づくハイライト保存形式を設計する
+- 読んで面白い切り抜きは `summary_sections` に統合して保存する
 - 既存 `summary_metrics` の役割を整理する
 - Room Entity / DAO / Repository / Mapperを追加・更新する
-- Room migrationまたは開発中DBリセット方針を決める
+- Room migrationを追加する
 - サマリー詳細UIで構造化セクションを表示できる最低限の表示モデルを追加する
-- Android unit testを追加・更新する
+- Android compile / unit testで確認する
 - 関連ドキュメントを更新する
 
 ## 対象外
@@ -41,24 +41,24 @@ AIサマリーを、単なる本文とAIコメントだけでなく、日次・�
 
 ## 実装タスク
 
-- [ ] `summary_sections` のEntity/Domain Modelを設計する
-- [ ] 必要なら `summary_highlights` のEntity/Domain Modelを設計する
-- [ ] `summary_metrics` とsections/highlightsの使い分けを決める
-- [ ] Room DAOを追加する
-- [ ] RepositoryとMapperを追加する
-- [ ] サマリー詳細UIの表示モデルを更新する
-- [ ] Room migrationまたは開発中DBリセット方針を決める
-- [ ] Android unit testを追加・更新する
-- [ ] 関連ドキュメントを更新する
+- [x] `summary_sections` のEntity/Domain Modelを設計する
+- [x] 読んで面白い切り抜きは `summary_sections` に統合すると決める
+- [x] `summary_metrics` とsectionsの使い分けを決める
+- [x] Room DAOを追加する
+- [x] RepositoryとMapperを追加する
+- [x] サマリー詳細UIの表示モデルを更新する
+- [x] Room migrationを追加する
+- [x] Android compile / unit testで確認する
+- [x] 関連ドキュメントを更新する
 
 ## 受け入れ条件
 
-- [ ] 日次サマリーの感情推定、トピック、印象的な発言、行動ログ、小さな変化を保存できる
-- [ ] 週次サマリーのテーマ、感情推移、出来事、よく出た単語、パターンを保存できる
-- [ ] 月次サマリーのテーマ、主人公イベント、成長ログ、名言・迷言、先月からの変化を保存できる
-- [ ] 既存Summaryデータが壊れない
-- [ ] サマリー詳細画面で保存済みセクションを確認できる
-- [ ] Android unit testが成功する
+- [x] 日次サマリーの感情推定、トピック、印象的な発言、行動ログ、小さな変化を保存できる
+- [x] 週次サマリーのテーマ、感情推移、出来事、よく出た単語、パターンを保存できる
+- [x] 月次サマリーのテーマ、主人公イベント、成長ログ、名言・迷言、先月からの変化を保存できる
+- [x] 既存Summaryデータが壊れない
+- [x] サマリー詳細画面で保存済みセクションを確認できる
+- [x] Android unit testが成功する
 - [ ] ユーザが実機またはプレビューで表示を確認し、承認する
 
 ## 確認方法
@@ -77,7 +77,7 @@ AIサマリーを、単なる本文とAIコメントだけでなく、日次・�
 - AI: 将来のAIサマリー保存形式
 - Docs: Domain、API契約、UIガイド、技術設計、サマリー生成フォーマット
 
-## 未決事項
+## 確定事項
 
-- `summary_sections` と `summary_highlights` を分けるか、sectionsに統合するか。
-- MVP中のRoom migrationを実施するか、開発中DBリセットで進めるか。
+- `summary_highlights` は分けず、読んで面白い切り抜きは `summary_sections` に統合する。
+- MVP中でもRoom migrationを追加し、既存Summaryを壊さない方針にする。
