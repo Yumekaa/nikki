@@ -124,15 +124,29 @@
 - [x] `032-add-past-context-to-chat-response.md`
   - チャット応答で、当日の全Messageに加えて直近サマリーと頻出タグを参照する
 
-### Phase 9: 将来の同期準備
+### Phase 9: AIタグ・AIサマリーの本実装
 
-- [ ] `033-add-sync-status-fields.md`
+- [ ] `033-improve-tag-generation-quality-and-logging.md`
+  - タグ生成品質とログを改善する
+
+- [ ] `034-extend-summary-db-for-ai-sections.md`
+  - AIサマリー用DBを拡張する
+
+- [ ] `035-implement-ai-summary-generation-api.md`
+  - AIサマリー生成APIを実装する
+
+- [ ] `036-connect-android-summary-generation-to-ai.md`
+  - Androidのサマリー生成をAIへ差し替える
+
+### Phase 10: 将来の同期準備
+
+- [ ] `037-add-sync-status-fields.md`
   - 同期用フィールドを確認・整備する
 
-- [ ] `034-design-sync-api.md`
+- [ ] `038-design-sync-api.md`
   - `POST /sync/push` と `GET /sync/pull` を設計する
 
-- [ ] `035-implement-initial-sync-push.md`
+- [ ] `039-implement-initial-sync-push.md`
   - RoomからサーバーDBへデータを送る初期同期を実装する
 
 ---
