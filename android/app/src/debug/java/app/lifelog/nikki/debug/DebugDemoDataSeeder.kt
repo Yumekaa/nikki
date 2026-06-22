@@ -15,6 +15,9 @@ import app.lifelog.nikki.domain.model.PromptProfileId
 import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.model.SummaryType
 import app.lifelog.nikki.domain.model.SyncStatus
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -88,6 +91,160 @@ object DebugDemoDataSeeder {
                         createdAtOffset = 5_000
                     )
                 )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-08",
+                logDate = "2026-06-08",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-08-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】週次サマリー検証用。月曜は朝から少し眠かったけど、予定を整理した。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-08", 8, 20)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-08-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】夜に個人開発のタスクを見直した。まだ重いけど少し進めた。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-08", 22, 10)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-09",
+                logDate = "2026-06-09",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-09-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】火曜は仕事の連絡が多くて疲れた。昼はコンビニで済ませた。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-09", 12, 45)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-09-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】帰宅後に短く散歩したら、少し頭が静かになった。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-09", 20, 30)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-10",
+                logDate = "2026-06-10",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-10-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】水曜はカフェで作業した。短い時間だけど集中できた。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-10", 15, 5)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-10-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】帰りに新しいノートを買った。ちょっと気分が上がった。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-10", 18, 40)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-11",
+                logDate = "2026-06-11",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-11-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】木曜は雨で外に出るのが面倒だった。部屋の湿気が気になる。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-11", 9, 50)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-11-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】夜は麻婆豆腐を作った。辛さがちょうどよくて満足。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-11", 21, 15)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-12",
+                logDate = "2026-06-12",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-12-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】金曜はやっと一区切りついた。来週のことを考える余裕が少し出た。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-12", 19, 0)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-12-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】夜にアプリのサマリー仕様を見返した。読んで楽しい形にしたい。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-12", 23, 20)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-13",
+                logDate = "2026-06-13",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-13-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】土曜は昼まで寝た。疲れがたまっていた感じがする。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-13", 13, 10)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-13-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】夕方に洗濯して、部屋を少し片付けた。視界が軽くなった。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-13", 17, 35)
+                    )
+                )
+            ),
+            DemoDay(
+                id = "debug-day-2026-06-14",
+                logDate = "2026-06-14",
+                messages = listOf(
+                    DemoMessage(
+                        id = "debug-message-2026-06-14-1",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】日曜は図書館に行った。静かな場所だと考えがまとまりやすい。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-14", 11, 25)
+                    ),
+                    DemoMessage(
+                        id = "debug-message-2026-06-14-2",
+                        role = MessageRole.USER,
+                        text = "【デモデータ】週の終わりに、仕事より個人開発の話をしている時間の方が楽しかった気がする。",
+                        replyRequested = false,
+                        createdAtOffset = 0,
+                        createdAtEpochMillis = demoEpochMillis("2026-06-14", 22, 0)
+                    )
+                )
             )
         )
 
@@ -111,8 +268,8 @@ object DebugDemoDataSeeder {
                         replyRequested = message.replyRequested,
                         source = Source.ANDROID,
                         occurredAtEpochMillis = null,
-                        createdAtEpochMillis = baseTime + message.createdAtOffset,
-                        updatedAtEpochMillis = baseTime + message.createdAtOffset,
+                        createdAtEpochMillis = message.createdAtEpochMillis ?: baseTime + message.createdAtOffset,
+                        updatedAtEpochMillis = message.createdAtEpochMillis ?: baseTime + message.createdAtOffset,
                         deletedAtEpochMillis = null,
                         syncStatus = SyncStatus.LOCAL_ONLY
                     )
@@ -257,7 +414,8 @@ object DebugDemoDataSeeder {
         val role: String,
         val text: String,
         val replyRequested: Boolean,
-        val createdAtOffset: Long
+        val createdAtOffset: Long,
+        val createdAtEpochMillis: Long? = null
     )
 
     private data class DemoTag(
@@ -265,4 +423,14 @@ object DebugDemoDataSeeder {
         val name: String,
         val messageIds: List<String>
     )
+
+    private fun demoEpochMillis(
+        logDate: String,
+        hour: Int,
+        minute: Int
+    ): Long = LocalDate.parse(logDate)
+        .atTime(LocalTime.of(hour, minute))
+        .atZone(ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID))
+        .toInstant()
+        .toEpochMilli()
 }

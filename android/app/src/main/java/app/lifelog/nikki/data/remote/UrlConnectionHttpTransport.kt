@@ -42,6 +42,6 @@ class UrlConnectionHttpTransport : HttpTransport {
 
     private companion object {
         const val CONNECTION_TIMEOUT_MILLIS = 10_000
-        const val READ_TIMEOUT_MILLIS = 30_000
+        const val READ_TIMEOUT_MILLIS = 70_000
     }
 }
