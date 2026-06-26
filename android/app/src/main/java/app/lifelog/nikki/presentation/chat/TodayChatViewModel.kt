@@ -139,6 +139,11 @@ class TodayChatViewModel(
 
         val assistantReply = assistantReplyResult.getOrThrow()
 
+        // サーバーの createdAt はデバイスとの時計ずれでユーザー発言より古くなり得る。
+        // メッセージは createdAt 昇順で並ぶため、AI返答受信時のクライアント時刻で上書きし、
+        // 必ずユーザー発言の後に並ぶようにする。
+        val assistantCreatedAt = Instant.now()
+
         messageRepository.saveMessage(
             Message(
                 id = assistantReply.id,
@@ -148,8 +153,8 @@ class TodayChatViewModel(
                 text = assistantReply.text,
                 replyRequested = false,
                 source = Source.ANDROID,
-                createdAt = assistantReply.createdAt,
-                updatedAt = assistantReply.createdAt
+                createdAt = assistantCreatedAt,
+                updatedAt = assistantCreatedAt
             )
         )
         _uiState.update { current ->
