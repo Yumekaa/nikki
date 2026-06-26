@@ -401,7 +401,9 @@ class DateHistoryViewModelFactory(
     }
 }
 
-private const val TAG_CANDIDATE_LOOKBACK_DAYS = 14L
-private const val EXISTING_TAG_CANDIDATE_LIMIT = 10
+// タグの再利用を効かせ集計できるようにするため、既存タグ候補は集計向けに広く渡す。
+// 直近90日の頻出トピックを上位40件まで existingTags として送る。
+private const val TAG_CANDIDATE_LOOKBACK_DAYS = 90L
+private const val EXISTING_TAG_CANDIDATE_LIMIT = 40
 private const val BULK_TAG_GENERATION_LIMIT_DAYS = 5
 private const val MINUTES_PER_HOUR = 60
