@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,6 +64,7 @@ fun TodayChatScreen(
         inputText = uiState.inputText,
         replyNotRequired = uiState.replyNotRequired,
         aiErrorMessage = uiState.aiErrorMessage,
+        isAiLoading = uiState.isAiLoading,
         onInputTextChange = viewModel::onInputTextChange,
         onReplyNotRequiredChange = viewModel::onReplyNotRequiredChange,
         onSendClick = viewModel::onSendClick,
@@ -77,6 +80,7 @@ fun TodayChatContent(
     inputText: String,
     replyNotRequired: Boolean,
     aiErrorMessage: String?,
+    isAiLoading: Boolean = false,
     onInputTextChange: (String) -> Unit,
     onReplyNotRequiredChange: (Boolean) -> Unit,
     onSendClick: () -> Unit,
@@ -84,9 +88,9 @@ fun TodayChatContent(
 ) {
     val messageListState = rememberLazyListState()
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            messageListState.animateScrollToItem(messages.size + 1)
+    LaunchedEffect(messages.size, isAiLoading) {
+        if (messages.isNotEmpty() || isAiLoading) {
+            messageListState.animateScrollToItem(messages.size + 2)
         }
     }
 
@@ -148,6 +152,11 @@ fun TodayChatContent(
                     key = { it.id }
                 ) { message ->
                     ChatBubble(message = message)
+                }
+                if (isAiLoading) {
+                    item {
+                        AiLoadingBubble()
+                    }
                 }
                 item {
                     Spacer(modifier = Modifier.height(8.dp))
@@ -215,6 +224,38 @@ private fun ChatBubble(
                 style = MaterialTheme.typography.bodyLarge,
                 color = textColor
             )
+        }
+    }
+}
+
+@Composable
+private fun AiLoadingBubble(
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Start
+    ) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = "返答を考えています…",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

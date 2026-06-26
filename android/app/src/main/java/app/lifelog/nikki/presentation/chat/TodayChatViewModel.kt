@@ -112,53 +112,63 @@ class TodayChatViewModel(
             return
         }
 
-        val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
-        val promptProfileId = promptProfileRepository
-            .observeSelectedChatPromptProfileId()
-            .first()
-        val systemPrompt = promptProfileRepository
-            .observeChatSystemPrompt()
-            .first()
-        val chatContext = buildChatContextUseCase?.build(savedMessage.logDate)
-            ?: ChatContext()
-        val assistantReplyResult = chatRepository.requestAssistantMessage(
-            dailyThreadId = dailyThreadId,
-            logDate = savedMessage.logDate,
-            promptProfileId = promptProfileId,
-            systemPrompt = systemPrompt,
-            messages = contextMessages,
-            context = chatContext
-        )
-
-        if (assistantReplyResult.isFailure) {
-            _uiState.update { current ->
-                current.copy(aiErrorMessage = AI_ERROR_MESSAGE)
-            }
-            return
+        _uiState.update { current ->
+            current.copy(isAiLoading = true)
         }
 
-        val assistantReply = assistantReplyResult.getOrThrow()
-
-        // サーバーの createdAt はデバイスとの時計ずれでユーザー発言より古くなり得る。
-        // メッセージは createdAt 昇順で並ぶため、AI返答受信時のクライアント時刻で上書きし、
-        // 必ずユーザー発言の後に並ぶようにする。
-        val assistantCreatedAt = Instant.now()
-
-        messageRepository.saveMessage(
-            Message(
-                id = assistantReply.id,
+        try {
+            val contextMessages = messageRepository.getMessagesByLogDate(savedMessage.logDate)
+            val promptProfileId = promptProfileRepository
+                .observeSelectedChatPromptProfileId()
+                .first()
+            val systemPrompt = promptProfileRepository
+                .observeChatSystemPrompt()
+                .first()
+            val chatContext = buildChatContextUseCase?.build(savedMessage.logDate)
+                ?: ChatContext()
+            val assistantReplyResult = chatRepository.requestAssistantMessage(
                 dailyThreadId = dailyThreadId,
                 logDate = savedMessage.logDate,
-                role = MessageRole.ASSISTANT,
-                text = assistantReply.text,
-                replyRequested = false,
-                source = Source.ANDROID,
-                createdAt = assistantCreatedAt,
-                updatedAt = assistantCreatedAt
+                promptProfileId = promptProfileId,
+                systemPrompt = systemPrompt,
+                messages = contextMessages,
+                context = chatContext
             )
-        )
-        _uiState.update { current ->
-            current.copy(aiErrorMessage = null)
+
+            if (assistantReplyResult.isFailure) {
+                _uiState.update { current ->
+                    current.copy(aiErrorMessage = AI_ERROR_MESSAGE)
+                }
+                return
+            }
+
+            val assistantReply = assistantReplyResult.getOrThrow()
+
+            // サーバーの createdAt はデバイスとの時計ずれでユーザー発言より古くなり得る。
+            // メッセージは createdAt 昇順で並ぶため、AI返答受信時のクライアント時刻で上書きし、
+            // 必ずユーザー発言の後に並ぶようにする。
+            val assistantCreatedAt = Instant.now()
+
+            messageRepository.saveMessage(
+                Message(
+                    id = assistantReply.id,
+                    dailyThreadId = dailyThreadId,
+                    logDate = savedMessage.logDate,
+                    role = MessageRole.ASSISTANT,
+                    text = assistantReply.text,
+                    replyRequested = false,
+                    source = Source.ANDROID,
+                    createdAt = assistantCreatedAt,
+                    updatedAt = assistantCreatedAt
+                )
+            )
+            _uiState.update { current ->
+                current.copy(aiErrorMessage = null)
+            }
+        } finally {
+            _uiState.update { current ->
+                current.copy(isAiLoading = false)
+            }
         }
     }
 
