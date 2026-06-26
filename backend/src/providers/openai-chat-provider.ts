@@ -146,7 +146,6 @@ const formatSummarySection = (
     ...summaries.map((summary) =>
       [
         `- ${summary.periodStartDate}..${summary.periodEndDate}`,
-        `  body: ${summary.body}`,
         summary.aiComment == null
           ? undefined
           : `  aiComment: ${summary.aiComment}`

@@ -89,7 +89,6 @@ class GenerateWeeklySummaryUseCase(
                 summaryType = SummaryType.WEEKLY,
                 periodStartLogDate = targetPeriod.start,
                 periodEndLogDate = targetPeriod.endInclusive,
-                body = createLocalWeeklySummaryBody(messages),
                 aiComment = "この週のログをまとめました。",
                 promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
                 generatedAt = generatedAt,
@@ -160,14 +159,6 @@ class GenerateWeeklySummaryUseCase(
         }
     }
 
-    private fun createLocalWeeklySummaryBody(messages: List<Message>): String {
-        val userTexts = messages
-            .filter { it.text.isNotBlank() }
-            .joinToString(separator = "\n") { "- ${it.logDate}: ${it.text}" }
-
-        return "この週のログ:\n$userTexts"
-    }
-
     private data class SummaryPeriod(
         val start: LocalDate,
         val endInclusive: LocalDate
@@ -188,7 +179,6 @@ class GenerateWeeklySummaryUseCase(
         summaryType = summaryType,
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
-        body = listOf(title, body).filter { it.isNotBlank() }.joinToString("\n\n"),
         aiComment = aiComment,
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAt = generatedAt,

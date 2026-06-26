@@ -58,7 +58,12 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             NikkiDatabase::class.java,
             NikkiDatabase.DATABASE_NAME
-        ).addMigrations(MIGRATION_1_2).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            // サマリーのbody列廃止に伴うスキーマ変更。既存データは破棄してよい方針のため
+            // マイグレーション未定義時は破壊的に再作成する。
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
 
     private val messageRepository: RoomMessageRepository by lazy {

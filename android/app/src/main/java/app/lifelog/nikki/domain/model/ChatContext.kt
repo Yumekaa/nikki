@@ -11,7 +11,6 @@ data class ChatContext(
 data class ChatContextSummary(
     val periodStartDate: LocalDate,
     val periodEndDate: LocalDate,
-    val body: String,
     val aiComment: String?
 )
 

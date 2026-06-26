@@ -264,7 +264,6 @@ const isSummaryContextSummaryDto = (value: unknown) => {
     isSummaryType(value.summaryType) &&
     isLogDateString(value.periodStartDate) &&
     isLogDateString(value.periodEndDate) &&
-    isNonEmptyString(value.body) &&
     isOptionalText(value.aiComment)
   );
 };

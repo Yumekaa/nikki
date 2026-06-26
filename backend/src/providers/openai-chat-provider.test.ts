@@ -11,7 +11,7 @@ describe("createOpenAiMessages", () => {
     expect(messages[0]?.content).toContain("過去コンテキスト:");
     expect(messages[0]?.content).toContain("直近日次サマリー:");
     expect(messages[0]?.content).toContain("2026-04-25..2026-04-25");
-    expect(messages[0]?.content).toContain("昨日はAWSを触った。");
+    expect(messages[0]?.content).toContain("地味に前進した日です。");
     expect(messages[0]?.content).toContain("頻出タグ:");
     expect(messages[0]?.content).toContain("#個人開発: 8");
     expect(messages[1]).toEqual({
@@ -41,7 +41,6 @@ const createChatRequest = (): ChatRequestDto => ({
       {
         periodStartDate: "2026-04-25",
         periodEndDate: "2026-04-25",
-        body: "昨日はAWSを触った。",
         aiComment: "地味に前進した日です。"
       }
     ],

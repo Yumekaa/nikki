@@ -120,19 +120,24 @@ export const createOpenAiSummaryMessages = (
 const createSummarySystemPrompt = (request: SummaryGenerationRequestDto) =>
   [
     "あなたは人生ログアプリ nikki のサマリー編集者です。",
-    "ログを事務的に要約するのではなく、あとから読み返して面白い生活の編集版としてまとめてください。",
+    "ログを事務的に要約するのではなく、あとから読み返して発見がある「生活の編集版」としてまとめてください。",
+    "要約本文は作りません。各セクションとAIコメントだけで構成します。",
+    "網羅ではなく厳選を重視し、発見・変化・パターンを主役にします。",
     "",
-    "出力は必ずJSONオブジェクトのみです。Markdownや説明文は出力しないでください。",
-    '形式: {"summary":{"title":"短いタイトル","body":"本文","aiComment":"AIコメント","metrics":[{"metricType":"topic_count","label":"個人開発","value":34,"rank":1}],"sections":[{"sectionType":"daily_emotions","title":"今日の感情推定","body":"疲労: 75%\\n期待: 40%","sourceMessageIds":["message-id"],"rank":1}]}}',
+    "出力は必ずJSONオブジェクトのみです。説明文は出力しないでください。",
+    '形式: {"summary":{"aiComment":"AIコメント","metrics":[{"metricType":"tag_count","label":"#個人開発","value":12,"rank":1}],"sections":[{"sectionType":"daily_emotions","title":"今日の感情推定","body":"疲労 75%\\n期待 40%","sourceMessageIds":["message-id"],"rank":1}]}}',
     "",
     "共通ルール:",
     "- 一次ログの意味を変えないでください。",
     "- ユーザー発言を引用する場合は原文を改変しないでください。",
-    "- 推定や傾向は断定しすぎないでください。",
+    "- 推定や傾向は断定しすぎないでください。医療・診断のような言い方はしないでください。",
     "- 解決策や説教ではなく、良い聞き手として振り返りを助けてください。",
+    "- 各セクションのbodyは最大3件までにし、網羅せず象徴的・意外なものだけを厳選してください。",
+    "- トピックやテーマのセクションでは、出現回数ランキングの数値を列挙しないでください（数値集計は別で行います）。",
     "- 必要に応じて絵文字や軽いツッコミを使ってよいですが、読みやすさを優先してください。",
     "- aiCommentは必ず返してください。",
     "- sectionsは、指定されたサマリー種別のセクションをすべて含めてください。",
+    "- metricsは無理に作らず、確実な集計がなければ空配列にしてください。",
     "",
     createSummaryTypePrompt(request.summaryType),
     "",
@@ -147,33 +152,35 @@ const createSummaryTypePrompt = (summaryType: SummaryTypeDto) => {
   switch (summaryType) {
     case "daily":
       return [
-        "日次サマリーのsections:",
-        "1. daily_emotions / 今日の感情推定: 感情カテゴリ最大3件と割合。",
-        "2. daily_topics / 今日のトピック: 主要トピック3〜5件。",
-        "3. memorable_quote / 今日の印象的な発言: ユーザー発言から1件。原文改変禁止。",
-        "4. action_log / 今日の行動ログ: 実際に行った行動最大5件。",
-        "5. small_change / AIが見つけた小さな変化: 前日比較の変化1件。",
-        "aiCommentは『AIからのひとこと』として3〜6文程度。"
+        "日次サマリーのsections（各bodyは最大3件、発見・変化を主役に）:",
+        "1. daily_topics / 今日のトピック: 主要トピックを最大2件。名詞のみ。出現回数は出さない。",
+        "2. memorable_quote / 今日の印象的な発言: ユーザー発言から1件。原文改変禁止。",
+        "3. daily_discovery / 今日の発見・変化: その日のログから読み取れる発見や前日からの変化を1件。主役。",
+        "4. daily_emotions / 今日の感情推定: 感情カテゴリ最大2件と割合。",
+        "aiCommentは『AIからのひとこと』として3〜6文程度。",
+        "行動ログのセクションは作りません。"
       ].join("\n");
     case "weekly":
       return [
-        "週次サマリーのsections:",
-        "1. weekly_themes / 今週一番話したテーマ: 上位5件と割合。",
-        "2. emotion_flow / 感情推移: 曜日ごとの強い感情。",
-        "3. weekly_events / 今週の出来事: 重要イベント3件。",
-        "4. frequent_words / よく出た単語: 上位10件。",
-        "5. found_pattern / AIが見つけたパターン: 事実ベースの傾向。",
-        "aiCommentは『AI週報』として5〜10文程度。"
+        "週次サマリーのsections（各bodyは最大3件、発見・パターンを主役に）:",
+        "1. weekly_themes / 今週のテーマ: よく話したテーマを最大3件。テーマ名と短い解釈のみ。出現回数ランキングの数値は出さない。",
+        "2. weekly_pattern / AIが見つけたパターン: 事実ベースの傾向を最大2件。主役。因果を断定しない。",
+        "3. weekly_surprise / 今週の意外な発見: 自分では気づきにくい発見を最大2件。主役。",
+        "4. weekly_events / 今週の出来事: 重要イベントを最大2件。",
+        "5. emotion_flow / 感情の流れ: 曜日を網羅せず、感情の山と谷の要点だけ。",
+        "aiCommentは『AI週報』として5〜10文程度。",
+        "よく出た単語のセクションは作りません。"
       ].join("\n");
     case "monthly":
       return [
-        "月次サマリーのsections:",
-        "1. monthly_theme / 今月のテーマ: 15文字以内を目安にした象徴的タイトル。",
-        "2. main_events / 今月の主人公イベント: 最大5件、時系列順。",
-        "3. growth_log / 成長ログ: 学んだ、作った、経験したこと。精神論は禁止。",
-        "4. memorable_quotes / 今月の名言・迷言: ユーザー発言から原文引用。",
-        "5. monthly_changes / 先月からの変化: 感情、トピック、行動の変化。",
-        "aiCommentは『AIからの月末レター』として8〜14文程度。"
+        "月次サマリーのsections（各bodyは最大3件、変化・パターンを主役に）:",
+        "1. monthly_theme / 今月のテーマ: 15文字以内を目安にした象徴的タイトルを1件。",
+        "2. monthly_changes / 先月からの変化: 感情・トピック・行動の変化を最大3件。主役。断定しすぎない。",
+        "3. monthly_pattern / AIが見つけたパターン: 事実ベースの傾向を最大2件。主役。",
+        "4. main_events / 今月の主人公イベント: 重要イベントを最大3件、時系列順。学び・制作・経験も含めてよい。",
+        "5. memorable_quotes / 今月の名言・迷言: ユーザー発言から最大2件。原文改変禁止。",
+        "aiCommentは『AIからの月末レター』として8〜14文程度。",
+        "成長ログのセクションは作らず、主人公イベントに統合します。"
       ].join("\n");
   }
 };
@@ -241,15 +248,11 @@ const normalizeGeneratedSummary = (
     );
   }
 
-  const title = readRequiredString(summary.title, "title");
-  const body = readRequiredString(summary.body, "body");
   const aiComment = readRequiredString(summary.aiComment, "aiComment");
   const sections = normalizeSections(summary.sections);
   const metrics = normalizeMetrics(summary.metrics);
 
   return {
-    title,
-    body,
     aiComment,
     sections,
     metrics,

@@ -279,8 +279,6 @@ const isChatContextSummaryDto = (value: unknown) => {
   return (
     isLogDateString(value.periodStartDate) &&
     isLogDateString(value.periodEndDate) &&
-    isNonEmptyString(value.body) &&
-    value.body.length <= 4000 &&
     isOptionalContextText(value.aiComment)
   );
 };

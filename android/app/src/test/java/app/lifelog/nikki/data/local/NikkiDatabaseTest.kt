@@ -211,7 +211,6 @@ class NikkiDatabaseTest {
         summaryType = SummaryType.DAILY,
         periodStartLogDate = "2026-04-27",
         periodEndLogDate = "2026-04-27",
-        body = "A day with a good cafe drink.",
         aiComment = "Sounds like a good day.",
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAtEpochMillis = 1_775_000_000_100,

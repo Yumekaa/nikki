@@ -61,7 +61,6 @@ class BuildChatContextUseCaseTest {
         summaryType = summaryType,
         periodStartLogDate = LocalDate.parse(startDate),
         periodEndLogDate = LocalDate.parse(endDate),
-        body = "body-$id",
         aiComment = "comment-$id",
         promptProfileId = "summary-friendly-default",
         generatedAt = Instant.parse("2026-04-27T00:00:00Z"),

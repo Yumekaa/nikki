@@ -16,7 +16,6 @@ data class SummaryEntity(
     val summaryType: String,
     val periodStartLogDate: String,
     val periodEndLogDate: String,
-    val body: String,
     val aiComment: String?,
     val promptProfileId: String,
     val generatedAtEpochMillis: Long,

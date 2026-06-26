@@ -309,7 +309,6 @@ object DebugDemoDataSeeder {
                 summaryType = SummaryType.DAILY,
                 periodStartLogDate = "2000-01-01",
                 periodEndLogDate = "2000-01-01",
-                body = "【デモサマリー】これはサマリー表示確認用の古いサンプルです。実際のログではありません。",
                 aiComment = "【デモコメント】デバッグ版でサマリーの見た目を確認するためのコメントです。",
                 promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
                 generatedAtEpochMillis = baseTime + 10_000,

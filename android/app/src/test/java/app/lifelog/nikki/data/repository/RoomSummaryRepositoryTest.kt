@@ -57,7 +57,6 @@ class RoomSummaryRepositoryTest {
         summaryType = SummaryType.DAILY,
         periodStartLogDate = LocalDate.parse("2026-04-26"),
         periodEndLogDate = LocalDate.parse("2026-04-26"),
-        body = "A day with a good cafe drink.",
         aiComment = "Sounds like a good day.",
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAt = Instant.parse("2026-04-26T19:00:00Z"),

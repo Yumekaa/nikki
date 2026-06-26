@@ -185,7 +185,6 @@ class GenerateDailySummaryUseCaseTest {
         summaryType = SummaryType.DAILY,
         periodStartLogDate = logDate,
         periodEndLogDate = logDate,
-        body = "Existing summary",
         aiComment = null,
         promptProfileId = "summary-friendly-default",
         generatedAt = Instant.parse("2026-04-26T19:00:00Z"),

@@ -32,22 +32,20 @@ describe("openai summary provider", () => {
             message: {
               content: JSON.stringify({
                 summary: {
-                  title: "カフェで集中した日",
-                  body: "短い時間でも集中して作業できた日だった。",
                   aiComment: "小さくても前に進んだ感じが残っています。",
                   metrics: [
                     {
-                      metricType: "topic_count",
-                      label: "個人開発",
+                      metricType: "tag_count",
+                      label: "#カフェ",
                       value: 1,
                       rank: 1
                     }
                   ],
                   sections: [
                     {
-                      sectionType: "action_log",
-                      title: "今日の行動ログ",
-                      body: "- カフェで作業した",
+                      sectionType: "daily_discovery",
+                      title: "今日の発見・変化",
+                      body: "短い時間でも集中できる日があると分かった。",
                       sourceMessageIds: ["message-id"],
                       rank: 1
                     }
@@ -67,22 +65,20 @@ describe("openai summary provider", () => {
     });
 
     await expect(provider(createValidSummaryRequest())).resolves.toEqual({
-      title: "カフェで集中した日",
-      body: "短い時間でも集中して作業できた日だった。",
       aiComment: "小さくても前に進んだ感じが残っています。",
       metrics: [
         {
-          metricType: "topic_count",
-          label: "個人開発",
+          metricType: "tag_count",
+          label: "#カフェ",
           value: 1,
           rank: 1
         }
       ],
       sections: [
         {
-          sectionType: "action_log",
-          title: "今日の行動ログ",
-          body: "- カフェで作業した",
+          sectionType: "daily_discovery",
+          title: "今日の発見・変化",
+          body: "短い時間でも集中できる日があると分かった。",
           sourceMessageIds: ["message-id"],
           rank: 1
         }
@@ -151,7 +147,6 @@ const createValidSummaryRequest = () => ({
         summaryType: "daily" as const,
         periodStartDate: "2026-04-25",
         periodEndDate: "2026-04-25",
-        body: "前日は散歩の話題が多かった。",
         aiComment: "切り替えがうまくいった日でした。"
       }
     ]

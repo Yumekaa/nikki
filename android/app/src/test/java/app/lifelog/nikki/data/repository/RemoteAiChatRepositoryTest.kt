@@ -54,7 +54,6 @@ class RemoteAiChatRepositoryTest {
                     ChatContextSummary(
                         periodStartDate = LocalDate.parse("2026-04-25"),
                         periodEndDate = LocalDate.parse("2026-04-25"),
-                        body = "昨日はAWSを触った。",
                         aiComment = "少し前進した日です。"
                     )
                 ),

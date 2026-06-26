@@ -273,21 +273,12 @@ private fun SummaryRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = item.bodyPreview.ifBlank { "本文なし" },
+                text = item.aiComment?.takeIf { it.isNotBlank() } ?: "コメントなし",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
-            if (!item.aiComment.isNullOrBlank()) {
-                Text(
-                    text = item.aiComment,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }
@@ -344,12 +335,6 @@ fun SummaryDetailContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-            }
-            item {
-                DetailSection(
-                    title = "本文",
-                    body = item.body.ifBlank { "本文なし" }
-                )
             }
             item {
                 DetailSection(
@@ -531,8 +516,6 @@ private fun SummaryListContentPreview() {
                     summaryTypeLabel = "日次サマリー",
                     periodStartLogDate = LocalDate.parse("2026-04-27"),
                     periodEndLogDate = LocalDate.parse("2026-04-27"),
-                    bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
-                    body = "この日のログ: 朝の散歩で少し気分が軽くなった。",
                     aiComment = "小さな変化が残っている日です。",
                     metrics = listOf(
                         SummaryMetricGroupUi(
@@ -565,8 +548,6 @@ private fun SummaryDetailContentPreview() {
                 summaryTypeLabel = "日次サマリー",
                 periodStartLogDate = LocalDate.parse("2026-04-27"),
                 periodEndLogDate = LocalDate.parse("2026-04-27"),
-                bodyPreview = "この日のログ: 朝の散歩で少し気分が軽くなった。",
-                body = "この日のログ:\n- 朝の散歩で少し気分が軽くなった。",
                 aiComment = "小さな変化が残っている日です。",
                 metrics = listOf(
                     SummaryMetricGroupUi(

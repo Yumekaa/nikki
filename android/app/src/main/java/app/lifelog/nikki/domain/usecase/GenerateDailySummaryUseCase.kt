@@ -96,7 +96,6 @@ class GenerateDailySummaryUseCase(
                 summaryType = SummaryType.DAILY,
                 periodStartLogDate = targetLogDate,
                 periodEndLogDate = targetLogDate,
-                body = createLocalDailySummaryBody(messages),
                 aiComment = "この日のログをまとめました。",
                 promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
                 generatedAt = generatedAt,
@@ -153,7 +152,6 @@ class GenerateDailySummaryUseCase(
         summaryType = summaryType,
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
-        body = listOf(title, body).filter { it.isNotBlank() }.joinToString("\n\n"),
         aiComment = aiComment,
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAt = generatedAt,
@@ -217,14 +215,6 @@ class GenerateDailySummaryUseCase(
         } else {
             localNow.toLocalDate().minusDays(1)
         }
-    }
-
-    private fun createLocalDailySummaryBody(messages: List<Message>): String {
-        val userTexts = messages
-            .filter { it.text.isNotBlank() }
-            .joinToString(separator = "\n") { "- ${it.text}" }
-
-        return "この日のログ:\n$userTexts"
     }
 
     private companion object {

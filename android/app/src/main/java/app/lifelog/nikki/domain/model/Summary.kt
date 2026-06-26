@@ -9,7 +9,6 @@ data class Summary(
     val summaryType: String,
     val periodStartLogDate: LocalDate,
     val periodEndLogDate: LocalDate,
-    val body: String,
     val aiComment: String?,
     val promptProfileId: String,
     val generatedAt: Instant,

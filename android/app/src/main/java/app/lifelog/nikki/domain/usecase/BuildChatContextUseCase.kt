@@ -46,7 +46,6 @@ class BuildChatContextUseCase(
         ChatContextSummary(
             periodStartDate = periodStartLogDate,
             periodEndDate = periodEndLogDate,
-            body = body,
             aiComment = aiComment
         )
 

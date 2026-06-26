@@ -87,7 +87,6 @@ class GenerateMonthlySummaryUseCase(
                 summaryType = SummaryType.MONTHLY,
                 periodStartLogDate = targetPeriod.start,
                 periodEndLogDate = targetPeriod.endInclusive,
-                body = createLocalMonthlySummaryBody(messages),
                 aiComment = "この月のログをまとめました。",
                 promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
                 generatedAt = generatedAt,
@@ -159,14 +158,6 @@ class GenerateMonthlySummaryUseCase(
         }
     }
 
-    private fun createLocalMonthlySummaryBody(messages: List<Message>): String {
-        val userTexts = messages
-            .filter { it.text.isNotBlank() }
-            .joinToString(separator = "\n") { "- ${it.logDate}: ${it.text}" }
-
-        return "この月のログ:\n$userTexts"
-    }
-
     private data class SummaryPeriod(
         val start: LocalDate,
         val endInclusive: LocalDate
@@ -187,7 +178,6 @@ class GenerateMonthlySummaryUseCase(
         summaryType = summaryType,
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
-        body = listOf(title, body).filter { it.isNotBlank() }.joinToString("\n\n"),
         aiComment = aiComment,
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAt = generatedAt,

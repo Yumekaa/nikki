@@ -19,7 +19,6 @@ export type SummaryGenerationContextSummaryDto = {
   summaryType: SummaryTypeDto;
   periodStartDate: string;
   periodEndDate: string;
-  body: string;
   aiComment?: string;
 };
 
@@ -53,8 +52,6 @@ export type GeneratedSummarySectionDto = {
 };
 
 export type GeneratedSummaryDto = {
-  title: string;
-  body: string;
   aiComment: string;
   metrics: GeneratedSummaryMetricDto[];
   sections: GeneratedSummarySectionDto[];

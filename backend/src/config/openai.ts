@@ -2,9 +2,7 @@ const readRequestTimeoutMillis = () => {
   const rawValue = process.env.OPENAI_REQUEST_TIMEOUT_MILLIS;
   const parsedValue = rawValue == null ? NaN : Number(rawValue);
 
-  return Number.isFinite(parsedValue) && parsedValue > 0
-    ? parsedValue
-    : 12_000;
+  return Number.isFinite(parsedValue) && parsedValue > 0 ? parsedValue : 12_000;
 };
 
 export const openAiConfig = {

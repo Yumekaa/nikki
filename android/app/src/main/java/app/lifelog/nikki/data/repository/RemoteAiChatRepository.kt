@@ -96,7 +96,6 @@ class RemoteAiChatRepository(
     private fun ChatContextSummary.toJson(): JSONObject = JSONObject()
         .put("periodStartDate", periodStartDate.toString())
         .put("periodEndDate", periodEndDate.toString())
-        .put("body", body)
         .put("aiComment", aiComment)
 
     private fun ChatContextTag.toJson(): JSONObject = JSONObject()

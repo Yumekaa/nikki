@@ -67,7 +67,6 @@ class RoomSummaryMetricRepositoryTest {
         summaryType = SummaryType.DAILY,
         periodStartLogDate = "2026-04-26",
         periodEndLogDate = "2026-04-26",
-        body = "A day with a good cafe drink.",
         aiComment = "Sounds like a good day.",
         promptProfileId = PromptProfileId.SUMMARY_FRIENDLY_DEFAULT,
         generatedAtEpochMillis = Instant.parse("2026-04-26T19:00:00Z").toEpochMilli(),

@@ -10,7 +10,6 @@ export type ChatMessageDto = {
 export type ChatContextSummaryDto = {
   periodStartDate: string;
   periodEndDate: string;
-  body: string;
   aiComment?: string;
 };
 

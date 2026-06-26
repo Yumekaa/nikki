@@ -221,8 +221,6 @@ class SummaryListViewModel(
         summaryTypeLabel = summaryTypeLabel(summaryType),
         periodStartLogDate = periodStartLogDate,
         periodEndLogDate = periodEndLogDate,
-        bodyPreview = body.lineSequence().firstOrNull().orEmpty(),
-        body = body,
         aiComment = aiComment
     )
 

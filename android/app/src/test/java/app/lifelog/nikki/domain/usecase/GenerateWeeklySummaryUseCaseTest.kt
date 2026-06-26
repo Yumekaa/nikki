@@ -158,7 +158,6 @@ class GenerateWeeklySummaryUseCaseTest {
         summaryType = SummaryType.WEEKLY,
         periodStartLogDate = LocalDate.parse("2026-04-27"),
         periodEndLogDate = LocalDate.parse("2026-05-03"),
-        body = "Existing weekly summary",
         aiComment = null,
         promptProfileId = "summary-friendly-default",
         generatedAt = Instant.parse("2026-05-03T19:00:00Z"),

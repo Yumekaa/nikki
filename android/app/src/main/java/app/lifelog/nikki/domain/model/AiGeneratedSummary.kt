@@ -3,8 +3,6 @@ package app.lifelog.nikki.domain.model
 import java.time.Instant
 
 data class AiGeneratedSummary(
-    val title: String,
-    val body: String,
     val aiComment: String,
     val metrics: List<AiGeneratedSummaryMetric>,
     val sections: List<AiGeneratedSummarySection>,

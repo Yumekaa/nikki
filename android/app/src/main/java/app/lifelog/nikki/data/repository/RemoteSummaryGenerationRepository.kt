@@ -104,15 +104,12 @@ class RemoteSummaryGenerationRepository(
         .put("summaryType", summaryType)
         .put("periodStartDate", periodStartLogDate.toString())
         .put("periodEndDate", periodEndLogDate.toString())
-        .put("body", body)
         .put("aiComment", aiComment)
 
     private fun parseSummary(body: String): AiGeneratedSummary {
         val summary = JSONObject(body).getJSONObject("summary")
 
         return AiGeneratedSummary(
-            title = summary.getString("title"),
-            body = summary.getString("body"),
             aiComment = summary.getString("aiComment"),
             metrics = summary.optJSONArray("metrics").toMetrics(),
             sections = summary.getJSONArray("sections").toSections(),

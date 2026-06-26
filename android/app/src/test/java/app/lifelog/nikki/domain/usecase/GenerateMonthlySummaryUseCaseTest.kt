@@ -181,7 +181,6 @@ class GenerateMonthlySummaryUseCaseTest {
         summaryType = SummaryType.MONTHLY,
         periodStartLogDate = LocalDate.parse("2026-05-01"),
         periodEndLogDate = LocalDate.parse("2026-05-31"),
-        body = "Existing monthly summary",
         aiComment = null,
         promptProfileId = "summary-friendly-default",
         generatedAt = Instant.parse("2026-05-31T19:00:00Z"),

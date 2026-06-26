@@ -29,7 +29,7 @@ import app.lifelog.nikki.data.local.entity.TagEntity
         SummaryMetricEntity::class,
         SummarySectionEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 @TypeConverters(RoomTypeConverters::class)

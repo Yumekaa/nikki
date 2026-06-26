@@ -14,8 +14,6 @@ data class SummaryListItemUi(
     val summaryTypeLabel: String,
     val periodStartLogDate: LocalDate,
     val periodEndLogDate: LocalDate,
-    val bodyPreview: String,
-    val body: String,
     val aiComment: String?,
     val metrics: List<SummaryMetricGroupUi> = emptyList(),
     val sections: List<SummarySectionUi> = emptyList()
