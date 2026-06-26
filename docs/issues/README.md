@@ -138,15 +138,47 @@
 - [x] `036-connect-android-summary-generation-to-ai.md`
   - Androidのサマリー生成をAIへ差し替える
 
-### Phase 10: 将来の同期準備
+### Phase 10: チャット体験改善
 
-- [ ] `037-add-sync-status-fields.md`
+- [ ] `037-fix-chat-message-ordering.md`
+  - AI返答がユーザーメッセージの上に表示されることがある順序バグを修正する
+
+- [ ] `038-add-chat-loading-indicator.md`
+  - AI返答待ち中にローディングバブルを表示する
+
+- [ ] `039-expand-ai-message-display-width.md`
+  - AI返答バブルを画面全幅に広げて読みやすくする
+
+### Phase 11: タグ集計の作り直し
+
+- [ ] `043-rework-tag-generation-for-aggregation.md`
+  - タグ生成を集計向けトピックタグへ作り直す（Backend＋Docs、Few-shot含む）
+
+- [ ] `044-expand-existing-tag-candidates-for-aggregation.md`
+  - タグ生成時の既存タグ供給を集計向けに広げる（Android）
+
+### Phase 12: サマリー内容の作り直しとMarkdown表示
+
+- [ ] `045-rework-summary-content-for-discovery.md`
+  - サマリーの本文要約を廃止し、発見・変化・パターン中心へ作り直す（Backend＋Docs＋Android表示）
+
+- [ ] `046-markdown-rendering-for-summary-and-chat.md`
+  - サマリーとチャットのAI出力をMarkdown対応にする（Android UI＋Backendプロンプト）
+
+- [ ] `047-aggregate-tag-counts-for-summary-metrics.md`
+  - タグ出現回数を確定集計し、週次・月次サマリーの集計に出す（Android）
+
+### Phase 13: 将来の同期準備
+
+優先度は最低。実運用上の改善（チャット体験、タグ、サマリー）を優先する。
+
+- [ ] `040-add-sync-status-fields.md`
   - 同期用フィールドを確認・整備する
 
-- [ ] `038-design-sync-api.md`
+- [ ] `041-design-sync-api.md`
   - `POST /sync/push` と `GET /sync/pull` を設計する
 
-- [ ] `039-implement-initial-sync-push.md`
+- [ ] `042-implement-initial-sync-push.md`
   - RoomからサーバーDBへデータを送る初期同期を実装する
 
 ---

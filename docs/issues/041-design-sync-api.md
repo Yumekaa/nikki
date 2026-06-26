@@ -1,4 +1,4 @@
-# 038 `POST /sync/push` と `GET /sync/pull` を設計する
+# 041 `POST /sync/push` と `GET /sync/pull` を設計する
 
 ## 目的
 
