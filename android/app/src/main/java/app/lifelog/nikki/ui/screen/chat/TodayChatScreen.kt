@@ -213,13 +213,21 @@ private fun ChatBubble(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
     ) {
+        // ユーザー発言は右寄せの狭いバブル、AI返答は画面全幅で長文を読みやすくする。
         Surface(
-            modifier = Modifier.widthIn(max = 304.dp),
+            modifier = if (isUser) {
+                Modifier.widthIn(max = 280.dp)
+            } else {
+                Modifier.fillMaxWidth()
+            },
             color = bubbleColor,
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(if (isUser) 8.dp else 4.dp)
         ) {
             Text(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.padding(
+                    horizontal = if (isUser) 14.dp else 16.dp,
+                    vertical = if (isUser) 10.dp else 12.dp
+                ),
                 text = message.text,
                 style = MaterialTheme.typography.bodyLarge,
                 color = textColor
