@@ -14,21 +14,23 @@ describe("openai tag provider", () => {
   it("creates OpenAI messages from tag request", () => {
     const messages = createOpenAiTagMessages(createValidTagRequest());
 
-    expect(messages[0]).toEqual({
-      role: "system",
-      content: expect.stringContaining("新規タグは最大3個")
-    });
+    expect(messages[0].role).toBe("system");
+    expect(messages[0].content).toContain("再利用を最優先");
+    expect(messages[0].content).toContain("新規タグは最大3個");
     expect(messages[0].content).toContain("返却タグは最大5個");
     expect(messages[0].content).toContain(
-      "本文に出てきた具体物、出来事、場所、感情、困りごと、成果、面白い固有語"
+      "一時的なフレーズや独自の言い回しをタグにしない"
     );
     expect(messages[0].content).toContain(
       "禁止タグ: #ログ, #日記, #記録, #メモ, #今日, #雑記, #感想, #出来事。"
     );
-    expect(messages[1]).toEqual({
-      role: "user",
-      content: expect.stringContaining("#個人開発")
-    });
+
+    // system と実データの間に Few-shot 例（user/assistant ペア）が挿入される
+    expect(messages.some((message) => message.role === "assistant")).toBe(true);
+
+    const userMessage = messages[messages.length - 1];
+    expect(userMessage.role).toBe("user");
+    expect(userMessage.content).toContain("#個人開発");
   });
 
   it("returns normalized tags from OpenAI response", async () => {

@@ -31,7 +31,7 @@ type OpenAiTagCandidate = {
 };
 
 type OpenAiChatMessage = {
-  role: "system" | "user";
+  role: "system" | "user" | "assistant";
   content: string;
 };
 
@@ -111,6 +111,7 @@ export const createOpenAiTagMessages = (
     role: "system",
     content: createTagSystemPrompt(request)
   },
+  ...createTagFewShotExamples(),
   {
     role: "user",
     content: JSON.stringify({
@@ -129,33 +130,195 @@ export const createOpenAiTagMessages = (
 const createTagSystemPrompt = (request: TagGenerationRequestDto) =>
   [
     "あなたは人生ログアプリ nikki のタグ生成器です。",
-    "ユーザーの生ログをあとから見返しやすく、少し楽しくするためのタグを生成してください。",
+    "タグの目的は、週次・月次サマリーで「どの時期に何の話をしていたか」を集計・振り返りすることです。",
+    "そのため、他の日のログとも重複しやすい、再利用可能なトピックタグを生成してください。",
+    "その日限りの言い回しではなく、別の日にも同じタグが付けられる粒度にします。",
     "",
     "出力は必ずJSONオブジェクトのみです。Markdownや説明文は出力しないでください。",
     '形式: {"tags":[{"name":"#タグ名","normalizedName":"タグ名","messageIds":["message-id"],"confidence":0.86}]}',
     "",
+    "タグの種類:",
+    "- トピックタグ: 単層・中粒度の名詞。例: #React, #仕事, #個人開発, #睡眠, #家系ラーメン, #陶芸。",
+    "- 感情タグ: 安定した少数のカテゴリのみ許容します。許容するのは #楽しい, #不安, #疲れ, #怒り, #達成感, #悲しみ, #安心, #期待 だけです。",
+    "",
     "ルール:",
     "- 返却タグは最大5個です。",
-    "- existingTagsで表現できる場合は、なるべく既存タグを再利用してください。",
-    "- ただし既存タグでも汎用すぎるタグは使わないでください。",
-    "- 新規タグは最大3個までです。",
+    "- 既存タグ(existingTags)で表現できる話題は、必ず既存タグを再利用してください。既存タグの再利用を最優先します。",
+    "- 新規タグは、既存タグでは全く表現できない新しい話題のときだけ作ってください。新規タグは最大3個までですが、できるだけ少なくしてください。",
+    "- 一時的なフレーズや独自の言い回しをタグにしないでください。",
+    "  禁止例: #開発の区切りがつかない, #楽しすぎて寝れない, #ゴタゴタ, #最悪な日。",
+    "  これらは #個人開発, #睡眠, #疲れ のような再利用できるトピックタグ・感情タグへ言い換えてください。",
+    "- 感情は上記の許容カテゴリに丸めてください。独自の感情表現を作らないでください。",
     "- 同じ意味のタグや表記ゆれを複数返さないでください。",
     "- nameは必ず#から始めてください。",
     "- normalizedNameは#を含めないでください。",
     "- messageIdsには根拠になったユーザーMessage IDだけを入れてください。",
     "- confidenceは0から1の数値にしてください。",
-    "- 一時的すぎる単語より、あとで探す手がかりになる粒度を優先してください。",
-    "- 本文に出てきた具体物、出来事、場所、感情、困りごと、成果、面白い固有語を優先してください。",
-    "- 生活のネタになる単語がある場合は、抽象化しすぎず拾ってください。",
     "- 禁止タグ: #ログ, #日記, #記録, #メモ, #今日, #雑記, #感想, #出来事。",
-    "- 悪い例: #ログ, #日記, #気持ち, #生活。",
-    "- 良い例: #カメムシ, #仕事, #未完了タスク, #家の不安, #最悪な日。",
     "",
     "内部情報:",
     `requestId=${request.requestId}`,
     `logDate=${request.logDate}`,
     `promptProfileId=${request.promptProfileId}`
   ].join("\n");
+
+// Few-shot例。実ログは使わず、ジャンルの異なる架空のサンプルで挙動を安定させる。
+// 一時フレーズのトピック化、既存タグ再利用の優先、新規タグの最小化、感情の丸め込みを示す。
+const createTagFewShotExamples = (): OpenAiChatMessage[] => [
+  {
+    role: "user",
+    content: JSON.stringify({
+      logDate: "2026-01-10",
+      messages: [
+        {
+          id: "example-a-1",
+          role: "user",
+          text: "今日もReactのバグで夜中まで詰まった。もう無理かもって思いながら直してた。",
+          createdAt: "2026-01-10T23:30:00+09:00"
+        }
+      ],
+      existingTags: [
+        {
+          name: "#React",
+          normalizedName: "React",
+          usageCount: 8,
+          lastUsedLogDate: "2026-01-08"
+        },
+        {
+          name: "#個人開発",
+          normalizedName: "個人開発",
+          usageCount: 12,
+          lastUsedLogDate: "2026-01-09"
+        },
+        {
+          name: "#疲れ",
+          normalizedName: "疲れ",
+          usageCount: 5,
+          lastUsedLogDate: "2026-01-07"
+        }
+      ]
+    })
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify({
+      tags: [
+        {
+          name: "#React",
+          normalizedName: "React",
+          messageIds: ["example-a-1"],
+          confidence: 0.95
+        },
+        {
+          name: "#疲れ",
+          normalizedName: "疲れ",
+          messageIds: ["example-a-1"],
+          confidence: 0.7
+        }
+      ]
+    })
+  },
+  {
+    role: "user",
+    content: JSON.stringify({
+      logDate: "2026-01-11",
+      messages: [
+        {
+          id: "example-b-1",
+          role: "user",
+          text: "初めて陶芸体験に行ってきた。土をこねるの想像以上に楽しかった。",
+          createdAt: "2026-01-11T15:00:00+09:00"
+        }
+      ],
+      existingTags: [
+        {
+          name: "#仕事",
+          normalizedName: "仕事",
+          usageCount: 20,
+          lastUsedLogDate: "2026-01-10"
+        },
+        {
+          name: "#個人開発",
+          normalizedName: "個人開発",
+          usageCount: 12,
+          lastUsedLogDate: "2026-01-09"
+        }
+      ]
+    })
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify({
+      tags: [
+        {
+          name: "#陶芸",
+          normalizedName: "陶芸",
+          messageIds: ["example-b-1"],
+          confidence: 0.9
+        },
+        {
+          name: "#楽しい",
+          normalizedName: "楽しい",
+          messageIds: ["example-b-1"],
+          confidence: 0.75
+        }
+      ]
+    })
+  },
+  {
+    role: "user",
+    content: JSON.stringify({
+      logDate: "2026-01-12",
+      messages: [
+        {
+          id: "example-c-1",
+          role: "user",
+          text: "上司に詰められて最悪。ずっとイライラしてた。家系ラーメン食べて少し落ち着いた。",
+          createdAt: "2026-01-12T20:00:00+09:00"
+        }
+      ],
+      existingTags: [
+        {
+          name: "#仕事",
+          normalizedName: "仕事",
+          usageCount: 20,
+          lastUsedLogDate: "2026-01-11"
+        },
+        {
+          name: "#怒り",
+          normalizedName: "怒り",
+          usageCount: 3,
+          lastUsedLogDate: "2026-01-05"
+        }
+      ]
+    })
+  },
+  {
+    role: "assistant",
+    content: JSON.stringify({
+      tags: [
+        {
+          name: "#仕事",
+          normalizedName: "仕事",
+          messageIds: ["example-c-1"],
+          confidence: 0.9
+        },
+        {
+          name: "#怒り",
+          normalizedName: "怒り",
+          messageIds: ["example-c-1"],
+          confidence: 0.8
+        },
+        {
+          name: "#家系ラーメン",
+          normalizedName: "家系ラーメン",
+          messageIds: ["example-c-1"],
+          confidence: 0.7
+        }
+      ]
+    })
+  }
+];
 
 const parseGeneratedTags = (
   body: unknown,
