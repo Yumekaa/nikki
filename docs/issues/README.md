@@ -140,21 +140,21 @@
 
 ### Phase 10: チャット体験改善
 
-- [ ] `037-fix-chat-message-ordering.md`
+- [x] `037-fix-chat-message-ordering.md`
   - AI返答がユーザーメッセージの上に表示されることがある順序バグを修正する
 
-- [ ] `038-add-chat-loading-indicator.md`
+- [x] `038-add-chat-loading-indicator.md`
   - AI返答待ち中にローディングバブルを表示する
 
-- [ ] `039-expand-ai-message-display-width.md`
+- [x] `039-expand-ai-message-display-width.md`
   - AI返答バブルを画面全幅に広げて読みやすくする
 
 ### Phase 11: タグ集計の作り直し
 
-- [ ] `043-rework-tag-generation-for-aggregation.md`
+- [x] `043-rework-tag-generation-for-aggregation.md`
   - タグ生成を集計向けトピックタグへ作り直す（Backend＋Docs、Few-shot含む）
 
-- [ ] `044-expand-existing-tag-candidates-for-aggregation.md`
+- [x] `044-expand-existing-tag-candidates-for-aggregation.md`
   - タグ生成時の既存タグ供給を集計向けに広げる（Android）
 
 ### Phase 12: サマリー内容の作り直しとMarkdown表示
