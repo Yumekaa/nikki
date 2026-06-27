@@ -38,29 +38,29 @@
 
 ## 実装タスク
 
-- [ ] Today ChatをRoute、Screen、Message List、Inputへ分割する
-- [ ] HistoryをRoute、List、Detail、Tag Operationへ分割する
-- [ ] SummaryをRoute、List、Detail、Generation Operationへ分割する
-- [ ] SettingsをRoute、Screen、Prompt Editorへ分割する
-- [ ] 会話メッセージ表示を意味のある共通部品へ寄せる
-- [ ] 履歴のAI応答をMarkdown表示にする
-- [ ] 日付Formatterを共通化する
-- [ ] `collectAsStateWithLifecycle()`へ統一する
-- [ ] 自動スクロールのindex計算を修正する
-- [ ] Previewデータを整理する
-- [ ] Android unit testとlintを実行する
-- [ ] 関連Docsを更新する
+- [x] Today ChatをRoute、Screen、Message List、Inputへ分割する
+- [x] HistoryをRoute、List、Detail、Tag Operationへ分割する
+- [x] SummaryをRoute、List、Detail、Generation Operationへ分割する
+- [x] SettingsをRoute、Screen、Prompt Editorへ分割する
+- [x] 会話メッセージ表示を意味のある共通部品へ寄せる
+- [x] 履歴のAI応答をMarkdown表示にする
+- [x] 日付Formatterを共通化する
+- [x] `collectAsStateWithLifecycle()`へ統一する
+- [x] 自動スクロールのindex計算を修正する
+- [x] Previewデータを整理する
+- [x] Android unit testとlintを実行する
+- [x] 関連Docsを更新する
 
 ## 受け入れ条件
 
-- [ ] RouteはViewModel接続とイベント転送だけを担当する
-- [ ] Stateless ScreenをViewModelなしでPreview・テストできる
-- [ ] 一覧と詳細が別の大きな表示単位として分かれている
-- [ ] 今日と履歴でAI応答のMarkdown表示が一致する
-- [ ] 日付表示ルールが重複定義されていない
-- [ ] 自動スクロールが存在しないindexを指定しない
+- [x] RouteはViewModel接続とイベント転送だけを担当する
+- [x] Stateless ScreenをViewModelなしでPreview・テストできる
+- [x] 一覧と詳細が別の大きな表示単位として分かれている
+- [x] 今日と履歴でAI応答のMarkdown表示が一致する
+- [x] 日付表示ルールが重複定義されていない
+- [x] 自動スクロールが存在しないindexを指定しない
 - [ ] 現行の見た目と操作が変わっていない
-- [ ] Android unit testとlintが成功する
+- [x] Android unit testとlintが成功する
 - [ ] ユーザが主要画面の挙動を確認する
 
 ## 確認方法
@@ -82,5 +82,13 @@
 
 ## 未決事項
 
-- Previewデータを機能ごとに置くか共通previewパッケージへ置くか
-- 画面固有componentを1ファイルへまとめる粒度
+- 実機で主要画面の見た目と操作が変わっていないことを確認する
+
+## 実装結果
+
+- 各画面にRouteを追加し、Lifecycle-awareな状態購読とイベント転送を集約した
+- Stateless Screenから入力、詳細、生成操作などの大きな表示単位を分離した
+- 今日画面と履歴詳細の会話表示を`NikkiMessageBubble`へ統一した
+- 日付表示を`ui/format`、固定Previewデータを`ui/preview`へ集約した
+- 今日画面の自動スクロール先を、Loading表示を含む実在itemの最終indexへ修正した
+- `:app:testDebugUnitTest`と`:app:lintDebug`が成功した

@@ -57,8 +57,21 @@ UI Layerで避けること:
 app/ui
 app/ui/screen
 app/ui/component
+app/ui/format
+app/ui/preview
 app/ui/theme
 ```
+
+Compose画面は、変更理由に応じて次の単位へ分けます。
+
+- `Route`: ViewModelの取得、Lifecycle-awareなStateFlow購読、イベント転送
+- `Screen`: UI Stateとイベントを引数で受け取るStatelessな画面構成
+- 機能内component: 一覧、詳細、入力、生成操作など、画面固有の大きな表示単位
+- `ui/component`: 複数機能で同じ意味と変更理由を持つ共通表示
+- `ui/format`: 日付など表示専用の変換
+- `ui/preview`: ViewModelや実データへ依存しない固定Previewデータ
+
+`Route`以外のComposableは、可能な限りViewModelを直接参照せず、PreviewとUI Testへ固定状態を渡せる形にします。StateFlowはRouteで`collectAsStateWithLifecycle()`を使って購読します。
 
 ### Android Composition Rootと画面遷移
 
