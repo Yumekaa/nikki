@@ -36,10 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.domain.model.LogDateDefaults
-import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.ui.component.NikkiMessageBubble
 import app.lifelog.nikki.ui.format.formatNikkiFullDate
+import app.lifelog.nikki.ui.preview.NikkiPreviewData
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.ZoneId
@@ -205,7 +205,7 @@ private fun TodayChatScreenEmptyPreview() {
 
     LifeLogAppTheme {
         TodayChatScreen(
-            logDate = LocalDate.parse("2026-04-27"),
+            logDate = NikkiPreviewData.logDate,
             inputText = inputText,
             replyNotRequired = replyNotRequired,
             aiErrorMessage = null,
@@ -224,19 +224,8 @@ private fun TodayChatScreenMessagesPreview() {
 
     LifeLogAppTheme {
         TodayChatScreen(
-            logDate = LocalDate.parse("2026-04-27"),
-            messages = listOf(
-                TodayChatMessageUi(
-                    id = "1",
-                    role = TodayChatMessageRole.User,
-                    text = "朝の散歩で少し気分が軽くなった。"
-                ),
-                TodayChatMessageUi(
-                    id = "2",
-                    role = TodayChatMessageRole.Assistant,
-                    text = "いい始まりですね。あとで今日の小さな変化として見返せそうです。"
-                )
-            ),
+            logDate = NikkiPreviewData.logDate,
+            messages = NikkiPreviewData.chatMessages,
             inputText = inputText,
             replyNotRequired = replyNotRequired,
             aiErrorMessage = "AI応答に失敗しました。ログは保存済みです。",

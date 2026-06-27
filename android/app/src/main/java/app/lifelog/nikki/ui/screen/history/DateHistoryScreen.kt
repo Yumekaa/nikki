@@ -35,13 +35,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
-import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.presentation.history.DateHistoryDetailUi
 import app.lifelog.nikki.presentation.history.DateHistoryItemUi
 import app.lifelog.nikki.presentation.history.TagGenerationUiState
-import app.lifelog.nikki.ui.component.NikkiMessageBubble
 import app.lifelog.nikki.ui.format.formatNikkiFullDate
+import app.lifelog.nikki.ui.preview.NikkiPreviewData
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 
@@ -241,20 +239,7 @@ private fun HistoryDateRow(
 private fun DateHistoryContentPreview() {
     LifeLogAppTheme {
         DateHistoryScreen(
-            items = listOf(
-                DateHistoryItemUi(
-                    logDate = LocalDate.parse("2026-04-28"),
-                    previewText = "昼に少し散歩した。",
-                    messageCount = 2,
-                    tags = listOf("#散歩", "#気分")
-                ),
-                DateHistoryItemUi(
-                    logDate = LocalDate.parse("2026-04-27"),
-                    previewText = "朝の散歩で少し気分が軽くなった。",
-                    messageCount = 1,
-                    tags = listOf("#朝")
-                )
-            ),
+            items = NikkiPreviewData.historyItems,
             selectedItem = null,
             bulkTagGeneration = TagGenerationUiState(),
             onDateSelected = {},
@@ -271,21 +256,7 @@ private fun DateHistoryDetailContentPreview() {
     LifeLogAppTheme {
         DateHistoryScreen(
             items = emptyList(),
-            selectedItem = DateHistoryDetailUi(
-                logDate = LocalDate.parse("2026-04-28"),
-                messages = listOf(
-                    TodayChatMessageUi(
-                        id = "1",
-                        role = TodayChatMessageRole.User,
-                        text = "昼に少し散歩した。"
-                    ),
-                    TodayChatMessageUi(
-                        id = "2",
-                        role = TodayChatMessageRole.Assistant,
-                        text = "外に出られたことを今日の小さな進展として残しておきます。"
-                    )
-                )
-            ),
+            selectedItem = NikkiPreviewData.historyDetail,
             bulkTagGeneration = TagGenerationUiState(),
             onDateSelected = {},
             onBackToList = {},

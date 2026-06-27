@@ -41,13 +41,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.presentation.summary.SummaryGenerationUiState
 import app.lifelog.nikki.presentation.summary.SummaryListItemUi
-import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
-import app.lifelog.nikki.presentation.summary.SummaryMetricItemUi
-import app.lifelog.nikki.presentation.summary.SummarySectionUi
-import app.lifelog.nikki.ui.component.NikkiMarkdownText
 import app.lifelog.nikki.ui.format.formatNikkiFullDate
+import app.lifelog.nikki.ui.preview.NikkiPreviewData
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
-import java.time.LocalDate
 
 @Composable
 fun SummaryScreen(
@@ -289,25 +285,7 @@ private fun SummaryRow(
 private fun SummaryListContentPreview() {
     LifeLogAppTheme {
         SummaryListContent(
-            items = listOf(
-                SummaryListItemUi(
-                    id = "summary-1",
-                    summaryType = "daily",
-                    summaryTypeLabel = "日次サマリー",
-                    periodStartLogDate = LocalDate.parse("2026-04-27"),
-                    periodEndLogDate = LocalDate.parse("2026-04-27"),
-                    aiComment = "小さな変化が残っている日です。",
-                    metrics = listOf(
-                        SummaryMetricGroupUi(
-                            title = "タグ",
-                            items = listOf(
-                                SummaryMetricItemUi(label = "#散歩", valueText = "2"),
-                                SummaryMetricItemUi(label = "#気分転換", valueText = "1")
-                            )
-                        )
-                    )
-                )
-            ),
+            items = listOf(NikkiPreviewData.summaryItem),
             summaryGeneration = SummaryGenerationUiState(),
             onSummarySelected = {},
             onGenerateDailySummariesClick = {},
@@ -322,23 +300,7 @@ private fun SummaryListContentPreview() {
 private fun SummaryDetailContentPreview() {
     LifeLogAppTheme {
         SummaryDetailContent(
-            item = SummaryListItemUi(
-                id = "summary-1",
-                summaryType = "daily",
-                summaryTypeLabel = "日次サマリー",
-                periodStartLogDate = LocalDate.parse("2026-04-27"),
-                periodEndLogDate = LocalDate.parse("2026-04-27"),
-                aiComment = "小さな変化が残っている日です。",
-                metrics = listOf(
-                    SummaryMetricGroupUi(
-                        title = "タグ",
-                        items = listOf(
-                            SummaryMetricItemUi(label = "#散歩", valueText = "2"),
-                            SummaryMetricItemUi(label = "#気分転換", valueText = "1")
-                        )
-                    )
-                )
-            ),
+            item = NikkiPreviewData.summaryItem,
             onBack = {}
         )
     }
