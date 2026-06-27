@@ -13,8 +13,7 @@ cdk.out/
 .pnpm-store/
 
 # Android Studio local device settings
-android/.idea/deploymentTargetSelector.xml
-android/.idea/deviceManager.xml
+android/.idea/
 android/.gradle-user-home/
 
 # Environment variables
