@@ -21,7 +21,10 @@ import app.lifelog.nikki.domain.usecase.BuildChatContextUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import app.lifelog.nikki.domain.usecase.GenerateDailySummaryUseCase
 import app.lifelog.nikki.domain.usecase.GenerateMonthlySummaryUseCase
+import app.lifelog.nikki.domain.usecase.GenerateRecentMissingTagsUseCase
+import app.lifelog.nikki.domain.usecase.GenerateTagsForLogDateUseCase
 import app.lifelog.nikki.domain.usecase.GenerateWeeklySummaryUseCase
+import app.lifelog.nikki.domain.usecase.SendChatMessageUseCase
 import app.lifelog.nikki.presentation.chat.TodayChatViewModelFactory
 import app.lifelog.nikki.presentation.history.DateHistoryViewModelFactory
 import app.lifelog.nikki.presentation.settings.SettingsViewModelFactory
@@ -143,12 +146,31 @@ class DefaultNikkiAppContainer(
         )
     }
 
+    private val sendChatMessageUseCase by lazy {
+        SendChatMessageUseCase(
+            messageRepository,
+            promptProfileRepository,
+            aiChatRepository,
+            buildChatContextUseCase
+        )
+    }
+
+    private val generateTagsForLogDateUseCase by lazy {
+        GenerateTagsForLogDateUseCase(messageRepository, tagRepository, tagGenerationRepository)
+    }
+
+    private val generateRecentMissingTagsUseCase by lazy {
+        GenerateRecentMissingTagsUseCase(
+            messageRepository,
+            tagRepository,
+            generateTagsForLogDateUseCase
+        )
+    }
+
     override val todayChatViewModelFactory: ViewModelProvider.Factory by lazy {
         TodayChatViewModelFactory(
             messageRepository = messageRepository,
-            promptProfileRepository = promptProfileRepository,
-            aiChatRepository = aiChatRepository,
-            buildChatContextUseCase = buildChatContextUseCase
+            sendChatMessageUseCase = sendChatMessageUseCase
         )
     }
 
@@ -156,7 +178,8 @@ class DefaultNikkiAppContainer(
         DateHistoryViewModelFactory(
             messageRepository = messageRepository,
             tagRepository = tagRepository,
-            tagGenerationRepository = tagGenerationRepository
+            generateTagsForLogDateUseCase = generateTagsForLogDateUseCase,
+            generateRecentMissingTagsUseCase = generateRecentMissingTagsUseCase
         )
     }
 

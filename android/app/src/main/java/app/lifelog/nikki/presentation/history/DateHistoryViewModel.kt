@@ -3,18 +3,17 @@ package app.lifelog.nikki.presentation.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
 import app.lifelog.nikki.domain.repository.MessageRepository
-import app.lifelog.nikki.domain.repository.TagGenerationRepository
 import app.lifelog.nikki.domain.repository.TagRepository
+import app.lifelog.nikki.domain.usecase.GenerateRecentMissingTagsUseCase
+import app.lifelog.nikki.domain.usecase.GenerateTagsForLogDateUseCase
+import app.lifelog.nikki.domain.usecase.TagGenerationResult
+import app.lifelog.nikki.presentation.OperationState
 import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -23,9 +22,8 @@ import kotlinx.coroutines.launch
 class DateHistoryViewModel(
     private val messageRepository: MessageRepository,
     private val tagRepository: TagRepository? = null,
-    private val tagGenerationRepository: TagGenerationRepository? = null,
-    private val zoneId: ZoneId = ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID),
-    private val nowProvider: () -> Instant = { Instant.now() }
+    private val generateTagsForLogDateUseCase: GenerateTagsForLogDateUseCase? = null,
+    private val generateRecentMissingTagsUseCase: GenerateRecentMissingTagsUseCase? = null
 ) : ViewModel() {
     private var historyMessages: List<Message> = emptyList()
     private val _uiState = MutableStateFlow(DateHistoryUiState())
@@ -60,62 +58,32 @@ class DateHistoryViewModel(
         val selectedLogDate = _uiState.value.selectedItem?.logDate ?: return
 
         viewModelScope.launch {
-            if (!hasUserMessagesForLogDate(selectedLogDate)) {
-                updateTagGenerationState(
-                    logDate = selectedLogDate,
-                    tagGeneration = TagGenerationUiState(
-                        message = "タグ生成対象のログがありません"
-                    )
-                )
-                return@launch
-            }
-
-            val generationRepository = tagGenerationRepository
-            val localTagRepository = tagRepository
-            if (generationRepository == null || localTagRepository == null) {
-                updateTagGenerationState(
-                    logDate = selectedLogDate,
-                    tagGeneration = TagGenerationUiState(
-                        message = "タグ生成の接続設定がありません",
-                        isError = true
-                    )
-                )
-                return@launch
-            }
-
             updateTagGenerationState(
                 logDate = selectedLogDate,
-                tagGeneration = TagGenerationUiState(
-                    isGenerating = true,
-                    message = "タグ生成中..."
-                )
+                tagGeneration = TagGenerationUiState(OperationState.Loading("タグ生成中..."))
             )
-
-            val result = generateTagsForLogDate(
-                logDate = selectedLogDate,
-                generationRepository = generationRepository,
-                localTagRepository = localTagRepository
-            )
-
-            result.fold(
-                onSuccess = { generatedTagCount ->
+            runCatching {
+                checkNotNull(generateTagsForLogDateUseCase).generate(selectedLogDate)
+            }.fold(
+                onSuccess = { result ->
+                    val message = when (result) {
+                        TagGenerationResult.NoTarget -> "タグ生成対象のログがありません"
+                        is TagGenerationResult.Generated -> if (result.tagCount == 0) {
+                            "追加できるタグはありませんでした"
+                        } else {
+                            "タグを${result.tagCount}件生成しました"
+                        }
+                    }
                     refreshUiState(
                         selectedLogDate = selectedLogDate,
-                        tagGeneration = TagGenerationUiState(
-                            message = if (generatedTagCount == 0) {
-                                "追加できるタグはありませんでした"
-                            } else {
-                                "タグを${generatedTagCount}件生成しました"
-                            }
-                        )
+                        tagGeneration = TagGenerationUiState(OperationState.Success(message))
                     )
                 },
                 onFailure = {
                     updateTagGenerationState(
                         logDate = selectedLogDate,
                         tagGeneration = TagGenerationUiState(
-                            message = "タグ生成に失敗しました",
-                            isError = true
+                            OperationState.Error("タグ生成に失敗しました")
                         )
                     )
                 }
@@ -125,68 +93,33 @@ class DateHistoryViewModel(
 
     fun onGenerateMissingTagsClick() {
         viewModelScope.launch {
-            val generationRepository = tagGenerationRepository
-            val localTagRepository = tagRepository
-            if (generationRepository == null || localTagRepository == null) {
-                updateBulkTagGenerationState(
-                    TagGenerationUiState(
-                        message = "タグ生成の接続設定がありません",
-                        isError = true
-                    )
-                )
-                return@launch
-            }
-
             updateBulkTagGenerationState(
-                TagGenerationUiState(
-                    isGenerating = true,
-                    message = "未生成タグをまとめて生成中..."
-                )
+                TagGenerationUiState(OperationState.Loading("未生成タグをまとめて生成中..."))
             )
-
-            val targetLogDates = findRecentUntaggedLogDates(localTagRepository)
-            if (targetLogDates.isEmpty()) {
-                updateBulkTagGenerationState(
-                    TagGenerationUiState(message = "タグ生成対象の日はありません")
-                )
-                return@launch
-            }
-
-            var generatedDayCount = 0
-            var generatedTagCount = 0
-
-            for (logDate in targetLogDates) {
-                generateTagsForLogDate(
-                    logDate = logDate,
-                    generationRepository = generationRepository,
-                    localTagRepository = localTagRepository
-                ).fold(
-                    onSuccess = { tagCount ->
-                        generatedDayCount += 1
-                        generatedTagCount += tagCount
-                    },
-                    onFailure = {
-                        refreshUiState(
-                            selectedLogDate = _uiState.value.selectedItem?.logDate,
-                            bulkTagGeneration = TagGenerationUiState(
-                                message = "未生成タグの一括生成に失敗しました",
-                                isError = true
-                            )
-                        )
-                        return@launch
-                    }
-                )
-            }
-
-            refreshUiState(
-                selectedLogDate = _uiState.value.selectedItem?.logDate,
-                bulkTagGeneration = TagGenerationUiState(
-                    message = if (generatedTagCount == 0) {
+            runCatching {
+                checkNotNull(generateRecentMissingTagsUseCase).generate()
+            }.fold(
+                onSuccess = { result ->
+                    val message = if (result.targetDayCount == 0) {
+                        "タグ生成対象の日はありません"
+                    } else if (result.generatedTagCount == 0) {
                         "追加できるタグはありませんでした"
                     } else {
-                        "${generatedDayCount}日分、タグを${generatedTagCount}件生成しました"
+                        "${result.generatedDayCount}日分、タグを${result.generatedTagCount}件生成しました"
                     }
-                )
+                    refreshUiState(
+                        selectedLogDate = _uiState.value.selectedItem?.logDate,
+                        bulkTagGeneration = TagGenerationUiState(OperationState.Success(message))
+                    )
+                },
+                onFailure = {
+                    refreshUiState(
+                        selectedLogDate = _uiState.value.selectedItem?.logDate,
+                        bulkTagGeneration = TagGenerationUiState(
+                            OperationState.Error("未生成タグの一括生成に失敗しました")
+                        )
+                    )
+                }
             )
         }
     }
@@ -305,71 +238,6 @@ class DateHistoryViewModel(
         )
     }
 
-    private suspend fun findRecentUntaggedLogDates(
-        localTagRepository: TagRepository
-    ): List<LocalDate> {
-        val recentLogDates = getRecentCompletedLogDates()
-        val logDatesWithUserMessages = historyMessages
-            .filter { it.role == MessageRole.USER }
-            .map { it.logDate }
-            .toSet()
-
-        return recentLogDates.filter { logDate ->
-            logDatesWithUserMessages.contains(logDate) &&
-                localTagRepository.getTagNamesByLogDate(logDate).isEmpty()
-        }
-    }
-
-    private fun getRecentCompletedLogDates(): List<LocalDate> {
-        val latestCompletedLogDate = latestCompletedLogDate(nowProvider())
-
-        return (0 until BULK_TAG_GENERATION_LIMIT_DAYS)
-            .map { latestCompletedLogDate.minusDays(it.toLong()) }
-    }
-
-    private fun latestCompletedLogDate(now: Instant): LocalDate {
-        val localNow = ZonedDateTime.ofInstant(now, zoneId)
-        val boundaryHour = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES / MINUTES_PER_HOUR
-        val boundaryMinute = LogDateDefaults.DEFAULT_DAY_BOUNDARY_MINUTES % MINUTES_PER_HOUR
-        val todayBoundary = localNow.toLocalDate().atTime(boundaryHour, boundaryMinute).atZone(zoneId)
-
-        return if (localNow.isBefore(todayBoundary)) {
-            localNow.toLocalDate().minusDays(2)
-        } else {
-            localNow.toLocalDate().minusDays(1)
-        }
-    }
-
-    private suspend fun generateTagsForLogDate(
-        logDate: LocalDate,
-        generationRepository: TagGenerationRepository,
-        localTagRepository: TagRepository
-    ): Result<Int> {
-        val messagesForDay = historyMessages.filter { it.logDate == logDate }
-        val dailyThreadId = messagesForDay.firstOrNull()?.dailyThreadId
-            ?: return Result.success(0)
-        val existingTags = localTagRepository.getExistingTagCandidates(
-            startLogDate = logDate.minusDays(TAG_CANDIDATE_LOOKBACK_DAYS - 1),
-            endLogDate = logDate,
-            limit = EXISTING_TAG_CANDIDATE_LIMIT
-        )
-
-        return generationRepository.generateTags(
-            dailyThreadId = dailyThreadId,
-            logDate = logDate,
-            messages = messagesForDay,
-            existingTags = existingTags
-        ).mapCatching { generatedTags ->
-            localTagRepository.saveGeneratedTags(generatedTags)
-            generatedTags.size
-        }
-    }
-
-    private fun hasUserMessagesForLogDate(logDate: LocalDate): Boolean =
-        historyMessages.any { message ->
-            message.logDate == logDate && message.role == MessageRole.USER
-        }
-
     private fun Message.toTodayChatMessageUi(): TodayChatMessageUi =
         TodayChatMessageUi(
             id = id,
@@ -385,7 +253,8 @@ class DateHistoryViewModel(
 class DateHistoryViewModelFactory(
     private val messageRepository: MessageRepository,
     private val tagRepository: TagRepository? = null,
-    private val tagGenerationRepository: TagGenerationRepository? = null
+    private val generateTagsForLogDateUseCase: GenerateTagsForLogDateUseCase,
+    private val generateRecentMissingTagsUseCase: GenerateRecentMissingTagsUseCase
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -393,17 +262,11 @@ class DateHistoryViewModelFactory(
             return DateHistoryViewModel(
                 messageRepository = messageRepository,
                 tagRepository = tagRepository,
-                tagGenerationRepository = tagGenerationRepository
+                generateTagsForLogDateUseCase = generateTagsForLogDateUseCase,
+                generateRecentMissingTagsUseCase = generateRecentMissingTagsUseCase
             ) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }
 }
-
-// タグの再利用を効かせ集計できるようにするため、既存タグ候補は集計向けに広く渡す。
-// 直近90日の頻出トピックを上位40件まで existingTags として送る。
-private const val TAG_CANDIDATE_LOOKBACK_DAYS = 90L
-private const val EXISTING_TAG_CANDIDATE_LIMIT = 40
-private const val BULK_TAG_GENERATION_LIMIT_DAYS = 5
-private const val MINUTES_PER_HOUR = 60
