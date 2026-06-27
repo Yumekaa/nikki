@@ -61,6 +61,7 @@
 - 返信不要時のAI呼び出し要否判定
 - EntityとDomain Modelの変換
 - DTOとDomain Modelの変換
+- 4タブの選択と、履歴・サマリー詳細でのBack操作
 
 ### Room Test
 
@@ -76,6 +77,7 @@
 
 初期は重要画面に絞ります。
 
+- `NikkiAppContainer`をFake実装へ差し替え、実DB・実通信なしで`NikkiApp`を起動する
 - 今日のチャット画面で入力できる
 - 返信不要トグルを切り替えられる
 - 履歴画面で過去日を開ける

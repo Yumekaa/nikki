@@ -176,7 +176,7 @@
 - [x] `049-audit-android-ui-structure.md`
   - UI刷新前にAndroid UI構造を監査し、振る舞い不変のリファクタ範囲を確定する
 
-- [ ] `050-extract-android-app-composition-root.md`
+- [x] `050-extract-android-app-composition-root.md`
   - Composition RootとNavigation境界を分離し、Fake依存で起動できるようにする
 
 - [ ] `051-stabilize-presentation-state-and-usecases.md`

@@ -37,25 +37,25 @@
 
 ## 実装タスク
 
-- [ ] `MainActivity`の依存生成を`NikkiAppContainer`へ移す
-- [ ] `NikkiApp`とDestination定義を専用ファイルへ移す
-- [ ] 選択中タブとBack操作を`NikkiAppState`へ集約する
-- [ ] 詳細表示中のBack操作を一覧へ戻す
-- [ ] 4タブの選択状態を保存・復元できるようにする
-- [ ] Fake依存でUIを起動できる入口を作る
-- [ ] Navigation状態遷移のUnit Testを追加する
-- [ ] Android unit testとlintを実行する
-- [ ] 関連Docsを更新する
+- [x] `MainActivity`の依存生成を`NikkiAppContainer`へ移す
+- [x] `NikkiApp`とDestination定義を専用ファイルへ移す
+- [x] 選択中タブとBack操作を`NikkiAppState`へ集約する
+- [x] 詳細表示中のBack操作を一覧へ戻す
+- [x] 4タブの選択状態を保存・復元できるようにする
+- [x] Fake依存でUIを起動できる入口を作る
+- [x] Navigation状態遷移のUnit Testを追加する
+- [x] Android unit testとlintを実行する
+- [x] 関連Docsを更新する
 
 ## 受け入れ条件
 
-- [ ] `MainActivity`がRepositoryやUseCaseの個別生成詳細を持たない
-- [ ] `NikkiApp`をActivityなしでComposeできる
-- [ ] 今日、きろく、まとめ、せっていを切り替えられる
-- [ ] 履歴・サマリー詳細でBackを押すと一覧へ戻る
-- [ ] Fake依存を使ったテスト入口がある
-- [ ] 新しいDI・Navigationライブラリを追加していない
-- [ ] Android unit testとlintが成功する
+- [x] `MainActivity`がRepositoryやUseCaseの個別生成詳細を持たない
+- [x] `NikkiApp`をActivityなしでComposeできる
+- [x] 今日、きろく、まとめ、せっていを切り替えられる
+- [x] 履歴・サマリー詳細でBackを押すと一覧へ戻る
+- [x] Fake依存を使ったテスト入口がある
+- [x] 新しいDI・Navigationライブラリを追加していない
+- [x] Android unit testとlintが成功する
 - [ ] ユーザが現行画面の挙動が変わっていないことを確認する
 
 ## 確認方法
@@ -77,5 +77,13 @@
 
 ## 未決事項
 
-- App ContainerをActivity所有にするかApplication所有にするか
-- 詳細選択状態をApp Stateと各ViewModelのどちらが所有するか
+- なし
+
+## 実装結果
+
+- `DefaultNikkiAppContainer`をActivity所有とし、本番依存の生成を集約した
+- `NikkiAppContainer`が4画面のViewModel Factoryを公開し、Fake Containerへ差し替えられる境界を作った
+- 詳細選択状態は各ViewModelを単一情報源として維持し、`NikkiAppState`はタブ選択とBack操作の判定だけを担当する
+- `NikkiAppState`を`rememberSaveable`で保持し、選択中タブを保存・復元できるようにした
+- `:app:testDebugUnitTest :app:lintDebug`の成功を確認した
+- 実機またはエミュレーターでの手動確認は未実施

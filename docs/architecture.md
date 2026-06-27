@@ -60,6 +60,15 @@ app/ui/component
 app/ui/theme
 ```
 
+### Android Composition Rootと画面遷移
+
+- `DefaultNikkiAppContainer`を本番Composition Rootとし、Room、Remote Repository、UseCase、ViewModel Factoryの生成を集約する
+- `MainActivity`はContainerの生成、Debugデータ準備、Themeと`NikkiApp`の起動だけを担当する
+- `NikkiAppContainer`を差し替え口とし、UIテストではFake依存を返すContainerを利用できるようにする
+- `NikkiAppState`は4タブの選択状態とBack操作の判断を担当する
+- 履歴・サマリーの詳細データは各ViewModelが所有し、`NikkiAppState`は詳細を閉じる操作だけをViewModelへ委譲する
+- 4タブと一覧・詳細の規模では、DIフレームワークとNavigationライブラリを追加せず、明示的な手動DIと状態遷移を維持する
+
 ### Presentation Layer
 
 責務:
