@@ -3,6 +3,7 @@ package app.lifelog.nikki.domain.usecase
 import app.lifelog.nikki.domain.model.AiGeneratedSummary
 import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.domain.model.Message
+import app.lifelog.nikki.domain.model.MetricType
 import app.lifelog.nikki.domain.model.PromptProfileId
 import app.lifelog.nikki.domain.model.Summary
 import app.lifelog.nikki.domain.model.SummaryMetric
@@ -102,8 +103,14 @@ class GenerateMonthlySummaryUseCase(
         }
 
         val savedSummary = summaryRepository.saveSummary(summary)
+        val tagCountMetrics = buildTagCountMetrics(
+            summary = savedSummary,
+            targetPeriod = targetPeriod
+        )
         if (aiSummary != null) {
-            saveGeneratedSummaryDetails(savedSummary, aiSummary)
+            saveGeneratedSummaryDetails(savedSummary, aiSummary, tagCountMetrics)
+        } else if (tagCountMetrics.isNotEmpty()) {
+            summaryMetricRepository?.saveSummaryMetrics(tagCountMetrics)
         }
 
         return savedSummary
@@ -187,19 +194,22 @@ class GenerateMonthlySummaryUseCase(
 
     private suspend fun saveGeneratedSummaryDetails(
         summary: Summary,
-        aiSummary: AiGeneratedSummary
+        aiSummary: AiGeneratedSummary,
+        tagCountMetrics: List<SummaryMetric>
     ) {
         summaryMetricRepository?.saveSummaryMetrics(
-            aiSummary.metrics.map { metric ->
-                SummaryMetric(
-                    id = idProvider(),
-                    summaryId = summary.id,
-                    metricType = metric.metricType,
-                    label = metric.label,
-                    value = metric.value,
-                    createdAt = summary.generatedAt
-                )
-            }
+            aiSummary.metrics
+                .filterNot { it.metricType == MetricType.TAG_COUNT }
+                .map { metric ->
+                    SummaryMetric(
+                        id = idProvider(),
+                        summaryId = summary.id,
+                        metricType = metric.metricType,
+                        label = metric.label,
+                        value = metric.value,
+                        createdAt = summary.generatedAt
+                    )
+                } + tagCountMetrics
         )
         summarySectionRepository?.saveSummarySections(
             aiSummary.sections.map { section ->
@@ -217,8 +227,28 @@ class GenerateMonthlySummaryUseCase(
         )
     }
 
+    private suspend fun buildTagCountMetrics(
+        summary: Summary,
+        targetPeriod: SummaryPeriod
+    ): List<SummaryMetric> =
+        tagRepository?.getExistingTagCandidates(
+            startLogDate = targetPeriod.start,
+            endLogDate = targetPeriod.endInclusive,
+            limit = TAG_COUNT_METRIC_LIMIT
+        ).orEmpty().map { tag ->
+                SummaryMetric(
+                    id = idProvider(),
+                    summaryId = summary.id,
+                    metricType = MetricType.TAG_COUNT,
+                    label = tag.name,
+                    value = tag.usageCount.toDouble(),
+                    createdAt = summary.generatedAt
+                )
+            }
+
     private companion object {
         const val MINUTES_PER_HOUR = 60
         const val DEFAULT_RECENT_MISSING_LIMIT_MONTHS = 3
+        const val TAG_COUNT_METRIC_LIMIT = 5
     }
 }

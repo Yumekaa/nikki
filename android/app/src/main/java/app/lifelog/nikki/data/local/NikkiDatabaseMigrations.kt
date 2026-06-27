@@ -31,3 +31,129 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("DROP TABLE IF EXISTS __summary_metrics_backup")
+        db.execSQL("DROP TABLE IF EXISTS __summary_sections_backup")
+        db.execSQL("CREATE TEMP TABLE __summary_metrics_backup AS SELECT * FROM summary_metrics")
+        db.execSQL("CREATE TEMP TABLE __summary_sections_backup AS SELECT * FROM summary_sections")
+
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS summaries_new (
+                id TEXT NOT NULL PRIMARY KEY,
+                ownerId TEXT NOT NULL,
+                summaryType TEXT NOT NULL,
+                periodStartLogDate TEXT NOT NULL,
+                periodEndLogDate TEXT NOT NULL,
+                aiComment TEXT,
+                promptProfileId TEXT NOT NULL,
+                generatedAtEpochMillis INTEGER NOT NULL,
+                createdAtEpochMillis INTEGER NOT NULL,
+                updatedAtEpochMillis INTEGER NOT NULL,
+                deletedAtEpochMillis INTEGER,
+                syncStatus TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            INSERT INTO summaries_new (
+                id,
+                ownerId,
+                summaryType,
+                periodStartLogDate,
+                periodEndLogDate,
+                aiComment,
+                promptProfileId,
+                generatedAtEpochMillis,
+                createdAtEpochMillis,
+                updatedAtEpochMillis,
+                deletedAtEpochMillis,
+                syncStatus
+            )
+            SELECT
+                id,
+                ownerId,
+                summaryType,
+                periodStartLogDate,
+                periodEndLogDate,
+                aiComment,
+                promptProfileId,
+                generatedAtEpochMillis,
+                createdAtEpochMillis,
+                updatedAtEpochMillis,
+                deletedAtEpochMillis,
+                syncStatus
+            FROM summaries
+            """.trimIndent()
+        )
+        db.execSQL("DROP INDEX IF EXISTS index_summaries_ownerId_summaryType_periodStartLogDate_periodEndLogDate")
+        db.execSQL("DROP TABLE summaries")
+        db.execSQL("ALTER TABLE summaries_new RENAME TO summaries")
+        db.execSQL(
+            """
+            CREATE INDEX IF NOT EXISTS index_summaries_ownerId_summaryType_periodStartLogDate_periodEndLogDate
+            ON summaries(ownerId, summaryType, periodStartLogDate, periodEndLogDate)
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            INSERT OR IGNORE INTO summary_metrics (
+                id,
+                ownerId,
+                summaryId,
+                metricType,
+                label,
+                value,
+                createdAtEpochMillis,
+                deletedAtEpochMillis
+            )
+            SELECT
+                id,
+                ownerId,
+                summaryId,
+                metricType,
+                label,
+                value,
+                createdAtEpochMillis,
+                deletedAtEpochMillis
+            FROM __summary_metrics_backup
+            WHERE summaryId IN (SELECT id FROM summaries)
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            INSERT OR IGNORE INTO summary_sections (
+                id,
+                ownerId,
+                summaryId,
+                sectionType,
+                title,
+                body,
+                sourceMessageIds,
+                rank,
+                createdAtEpochMillis,
+                deletedAtEpochMillis
+            )
+            SELECT
+                id,
+                ownerId,
+                summaryId,
+                sectionType,
+                title,
+                body,
+                sourceMessageIds,
+                rank,
+                createdAtEpochMillis,
+                deletedAtEpochMillis
+            FROM __summary_sections_backup
+            WHERE summaryId IN (SELECT id FROM summaries)
+            """.trimIndent()
+        )
+        db.execSQL("DROP TABLE __summary_metrics_backup")
+        db.execSQL("DROP TABLE __summary_sections_backup")
+    }
+}

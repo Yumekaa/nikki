@@ -46,6 +46,7 @@ import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
 import app.lifelog.nikki.presentation.summary.SummaryMetricItemUi
 import app.lifelog.nikki.presentation.summary.SummarySectionUi
+import app.lifelog.nikki.ui.component.NikkiMarkdownText
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -491,11 +492,12 @@ private fun DetailSection(
             shape = RoundedCornerShape(8.dp),
             tonalElevation = 1.dp
         ) {
-            Text(
+            NikkiMarkdownText(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-                text = body,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                markdown = body,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             )
         }
     }

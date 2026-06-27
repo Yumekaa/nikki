@@ -159,13 +159,13 @@
 
 ### Phase 12: サマリー内容の作り直しとMarkdown表示
 
-- [ ] `045-rework-summary-content-for-discovery.md`
+- [x] `045-rework-summary-content-for-discovery.md`
   - サマリーの本文要約を廃止し、発見・変化・パターン中心へ作り直す（Backend＋Docs＋Android表示）
 
-- [ ] `046-markdown-rendering-for-summary-and-chat.md`
+- [x] `046-markdown-rendering-for-summary-and-chat.md`
   - サマリーとチャットのAI出力をMarkdown対応にする（Android UI＋Backendプロンプト）
 
-- [ ] `047-aggregate-tag-counts-for-summary-metrics.md`
+- [x] `047-aggregate-tag-counts-for-summary-metrics.md`
   - タグ出現回数を確定集計し、週次・月次サマリーの集計に出す（Android）
 
 ### Phase 13: 将来の同期準備

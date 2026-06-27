@@ -14,7 +14,7 @@
 
 - Markdownレンダリングをサマリーとチャットの両方に適用する
 - AI出力もMarkdownで返す（サマリーはJSON構造を維持し、各テキストフィールド内をMarkdownにする）
-- 採用ライブラリは `jeziellago/compose-markdown`（`MarkdownText`）で確定。Android専用・軽量で、定番の Markwon を Jetpack Compose 向けにラップしたもの。このプロジェクトはAndroid単体（KMPではない）なので、KMP向けレンダラは採用しない
+- 採用実装は、アプリ内の軽量Markdown表示コンポーネント（`NikkiMarkdownText`）とする。サポート記法を狭く絞るため、初期MVPでは外部Markdown依存を追加しない
 - 使う記法は箇条書き・引用・太字・段落までに絞る。見出しや表以上の記法は使わない（実機のチャット振り返りでも、見出しが多いと大げさになるため）。記法の制御はプロンプト側で行う
 
 なお `039-expand-ai-message-display-width.md` では「Markdownレンダリング」を対象外としていた。本イシューでチャット返答のMarkdown対応を回収する。
@@ -51,11 +51,9 @@
 
 ### Android
 
-- `jeziellago/compose-markdown` を導入する
-  - `android/gradle/libs.versions.toml` に依存を追加する
-  - JitPack経由のため、リポジトリ設定（`settings.gradle.kts` などの `maven { url = "https://jitpack.io" }`）を追加する
-- サマリー詳細のセクション本文・AIコメントを `MarkdownText` で表示する
-- チャットのAI返答バブル（assistant）を `MarkdownText` で表示する
+- 軽量Markdown表示コンポーネントを追加する
+- サマリー詳細のセクション本文・AIコメントをMarkdown表示にする
+- チャットのAI返答バブル（assistant）をMarkdown表示にする
 - ユーザー発言バブルは平文の `Text` のままにする
 - ダークテーマ・既存タイポグラフィと馴染む表示にする（文字色・リンク色などを既存テーマに合わせる）
 - Android unit test を追加・更新する（レンダリング経路の最低限の確認）
@@ -80,33 +78,33 @@
 - ユーザー発言バブルのMarkdown表示
 - 見出し・表・画像・数式・リンク・コードブロックなどの記法
 - 任意HTMLのレンダリング
-- KMP向けMarkdownレンダラの採用
+- 外部Markdownレンダラの採用
 - デプロイ実行
 
 ## 実装タスク
 
-- [ ] `jeziellago/compose-markdown` の依存と JitPack リポジトリを追加する
-- [ ] サマリー詳細のセクション本文・AIコメントを `MarkdownText` 表示にする
-- [ ] チャットのAI返答バブルを `MarkdownText` 表示にする
-- [ ] ダークテーマ・タイポグラフィと馴染むスタイルにする
-- [ ] サマリー生成プロンプトにMarkdown出力指示（記法は箇条書き・引用・太字まで）を入れる
-- [ ] チャット応答プロンプトにMarkdown出力指示を入れる
-- [ ] 見出し・表以上の記法を使わせないガイドをプロンプトへ入れる
-- [ ] Android unit test を追加・更新する
-- [ ] Backend unit test を更新する
-- [ ] 関連 Docs を更新する
-- [ ] Prettier / ESLint を実行できる範囲で実行する
+- [x] 軽量Markdown表示コンポーネントを追加する
+- [x] サマリー詳細のセクション本文・AIコメントをMarkdown表示にする
+- [x] チャットのAI返答バブルをMarkdown表示にする
+- [x] ダークテーマ・タイポグラフィと馴染むスタイルにする
+- [x] サマリー生成プロンプトにMarkdown出力指示（記法は箇条書き・引用・太字まで）を入れる
+- [x] チャット応答プロンプトにMarkdown出力指示を入れる
+- [x] 見出し・表以上の記法を使わせないガイドをプロンプトへ入れる
+- [x] Android unit test を実行する
+- [x] Backend unit test を更新する
+- [x] 関連 Docs を更新する
+- [x] Prettier / ESLint を実行できる範囲で実行する
 
 ## 受け入れ条件
 
-- [ ] サマリー詳細で、箇条書き・引用・太字がMarkdownとして描画される
-- [ ] チャットのAI返答で、箇条書き・引用・太字が描画される
-- [ ] ユーザー発言は平文のまま表示される
-- [ ] AIがサマリー・チャットでMarkdown（箇条書き・引用・太字中心）を返す
-- [ ] 見出しや表が出力・描画されない
-- [ ] Markdownの生記号（`-`、`>`、`**` など）がそのまま見えていない
-- [ ] ダークテーマで読みづらくならない
-- [ ] Backend / Android unit test が成功する
+- [x] サマリー詳細で、箇条書き・引用・太字がMarkdownとして描画される
+- [x] チャットのAI返答で、箇条書き・引用・太字が描画される
+- [x] ユーザー発言は平文のまま表示される
+- [x] AIがサマリー・チャットでMarkdown（箇条書き・引用・太字中心）を返す
+- [x] 見出しや表が出力・描画されない
+- [x] Markdownの生記号（`-`、`>`、`**` など）がそのまま見えていない
+- [x] ダークテーマで読みづらくならない
+- [x] Backend / Android unit test が成功する
 - [ ] ユーザが実機で表示を確認し、承認する
 
 ## 確認方法
@@ -122,7 +120,7 @@
 ## 影響範囲
 
 - UI: サマリー詳細（`SummaryListScreen`）、チャット（`TodayChatScreen` の `ChatBubble`）
-- Android: `jeziellago/compose-markdown` 導入、依存関係（`libs.versions.toml`）、リポジトリ設定（JitPack）
+- Android: 軽量Markdown表示コンポーネント
 - Backend: サマリー・チャットのプロンプト
 - DB: なし
 - AI: サマリー・チャットのプロンプト（Markdown出力）

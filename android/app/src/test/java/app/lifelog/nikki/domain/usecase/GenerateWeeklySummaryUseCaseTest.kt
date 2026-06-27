@@ -1,13 +1,19 @@
 package app.lifelog.nikki.domain.usecase
 
 import app.lifelog.nikki.domain.model.DailyThread
+import app.lifelog.nikki.domain.model.ExistingTagCandidate
 import app.lifelog.nikki.domain.model.Message
 import app.lifelog.nikki.domain.model.MessageRole
+import app.lifelog.nikki.domain.model.MetricType
 import app.lifelog.nikki.domain.model.Source
 import app.lifelog.nikki.domain.model.Summary
+import app.lifelog.nikki.domain.model.SummaryMetric
 import app.lifelog.nikki.domain.model.SummaryType
+import app.lifelog.nikki.domain.model.GeneratedTag
 import app.lifelog.nikki.domain.repository.MessageRepository
+import app.lifelog.nikki.domain.repository.SummaryMetricRepository
 import app.lifelog.nikki.domain.repository.SummaryRepository
+import app.lifelog.nikki.domain.repository.TagRepository
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -131,12 +137,61 @@ class GenerateWeeklySummaryUseCaseTest {
         assertEquals(emptyList<Summary>(), summaryRepository.savedSummaries)
     }
 
+    @Test
+    fun generatePreviousWeekIfNeeded_savesTagCountMetricsFromRoomTags() = runBlocking {
+        val summaryRepository = WeeklyFakeSummaryRepository()
+        val metricRepository = WeeklyFakeSummaryMetricRepository()
+        val useCase = createUseCase(
+            messageRepository = WeeklyFakeMessageRepository(
+                messagesByLogDateRange = mapOf(
+                    SummaryRange(
+                        start = LocalDate.parse("2026-04-27"),
+                        endInclusive = LocalDate.parse("2026-05-03")
+                    ) to listOf(createMessage(logDate = LocalDate.parse("2026-04-28")))
+                )
+            ),
+            summaryRepository = summaryRepository,
+            summaryMetricRepository = metricRepository,
+            tagRepository = WeeklyFakeTagRepository(
+                candidates = listOf(
+                    ExistingTagCandidate(
+                        name = "#個人開発",
+                        normalizedName = "個人開発",
+                        usageCount = 3,
+                        lastUsedLogDate = LocalDate.parse("2026-05-02")
+                    ),
+                    ExistingTagCandidate(
+                        name = "#散歩",
+                        normalizedName = "散歩",
+                        usageCount = 1,
+                        lastUsedLogDate = LocalDate.parse("2026-04-28")
+                    )
+                )
+            )
+        )
+
+        useCase.generatePreviousWeekIfNeeded(
+            now = Instant.parse("2026-05-03T19:00:00Z")
+        )
+
+        assertEquals(listOf("#個人開発", "#散歩"), metricRepository.savedMetrics.map { it.label })
+        assertEquals(listOf(3.0, 1.0), metricRepository.savedMetrics.map { it.value })
+        assertEquals(
+            listOf(MetricType.TAG_COUNT, MetricType.TAG_COUNT),
+            metricRepository.savedMetrics.map { it.metricType }
+        )
+    }
+
     private fun createUseCase(
         messageRepository: MessageRepository,
-        summaryRepository: SummaryRepository
+        summaryRepository: SummaryRepository,
+        summaryMetricRepository: SummaryMetricRepository? = null,
+        tagRepository: TagRepository? = null
     ): GenerateWeeklySummaryUseCase = GenerateWeeklySummaryUseCase(
         messageRepository = messageRepository,
         summaryRepository = summaryRepository,
+        summaryMetricRepository = summaryMetricRepository,
+        tagRepository = tagRepository,
         idProvider = { "summary-generated" },
         nowProvider = { Instant.parse("2026-05-03T19:00:00Z") }
     )
@@ -246,4 +301,36 @@ private class WeeklyFakeSummaryRepository(
     ): Flow<List<Summary>> = flowOf(
         existingSummaries.filter { it.summaryType == summaryType }
     )
+}
+
+private class WeeklyFakeSummaryMetricRepository : SummaryMetricRepository {
+    val savedMetrics = mutableListOf<SummaryMetric>()
+
+    override suspend fun saveSummaryMetrics(metrics: List<SummaryMetric>) {
+        savedMetrics.addAll(metrics)
+    }
+
+    override suspend fun getMetricsBySummaryId(summaryId: String): List<SummaryMetric> =
+        savedMetrics.filter { it.summaryId == summaryId }
+}
+
+private class WeeklyFakeTagRepository(
+    private val candidates: List<ExistingTagCandidate>
+) : TagRepository {
+    override suspend fun saveGeneratedTags(
+        tags: List<GeneratedTag>,
+        ownerId: String
+    ) = Unit
+
+    override suspend fun getTagNamesByLogDate(
+        logDate: LocalDate,
+        ownerId: String
+    ): List<String> = emptyList()
+
+    override suspend fun getExistingTagCandidates(
+        startLogDate: LocalDate,
+        endLogDate: LocalDate,
+        limit: Int,
+        ownerId: String
+    ): List<ExistingTagCandidate> = candidates.take(limit)
 }

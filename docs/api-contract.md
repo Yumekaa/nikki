@@ -128,6 +128,8 @@ AIチャット応答を生成します。
 - `context.recentWeeklySummaries` には、直近1件の週次サマリーを最大1件送る
 - `context.frequentTags` には、直近14日間の頻出タグ上位10件を送る
 - `context` は、過去の生Messageを大量に送らず、AI応答の初対面感を減らすための圧縮済み文脈として扱う
+- `message.text` はMarkdownを含んでよい。ただしAIに使わせる記法は、箇条書き、引用、太字、段落・改行までに絞る
+- 見出し、表、画像、リンク、コードブロック、タスクリスト、インラインHTMLは使わせない
 - 長期Memoryやユーザープロフィールは、このAPI契約にはまだ含めない
 
 ---
@@ -269,9 +271,11 @@ AIチャット応答を生成します。
 ### 仕様
 
 - `metrics` は、数値、割合、ランキング、推移として扱える集計値を返す
+- `tag_count` は週次・月次ではAndroid側がRoomのタグ紐付けから上位5件を確定集計して保存する。AIレスポンスの `tag_count` には依存しない
 - `sections` は、印象的な発言、行動ログ、AIが見つけたパターン、名言・迷言など、読んで面白い切り抜きを返す
 - 日次・週次・月次で、返す `metrics` と `sections` の重点は変えてよい
-- サマリー本文、AIコメント、セクション本文には、必要に応じて絵文字や軽い見出しを含めてよい
+- `aiComment` と `sections[].body` はMarkdownを含んでよい。ただしAIに使わせる記法は、箇条書き、引用、太字、段落・改行までに絞る
+- 見出し、表、画像、リンク、コードブロック、タスクリスト、インラインHTMLは使わせない
 - Androidは `sections` を `summary_sections` に保存する
 - 日次・週次・月次サマリーの生成セクションと抽出ルールは `docs/spec/summary_generation_format.md` に従う
 - `context.previousSummaries` には、直近の同種サマリーを入れる

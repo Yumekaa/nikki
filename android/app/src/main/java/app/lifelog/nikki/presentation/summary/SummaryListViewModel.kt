@@ -1,5 +1,6 @@
 package app.lifelog.nikki.presentation.summary
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -83,7 +84,8 @@ class SummaryListViewModel(
                         )
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    Log.e(TAG, "Daily summary generation failed.", error)
                     _uiState.update { state ->
                         state.copy(
                             summaryGeneration = SummaryGenerationUiState(
@@ -124,7 +126,8 @@ class SummaryListViewModel(
                         )
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    Log.e(TAG, "Weekly summary generation failed.", error)
                     _uiState.update { state ->
                         state.copy(
                             summaryGeneration = SummaryGenerationUiState(
@@ -165,7 +168,8 @@ class SummaryListViewModel(
                         )
                     }
                 },
-                onFailure = {
+                onFailure = { error ->
+                    Log.e(TAG, "Monthly summary generation failed.", error)
                     _uiState.update { state ->
                         state.copy(
                             summaryGeneration = SummaryGenerationUiState(
@@ -266,6 +270,7 @@ class SummaryListViewModel(
     }
 
     private companion object {
+        const val TAG = "NikkiSummary"
         val MetricValueFormat = DecimalFormat("0.##")
     }
 }

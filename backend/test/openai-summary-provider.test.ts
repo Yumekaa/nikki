@@ -16,6 +16,10 @@ describe("openai summary provider", () => {
     });
     expect(messages[0].content).toContain("sectionsは");
     expect(messages[0].content).toContain("今日の感情推定");
+    expect(messages[0].content).toContain(
+      "aiCommentと各section.bodyはMarkdown"
+    );
+    expect(messages[0].content).toContain("見出し、表、画像");
     expect(messages[1]).toEqual({
       role: "user",
       content: expect.stringContaining("#カフェ")

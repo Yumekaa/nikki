@@ -22,6 +22,7 @@ import androidx.room.Room
 import app.lifelog.nikki.BuildConfig
 import app.lifelog.nikki.data.local.NikkiDatabase
 import app.lifelog.nikki.data.local.MIGRATION_1_2
+import app.lifelog.nikki.data.local.MIGRATION_2_3
 import app.lifelog.nikki.data.repository.RemoteAiChatRepository
 import app.lifelog.nikki.data.repository.RemoteSummaryGenerationRepository
 import app.lifelog.nikki.data.repository.RemoteTagGenerationRepository
@@ -59,10 +60,7 @@ class MainActivity : ComponentActivity() {
             NikkiDatabase::class.java,
             NikkiDatabase.DATABASE_NAME
         )
-            .addMigrations(MIGRATION_1_2)
-            // サマリーのbody列廃止に伴うスキーマ変更。既存データは破棄してよい方針のため
-            // マイグレーション未定義時は破壊的に再作成する。
-            .fallbackToDestructiveMigration(dropAllTables = true)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
     }
 

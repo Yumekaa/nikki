@@ -92,6 +92,55 @@ class RemoteAiChatRepositoryTest {
     }
 
     @Test
+    fun requestAssistantMessage_omitsNullAiCommentInContext() = runBlocking {
+        val transport = FakeHttpTransport(
+            response = HttpResponse(
+                statusCode = 200,
+                body = """
+                    {
+                      "message": {
+                        "id": "assistant-id",
+                        "role": "assistant",
+                        "text": "残しておくの、いいですね。",
+                        "createdAt": "2026-04-26T13:30:05Z"
+                      }
+                    }
+                """.trimIndent()
+            )
+        )
+        val repository = RemoteAiChatRepository(
+            baseUrl = "https://example.com/",
+            httpTransport = transport,
+            requestIdProvider = { "request-id" }
+        )
+
+        val result = repository.requestAssistantMessage(
+            dailyThreadId = "daily-thread-id",
+            logDate = LocalDate.parse("2026-04-26"),
+            promptProfileId = "chat-calm-listener",
+            systemPrompt = "カスタム基本方針",
+            messages = listOf(createMessage()),
+            context = ChatContext(
+                recentDailySummaries = listOf(
+                    ChatContextSummary(
+                        periodStartDate = LocalDate.parse("2026-04-25"),
+                        periodEndDate = LocalDate.parse("2026-04-25"),
+                        aiComment = null
+                    )
+                )
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        val requestBody = JSONObject(requireNotNull(transport.postedBody))
+        val summary = requestBody
+            .getJSONObject("context")
+            .getJSONArray("recentDailySummaries")
+            .getJSONObject(0)
+        assertTrue(!summary.has("aiComment"))
+    }
+
+    @Test
     fun requestAssistantMessage_returnsFailureForErrorStatus() = runBlocking {
         val repository = RemoteAiChatRepository(
             baseUrl = "https://example.com",

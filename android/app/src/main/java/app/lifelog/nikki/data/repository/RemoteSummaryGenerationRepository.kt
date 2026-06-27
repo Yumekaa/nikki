@@ -1,5 +1,6 @@
 package app.lifelog.nikki.data.repository
 
+import android.util.Log
 import app.lifelog.nikki.data.remote.HttpTransport
 import app.lifelog.nikki.data.remote.UrlConnectionHttpTransport
 import app.lifelog.nikki.domain.model.AiGeneratedSummary
@@ -31,25 +32,42 @@ class RemoteSummaryGenerationRepository(
         tags: List<SummaryGenerationTag>,
         previousSummaries: List<Summary>,
         promptProfileId: String
-    ): Result<AiGeneratedSummary> = runCatching {
-        val response = httpTransport.postJson(
-            url = summariesEndpointUrl,
-            body = buildRequestBody(
-                summaryType = summaryType,
-                periodStartLogDate = periodStartLogDate,
-                periodEndLogDate = periodEndLogDate,
-                messages = messages,
-                tags = tags,
-                previousSummaries = previousSummaries,
-                promptProfileId = promptProfileId
-            )
+    ): Result<AiGeneratedSummary> {
+        val requestBody = buildRequestBody(
+            summaryType = summaryType,
+            periodStartLogDate = periodStartLogDate,
+            periodEndLogDate = periodEndLogDate,
+            messages = messages,
+            tags = tags,
+            previousSummaries = previousSummaries,
+            promptProfileId = promptProfileId
         )
 
-        if (response.statusCode !in 200..299) {
-            throw IllegalStateException("Summaries API returned ${response.statusCode}.")
-        }
+        return runCatching {
+            val response = httpTransport.postJson(
+                url = summariesEndpointUrl,
+                body = requestBody
+            )
 
-        parseSummary(response.body)
+            if (response.statusCode !in 200..299) {
+                Log.e(
+                    TAG,
+                    "Summaries API returned ${response.statusCode}. body=${response.body.take(MAX_LOG_BODY_LENGTH)} " +
+                        "requestDiagnostics=${createRequestDiagnostics(summaryType, periodStartLogDate, periodEndLogDate, messages, tags, previousSummaries)}"
+                )
+                throw IllegalStateException("Summaries API returned ${response.statusCode}.")
+            }
+
+            parseSummary(response.body)
+        }.onFailure { error ->
+            Log.e(
+                TAG,
+                "Summaries API request failed. url=$summariesEndpointUrl " +
+                    "summaryType=$summaryType period=$periodStartLogDate..$periodEndLogDate " +
+                    "messageCount=${messages.size} tagCount=${tags.size}",
+                error
+            )
+        }
     }
 
     private fun buildRequestBody(
@@ -104,7 +122,40 @@ class RemoteSummaryGenerationRepository(
         .put("summaryType", summaryType)
         .put("periodStartDate", periodStartLogDate.toString())
         .put("periodEndDate", periodEndLogDate.toString())
-        .put("aiComment", aiComment)
+        .putOptionalString("aiComment", aiComment)
+
+    private fun JSONObject.putOptionalString(key: String, value: String?): JSONObject {
+        val normalizedValue = value?.trim()?.takeIf { it.isNotEmpty() }
+        if (normalizedValue != null) {
+            put(key, normalizedValue)
+        }
+        return this
+    }
+
+    private fun createRequestDiagnostics(
+        summaryType: String,
+        periodStartLogDate: LocalDate,
+        periodEndLogDate: LocalDate,
+        messages: List<Message>,
+        tags: List<SummaryGenerationTag>,
+        previousSummaries: List<Summary>
+    ): String = listOf(
+        "summaryType=$summaryType",
+        "period=$periodStartLogDate..$periodEndLogDate",
+        "messages=${messages.size}",
+        "emptyMessageTexts=${messages.count { it.text.isBlank() }}",
+        "roles=${messages.groupingBy { it.role }.eachCount()}",
+        "tags=${tags.size}",
+        "tagNames=${tags.map { it.name }}",
+        "previousSummaries=${previousSummaries.size}",
+        "previousSummaryTypes=${previousSummaries.map { it.summaryType }}",
+        "previousAiCommentLengths=${previousSummaries.map { it.aiComment?.length }}"
+    ).joinToString(prefix = "{", postfix = "}")
+
+    private companion object {
+        const val TAG = "NikkiSummaryApi"
+        const val MAX_LOG_BODY_LENGTH = 2_000
+    }
 
     private fun parseSummary(body: String): AiGeneratedSummary {
         val summary = JSONObject(body).getJSONObject("summary")

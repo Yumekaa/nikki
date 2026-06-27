@@ -1,5 +1,6 @@
 package app.lifelog.nikki.presentation.chat
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -105,10 +106,19 @@ class TodayChatViewModel(
     }
 
     private suspend fun saveAssistantMessageIfNeeded(savedMessage: Message) {
-        val chatRepository = aiChatRepository ?: return
-        val dailyThreadId = savedMessage.dailyThreadId ?: return
+        val chatRepository = aiChatRepository
+        if (chatRepository == null) {
+            Log.e(TAG, "AI chat repository is not configured. Check NIKKI_API_BASE_URL.")
+            return
+        }
+        val dailyThreadId = savedMessage.dailyThreadId
+        if (dailyThreadId == null) {
+            Log.e(TAG, "Saved message has no dailyThreadId. messageId=${savedMessage.id}")
+            return
+        }
 
         if (!savedMessage.replyRequested) {
+            Log.d(TAG, "Assistant reply skipped because replyRequested=false. messageId=${savedMessage.id}")
             return
         }
 
@@ -136,6 +146,11 @@ class TodayChatViewModel(
             )
 
             if (assistantReplyResult.isFailure) {
+                Log.e(
+                    TAG,
+                    "Assistant reply request failed. messageId=${savedMessage.id}",
+                    assistantReplyResult.exceptionOrNull()
+                )
                 _uiState.update { current ->
                     current.copy(aiErrorMessage = AI_ERROR_MESSAGE)
                 }
@@ -173,6 +188,7 @@ class TodayChatViewModel(
     }
 
     private companion object {
+        const val TAG = "NikkiChat"
         const val AI_ERROR_MESSAGE = "AI応答に失敗しました。ログは保存済みです。"
     }
 }

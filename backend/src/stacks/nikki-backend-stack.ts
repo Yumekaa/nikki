@@ -16,7 +16,7 @@ import { tableNames } from "../infrastructure/table-names.js";
 const openAiApiKeyParameterName = "/nikki/dev/openai/api-key";
 const openAiApiKeyParameterResourceName = openAiApiKeyParameterName.slice(1);
 const openAiModel = "gpt-5.2";
-const summaryOpenAiRequestTimeoutMillis = "55000";
+const summaryOpenAiRequestTimeoutMillis = "82500";
 
 export class NikkiBackendStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
@@ -99,7 +99,7 @@ export class NikkiBackendStack extends Stack {
       entry: "src/handlers/summaries.ts",
       handler: "handler",
       runtime: Runtime.NODEJS_22_X,
-      timeout: Duration.seconds(60),
+      timeout: Duration.seconds(90),
       environment: {
         OPENAI_API_KEY_PARAMETER_NAME: openAiApiKeyParameterName,
         OPENAI_MODEL: openAiModel,

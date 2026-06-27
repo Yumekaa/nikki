@@ -32,6 +32,8 @@ const OPENAI_CHAT_COMPLETIONS_URL =
   "https://api.openai.com/v1/chat/completions";
 
 const DEFAULT_TIMEOUT_MILLIS = 12_000;
+const CHAT_MARKDOWN_OUTPUT_INSTRUCTION =
+  "返答ではMarkdownを使ってよいです。ただし使う記法は、箇条書き、引用、太字、段落・改行までにしてください。見出し、表、画像、リンク、コードブロック、タスクリスト、インラインHTMLは使わないでください。";
 
 export const createOpenAiChatProvider = ({
   apiKeyProvider,
@@ -101,6 +103,7 @@ const createSystemPrompt = (request: ChatRequestDto) => {
     baseSystemPrompt,
     "",
     promptProfile.toneInstruction,
+    CHAT_MARKDOWN_OUTPUT_INSTRUCTION,
     "",
     "以下は内部情報です。ユーザーにそのまま説明しないでください。",
     `logDate=${request.logDate}`,

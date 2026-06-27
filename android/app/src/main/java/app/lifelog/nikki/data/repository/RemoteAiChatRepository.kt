@@ -1,5 +1,6 @@
 package app.lifelog.nikki.data.repository
 
+import android.util.Log
 import app.lifelog.nikki.data.remote.HttpTransport
 import app.lifelog.nikki.data.remote.UrlConnectionHttpTransport
 import app.lifelog.nikki.domain.model.AiChatReply
@@ -30,24 +31,39 @@ class RemoteAiChatRepository(
         systemPrompt: String,
         messages: List<Message>,
         context: ChatContext
-    ): Result<AiChatReply> = runCatching {
-        val response = httpTransport.postJson(
-            url = chatEndpointUrl,
-            body = buildRequestBody(
-                dailyThreadId = dailyThreadId,
-                logDate = logDate,
-                promptProfileId = promptProfileId,
-                systemPrompt = systemPrompt,
-                messages = messages,
-                context = context
-            )
+    ): Result<AiChatReply> {
+        val requestBody = buildRequestBody(
+            dailyThreadId = dailyThreadId,
+            logDate = logDate,
+            promptProfileId = promptProfileId,
+            systemPrompt = systemPrompt,
+            messages = messages,
+            context = context
         )
 
-        if (response.statusCode !in 200..299) {
-            throw IllegalStateException("Chat API returned ${response.statusCode}.")
-        }
+        return runCatching {
+            val response = httpTransport.postJson(
+                url = chatEndpointUrl,
+                body = requestBody
+            )
 
-        parseAssistantMessage(response.body)
+            if (response.statusCode !in 200..299) {
+                Log.e(
+                    TAG,
+                    "Chat API returned ${response.statusCode}. body=${response.body.take(MAX_LOG_BODY_LENGTH)} " +
+                        "requestDiagnostics=${createRequestDiagnostics(systemPrompt, messages, context)}"
+                )
+                throw IllegalStateException("Chat API returned ${response.statusCode}.")
+            }
+
+            parseAssistantMessage(response.body)
+        }.onFailure { error ->
+            Log.e(
+                TAG,
+                "Chat API request failed. url=$chatEndpointUrl messageCount=${messages.size}",
+                error
+            )
+        }
     }
 
     private fun buildRequestBody(
@@ -96,11 +112,41 @@ class RemoteAiChatRepository(
     private fun ChatContextSummary.toJson(): JSONObject = JSONObject()
         .put("periodStartDate", periodStartDate.toString())
         .put("periodEndDate", periodEndDate.toString())
-        .put("aiComment", aiComment)
+        .putOptionalString("aiComment", aiComment)
 
     private fun ChatContextTag.toJson(): JSONObject = JSONObject()
         .put("name", name)
         .put("usageCount", usageCount)
+
+    private fun createRequestDiagnostics(
+        systemPrompt: String,
+        messages: List<Message>,
+        context: ChatContext
+    ): String = listOf(
+        "systemPromptLength=${systemPrompt.length}",
+        "messages=${messages.size}",
+        "emptyMessageTexts=${messages.count { it.text.isBlank() }}",
+        "roles=${messages.groupingBy { it.role }.eachCount()}",
+        "recentDailySummaries=${context.recentDailySummaries.size}",
+        "recentWeeklySummaries=${context.recentWeeklySummaries.size}",
+        "frequentTags=${context.frequentTags.size}",
+        "dailyAiCommentLengths=${context.recentDailySummaries.map { it.aiComment?.length }}",
+        "weeklyAiCommentLengths=${context.recentWeeklySummaries.map { it.aiComment?.length }}",
+        "invalidTagUsageCounts=${context.frequentTags.count { it.usageCount < 0 }}"
+    ).joinToString(prefix = "{", postfix = "}")
+
+    private fun JSONObject.putOptionalString(key: String, value: String?): JSONObject {
+        val normalizedValue = value?.trim()?.takeIf { it.isNotEmpty() }
+        if (normalizedValue != null) {
+            put(key, normalizedValue)
+        }
+        return this
+    }
+
+    private companion object {
+        const val TAG = "NikkiChatApi"
+        const val MAX_LOG_BODY_LENGTH = 2_000
+    }
 
     private fun parseAssistantMessage(body: String): AiChatReply {
         val message = JSONObject(body).getJSONObject("message")

@@ -44,6 +44,7 @@ import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.presentation.chat.TodayChatViewModel
+import app.lifelog.nikki.ui.component.NikkiMarkdownText
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.ZoneId
@@ -223,15 +224,20 @@ private fun ChatBubble(
             color = bubbleColor,
             shape = RoundedCornerShape(if (isUser) 8.dp else 4.dp)
         ) {
-            Text(
-                modifier = Modifier.padding(
-                    horizontal = if (isUser) 14.dp else 16.dp,
-                    vertical = if (isUser) 10.dp else 12.dp
-                ),
-                text = message.text,
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor
-            )
+            if (isUser) {
+                Text(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    text = message.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = textColor
+                )
+            } else {
+                NikkiMarkdownText(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    markdown = message.text,
+                    style = MaterialTheme.typography.bodyLarge.copy(color = textColor)
+                )
+            }
         }
     }
 }

@@ -92,7 +92,10 @@
 - `body` の保存・表示を撤去する
   - DTO、`SummaryEntity`、Mapper、`SummaryListItemUi`（`body` / `bodyPreview`）、`SummaryListScreen` の「本文」表示を撤去する
   - 一覧 `SummaryRow` のプレビューを、`bodyPreview` から AIコメント冒頭へ差し替える
-- Room schema 変更が必要なら破壊的変更でよい（既存データは破棄してよい）
+- Room schema 変更では `summaries.body` を撤去するための `MIGRATION_2_3` を追加する
+  - 日記本文・タグ・タグ紐づけは保持する
+  - 既存サマリーは `body` 以外のメタ情報、AIコメント、メトリクス、セクションを保持する
+  - 全DBを破棄する `fallbackToDestructiveMigration` は使わない
 - Android unit test を更新する
 
 ### Docs
@@ -109,35 +112,35 @@
 - `issue.txt` の「伏線回収」「発見の長期蓄積・再発見」の大型構想
 - サマリー生成の対象期間・生成トリガー・生成導線の変更
 - `tag_count` 以外の SummaryMetric（person_count / emotion_count / episode_score）の集計ロジック変更
-- 既存サマリーデータのマイグレーション（破棄してよい）
+- 追加の破壊的マイグレーション
 - デプロイ実行
 
 ## 実装タスク
 
-- [ ] Backendプロンプトから `body` を外し、出力形式を更新する
-- [ ] Backend正規化から `body` 必須を撤去する
-- [ ] 日次・週次・月次のセクションを「確定後のセクション構成」へ書き換える（各最大3件、発見主役、廃止・統合を反映）
-- [ ] トピック・テーマセクションから出現回数ランキングの列挙を外す
-- [ ] `dto/summaries.ts` から `body` を撤去する
-- [ ] Backend unit test を更新する
-- [ ] Android の DTO / Entity / Mapper / UiState / UI から `body` を撤去する
-- [ ] 一覧プレビューを AIコメント冒頭へ差し替える
-- [ ] Room schema を更新する（破壊的変更可）
-- [ ] Android unit test を更新する
-- [ ] 関連 Docs を更新する
-- [ ] Prettier / ESLint を実行できる範囲で実行する
+- [x] Backendプロンプトから `body` を外し、出力形式を更新する
+- [x] Backend正規化から `body` 必須を撤去する
+- [x] 日次・週次・月次のセクションを「確定後のセクション構成」へ書き換える（各最大3件、発見主役、廃止・統合を反映）
+- [x] トピック・テーマセクションから出現回数ランキングの列挙を外す
+- [x] `dto/summaries.ts` から `body` を撤去する
+- [x] Backend unit test を更新する
+- [x] Android の DTO / Entity / Mapper / UiState / UI から `body` を撤去する
+- [x] 一覧プレビューを AIコメント冒頭へ差し替える
+- [x] Room schema を更新し、2→3 migrationで既存の日記本文・タグを保持する
+- [x] Android unit test を更新する
+- [x] 関連 Docs を更新する
+- [x] Prettier / ESLint を実行できる範囲で実行する
 
 ## 受け入れ条件
 
-- [ ] サマリー詳細に「本文」セクションが表示されない
-- [ ] 生成されるサマリーが、要約ではなくセクションとAIコメント中心になる
-- [ ] どのセクションも最大3件で、トピックや出来事が以前より少数・象徴的になる
-- [ ] 「発見・変化・パターン」系セクションがサマリーの主役として含まれる
-- [ ] 日次の行動ログ、週次のよく出た単語、月次の成長ログが生成されない
-- [ ] トピック・テーマセクションに出現回数ランキングが列挙されない
-- [ ] 一覧のプレビューがAIコメント冒頭で表示される
-- [ ] Backend unit test が成功する
-- [ ] Android unit test が成功する
+- [x] サマリー詳細に「本文」セクションが表示されない
+- [x] 生成されるサマリーが、要約ではなくセクションとAIコメント中心になる
+- [x] どのセクションも最大3件で、トピックや出来事が以前より少数・象徴的になる
+- [x] 「発見・変化・パターン」系セクションがサマリーの主役として含まれる
+- [x] 日次の行動ログ、週次のよく出た単語、月次の成長ログが生成されない
+- [x] トピック・テーマセクションに出現回数ランキングが列挙されない
+- [x] 一覧のプレビューがAIコメント冒頭で表示される
+- [x] Backend unit test が成功する
+- [x] Android unit test が成功する
 - [ ] ユーザが実機で生成結果を確認し、承認する
 
 ## 確認方法
@@ -153,7 +156,7 @@
 - UI: サマリー一覧・詳細（`SummaryListScreen`）
 - Android: Summary の DTO / Entity / Mapper / UiState / UI、Room schema
 - Backend: Summary provider（プロンプト・正規化）、Summary DTO、ハンドラ
-- DB: Summary 関連テーブル（破壊的変更可）
+- DB: Summary 関連テーブル（`summaries.body` 撤去。日記本文・タグは保持）
 - AI: サマリー生成プロンプト
 - Docs: サマリー生成フォーマット仕様、Domain、API契約、必要に応じて技術設計
 

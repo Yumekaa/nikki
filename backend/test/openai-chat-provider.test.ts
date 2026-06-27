@@ -18,6 +18,8 @@ describe("openai chat provider", () => {
     });
     expect(messages[0].content).toContain("カスタム基本方針");
     expect(messages[0].content).toContain("落ち着いた聞き役");
+    expect(messages[0].content).toContain("Markdownを使ってよい");
+    expect(messages[0].content).toContain("見出し、表、画像");
     expect(messages.slice(1)).toEqual([
       {
         role: "user",
