@@ -21,10 +21,10 @@ import app.lifelog.nikki.ui.navigation.NikkiAppState
 import app.lifelog.nikki.ui.navigation.NikkiBackAction
 import app.lifelog.nikki.ui.navigation.NikkiDestination
 import app.lifelog.nikki.ui.navigation.rememberNikkiAppState
-import app.lifelog.nikki.ui.screen.chat.TodayChatScreen
-import app.lifelog.nikki.ui.screen.history.DateHistoryScreen
-import app.lifelog.nikki.ui.screen.settings.SettingsScreen
-import app.lifelog.nikki.ui.screen.summary.SummaryListScreen
+import app.lifelog.nikki.ui.screen.chat.TodayChatRoute
+import app.lifelog.nikki.ui.screen.history.DateHistoryRoute
+import app.lifelog.nikki.ui.screen.settings.SettingsRoute
+import app.lifelog.nikki.ui.screen.summary.SummaryRoute
 
 @Composable
 fun NikkiApp(
@@ -103,19 +103,19 @@ fun NikkiAppContent(
             .padding(innerPadding)
 
         when (appState.selectedDestination) {
-            NikkiDestination.Today -> TodayChatScreen(
+            NikkiDestination.Today -> TodayChatRoute(
                 viewModel = todayChatViewModel,
                 modifier = screenModifier
             )
-            NikkiDestination.History -> DateHistoryScreen(
+            NikkiDestination.History -> DateHistoryRoute(
                 viewModel = dateHistoryViewModel,
                 modifier = screenModifier
             )
-            NikkiDestination.Summary -> SummaryListScreen(
+            NikkiDestination.Summary -> SummaryRoute(
                 viewModel = summaryListViewModel,
                 modifier = screenModifier
             )
-            NikkiDestination.Settings -> SettingsScreen(
+            NikkiDestination.Settings -> SettingsRoute(
                 viewModel = settingsViewModel,
                 modifier = screenModifier
             )

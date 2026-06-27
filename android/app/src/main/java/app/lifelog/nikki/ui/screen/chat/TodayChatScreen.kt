@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,7 +28,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,39 +41,15 @@ import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.domain.model.LogDateDefaults
 import app.lifelog.nikki.presentation.chat.TodayChatMessageRole
 import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
-import app.lifelog.nikki.presentation.chat.TodayChatViewModel
-import app.lifelog.nikki.ui.component.NikkiMarkdownText
+import app.lifelog.nikki.ui.component.NikkiMessageBubble
+import app.lifelog.nikki.ui.format.formatNikkiFullDate
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TodayChatScreen(
-    viewModel: TodayChatViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    TodayChatContent(
-        logDate = uiState.logDate,
-        messages = uiState.messages,
-        inputText = uiState.inputText,
-        replyNotRequired = uiState.replyNotRequired,
-        aiErrorMessage = uiState.aiErrorMessage,
-        isAiLoading = uiState.isAiLoading,
-        onInputTextChange = viewModel::onInputTextChange,
-        onReplyNotRequiredChange = viewModel::onReplyNotRequiredChange,
-        onSendClick = viewModel::onSendClick,
-        modifier = modifier
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TodayChatContent(
     logDate: LocalDate = LocalDate.now(ZoneId.of(LogDateDefaults.DEFAULT_LOG_DATE_ZONE_ID)),
     messages: List<TodayChatMessageUi> = emptyList(),
     inputText: String,
@@ -91,7 +65,8 @@ fun TodayChatContent(
 
     LaunchedEffect(messages.size, isAiLoading) {
         if (messages.isNotEmpty() || isAiLoading) {
-            messageListState.animateScrollToItem(messages.size + 2)
+            val lastItemIndex = messages.size + if (isAiLoading) 2 else 1
+            messageListState.animateScrollToItem(lastItemIndex)
         }
     }
 
@@ -106,7 +81,7 @@ fun TodayChatContent(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = logDate.format(DateFormatter),
+                            text = logDate.formatNikkiFullDate(),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -152,7 +127,7 @@ fun TodayChatContent(
                     items = messages,
                     key = { it.id }
                 ) { message ->
-                    ChatBubble(message = message)
+                    NikkiMessageBubble(message = message)
                 }
                 if (isAiLoading) {
                     item {
@@ -189,55 +164,6 @@ private fun EmptyChatState(modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
-        }
-    }
-}
-
-@Composable
-private fun ChatBubble(
-    message: TodayChatMessageUi,
-    modifier: Modifier = Modifier
-) {
-    val isUser = message.role == TodayChatMessageRole.User
-    val bubbleColor = if (isUser) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val textColor = if (isUser) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-    ) {
-        // ユーザー発言は右寄せの狭いバブル、AI返答は画面全幅で長文を読みやすくする。
-        Surface(
-            modifier = if (isUser) {
-                Modifier.widthIn(max = 280.dp)
-            } else {
-                Modifier.fillMaxWidth()
-            },
-            color = bubbleColor,
-            shape = RoundedCornerShape(if (isUser) 8.dp else 4.dp)
-        ) {
-            if (isUser) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    text = message.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = textColor
-                )
-            } else {
-                NikkiMarkdownText(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    markdown = message.text,
-                    style = MaterialTheme.typography.bodyLarge.copy(color = textColor)
-                )
-            }
         }
     }
 }
@@ -353,9 +279,6 @@ private fun ChatInputBar(
     }
 }
 
-private val DateFormatter: DateTimeFormatter = DateTimeFormatter
-    .ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN)
-
 @Preview(showBackground = true)
 @Composable
 private fun TodayChatScreenEmptyPreview() {
@@ -363,7 +286,7 @@ private fun TodayChatScreenEmptyPreview() {
     var replyNotRequired by remember { mutableStateOf(false) }
 
     LifeLogAppTheme {
-        TodayChatContent(
+        TodayChatScreen(
             logDate = LocalDate.parse("2026-04-27"),
             inputText = inputText,
             replyNotRequired = replyNotRequired,
@@ -382,7 +305,7 @@ private fun TodayChatScreenMessagesPreview() {
     var replyNotRequired by remember { mutableStateOf(true) }
 
     LifeLogAppTheme {
-        TodayChatContent(
+        TodayChatScreen(
             logDate = LocalDate.parse("2026-04-27"),
             messages = listOf(
                 TodayChatMessageUi(

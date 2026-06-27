@@ -28,7 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,39 +41,40 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.presentation.summary.SummaryGenerationUiState
 import app.lifelog.nikki.presentation.summary.SummaryListItemUi
-import app.lifelog.nikki.presentation.summary.SummaryListViewModel
 import app.lifelog.nikki.presentation.summary.SummaryMetricGroupUi
 import app.lifelog.nikki.presentation.summary.SummaryMetricItemUi
 import app.lifelog.nikki.presentation.summary.SummarySectionUi
 import app.lifelog.nikki.ui.component.NikkiMarkdownText
+import app.lifelog.nikki.ui.format.formatNikkiFullDate
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SummaryListScreen(
-    viewModel: SummaryListViewModel,
+fun SummaryScreen(
+    items: List<SummaryListItemUi>,
+    selectedItem: SummaryListItemUi?,
+    summaryGeneration: SummaryGenerationUiState,
+    onSummarySelected: (String) -> Unit,
+    onBack: () -> Unit,
+    onGenerateDailySummariesClick: () -> Unit,
+    onGenerateWeeklySummaryClick: () -> Unit,
+    onGenerateMonthlySummaryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    val selectedItem = uiState.selectedItem
-
     if (selectedItem == null) {
         SummaryListContent(
-            items = uiState.items,
-            summaryGeneration = uiState.summaryGeneration,
-            onSummarySelected = viewModel::onSummarySelected,
-            onGenerateDailySummariesClick = viewModel::onGenerateDailySummariesClick,
-            onGenerateWeeklySummaryClick = viewModel::onGenerateWeeklySummaryClick,
-            onGenerateMonthlySummaryClick = viewModel::onGenerateMonthlySummaryClick,
+            items = items,
+            summaryGeneration = summaryGeneration,
+            onSummarySelected = onSummarySelected,
+            onGenerateDailySummariesClick = onGenerateDailySummariesClick,
+            onGenerateWeeklySummaryClick = onGenerateWeeklySummaryClick,
+            onGenerateMonthlySummaryClick = onGenerateMonthlySummaryClick,
             modifier = modifier
         )
     } else {
         SummaryDetailContent(
             item = selectedItem,
-            onBack = viewModel::onBackToList,
+            onBack = onBack,
             modifier = modifier
         )
     }
@@ -263,7 +263,7 @@ private fun SummaryRow(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = item.periodStartLogDate.format(DateFormatter),
+                text = item.periodStartLogDate.formatNikkiFullDate(),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -325,7 +325,7 @@ fun SummaryDetailContent(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = item.periodStartLogDate.format(DateFormatter),
+                        text = item.periodStartLogDate.formatNikkiFullDate(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onBackground
@@ -502,9 +502,6 @@ private fun DetailSection(
         }
     }
 }
-
-private val DateFormatter: DateTimeFormatter = DateTimeFormatter
-    .ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN)
 
 @Preview(showBackground = true)
 @Composable

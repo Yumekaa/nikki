@@ -24,8 +24,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -33,33 +31,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.lifelog.nikki.domain.model.PromptProfile
 import app.lifelog.nikki.domain.model.PromptProfiles
-import app.lifelog.nikki.presentation.settings.SettingsViewModel
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
-
-@Composable
-fun SettingsScreen(
-    viewModel: SettingsViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    SettingsContent(
-        selectedChatPromptProfileId = uiState.selectedChatPromptProfileId,
-        chatPromptProfiles = uiState.chatPromptProfiles,
-        draftChatSystemPrompt = uiState.draftChatSystemPrompt,
-        hasUnsavedChatSystemPrompt = uiState.hasUnsavedChatSystemPrompt,
-        canSaveChatSystemPrompt = uiState.canSaveChatSystemPrompt,
-        onChatPromptProfileSelected = viewModel::onChatPromptProfileSelected,
-        onChatSystemPromptChange = viewModel::onChatSystemPromptChange,
-        onResetChatSystemPromptClick = viewModel::onResetChatSystemPromptClick,
-        onSaveChatSystemPromptClick = viewModel::onSaveChatSystemPromptClick,
-        modifier = modifier
-    )
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsContent(
+fun SettingsScreen(
     selectedChatPromptProfileId: String,
     chatPromptProfiles: List<PromptProfile>,
     draftChatSystemPrompt: String,
@@ -264,7 +240,7 @@ private fun SystemPromptEditor(
 @Composable
 private fun SettingsContentPreview() {
     LifeLogAppTheme {
-        SettingsContent(
+        SettingsScreen(
             selectedChatPromptProfileId = PromptProfiles.ChatCalmListener.id,
             chatPromptProfiles = PromptProfiles.ChatProfiles,
             draftChatSystemPrompt = PromptProfiles.DefaultChatSystemPrompt,

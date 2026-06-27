@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,8 +28,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -43,35 +40,14 @@ import app.lifelog.nikki.presentation.chat.TodayChatMessageUi
 import app.lifelog.nikki.presentation.history.DateHistoryDetailUi
 import app.lifelog.nikki.presentation.history.DateHistoryItemUi
 import app.lifelog.nikki.presentation.history.TagGenerationUiState
-import app.lifelog.nikki.presentation.history.DateHistoryViewModel
+import app.lifelog.nikki.ui.component.NikkiMessageBubble
+import app.lifelog.nikki.ui.format.formatNikkiFullDate
 import app.lifelog.nikki.ui.theme.LifeLogAppTheme
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateHistoryScreen(
-    viewModel: DateHistoryViewModel,
-    modifier: Modifier = Modifier
-) {
-    val uiState by viewModel.uiState.collectAsState()
-
-    DateHistoryContent(
-        items = uiState.items,
-        selectedItem = uiState.selectedItem,
-        bulkTagGeneration = uiState.bulkTagGeneration,
-        onDateSelected = viewModel::onDateSelected,
-        onBackToList = viewModel::onBackToList,
-        onGenerateTagsClick = viewModel::onGenerateTagsClick,
-        onGenerateMissingTagsClick = viewModel::onGenerateMissingTagsClick,
-        modifier = modifier
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DateHistoryContent(
     items: List<DateHistoryItemUi>,
     selectedItem: DateHistoryDetailUi?,
     bulkTagGeneration: TagGenerationUiState,
@@ -211,7 +187,7 @@ private fun DateHistoryDetailContent(
         }
         item {
             Text(
-                text = selectedItem.logDate.format(DateFormatter),
+                text = selectedItem.logDate.formatNikkiFullDate(),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -226,7 +202,7 @@ private fun DateHistoryDetailContent(
             items = selectedItem.messages,
             key = { it.id }
         ) { message ->
-            HistoryMessageBubble(message = message)
+            NikkiMessageBubble(message = message)
         }
         item {
             Spacer(modifier = Modifier.height(8.dp))
@@ -335,7 +311,7 @@ private fun HistoryDateRow(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = item.logDate.format(DateFormatter),
+                    text = item.logDate.formatNikkiFullDate(),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
@@ -386,50 +362,11 @@ private fun HistoryTagRow(
     }
 }
 
-@Composable
-private fun HistoryMessageBubble(
-    message: TodayChatMessageUi,
-    modifier: Modifier = Modifier
-) {
-    val isUser = message.role == TodayChatMessageRole.User
-    val bubbleColor = if (isUser) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val textColor = if (isUser) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-    ) {
-        Surface(
-            modifier = Modifier.widthIn(max = 304.dp),
-            color = bubbleColor,
-            shape = RoundedCornerShape(8.dp)
-        ) {
-            Text(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                text = message.text,
-                style = MaterialTheme.typography.bodyLarge,
-                color = textColor
-            )
-        }
-    }
-}
-
-private val DateFormatter: DateTimeFormatter = DateTimeFormatter
-    .ofPattern("yyyy年M月d日 EEEE", Locale.JAPAN)
-
 @Preview(showBackground = true)
 @Composable
 private fun DateHistoryContentPreview() {
     LifeLogAppTheme {
-        DateHistoryContent(
+        DateHistoryScreen(
             items = listOf(
                 DateHistoryItemUi(
                     logDate = LocalDate.parse("2026-04-28"),
@@ -458,7 +395,7 @@ private fun DateHistoryContentPreview() {
 @Composable
 private fun DateHistoryDetailContentPreview() {
     LifeLogAppTheme {
-        DateHistoryContent(
+        DateHistoryScreen(
             items = emptyList(),
             selectedItem = DateHistoryDetailUi(
                 logDate = LocalDate.parse("2026-04-28"),
