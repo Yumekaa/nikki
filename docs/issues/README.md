@@ -168,7 +168,29 @@
 - [x] `047-aggregate-tag-counts-for-summary-metrics.md`
   - タグ出現回数を確定集計し、週次・月次サマリーの集計に出す（Android）
 
-### Phase 13: 将来の同期準備
+### Phase 13: RPG UI刷新
+
+- [ ] `048-define-rpg-ui-redesign.md`
+  - RPG風UIモックを全画面・全状態へ適用できる仕様にする
+
+- [x] `049-audit-android-ui-structure.md`
+  - UI刷新前にAndroid UI構造を監査し、振る舞い不変のリファクタ範囲を確定する
+
+- [ ] `050-extract-android-app-composition-root.md`
+  - Composition RootとNavigation境界を分離し、Fake依存で起動できるようにする
+
+- [ ] `051-stabilize-presentation-state-and-usecases.md`
+  - 非同期状態を型安全にし、ViewModel内のUseCase相当処理を分離する
+
+- [ ] `052-split-compose-feature-structure.md`
+  - Compose画面をRoute、Screen、一覧、詳細、機能部品へ分割する
+
+- [ ] `053-build-deterministic-ui-test-harness.md`
+  - 実時刻・実通信に依存しない決定的なAndroid UIテスト基盤を作る
+
+RPGデザイン基盤と画面刷新イシューは、048と049の承認後に追加する。
+
+### Phase 14: 将来の同期準備
 
 優先度は最低。実運用上の改善（チャット体験、タグ、サマリー）を優先する。
 
