@@ -14,6 +14,7 @@ import app.lifelog.nikki.domain.repository.SummarySectionRepository
 import app.lifelog.nikki.domain.usecase.GenerateDailySummariesWithTagsUseCase
 import app.lifelog.nikki.domain.usecase.GenerateMonthlySummaryUseCase
 import app.lifelog.nikki.domain.usecase.GenerateWeeklySummaryUseCase
+import app.lifelog.nikki.presentation.OperationState
 import java.text.DecimalFormat
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -58,128 +59,84 @@ class SummaryListViewModel(
     }
 
     fun onGenerateDailySummariesClick() {
-        viewModelScope.launch {
-            _uiState.update { state ->
-                state.copy(
-                    summaryGeneration = SummaryGenerationUiState(
-                        isGenerating = true,
-                        message = "タグと日次サマリー生成中..."
-                    )
-                )
-            }
-
-            runCatching {
+        runSummaryGeneration(
+            loadingMessage = "タグと日次サマリー生成中...",
+            errorMessage = "タグまたは日次サマリー生成に失敗しました",
+            generate = {
                 generateDailySummariesWithTagsUseCase.generateRecentMissingSummariesWithTags()
-            }.fold(
-                onSuccess = { result ->
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = if (result.generatedSummaryCount == 0) {
-                                    "生成対象の日次サマリーはありません"
-                                } else {
-                                    "タグ${result.generatedTagCount}件、日次サマリー${result.generatedSummaryCount}件を生成しました"
-                                }
-                            )
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    Log.e(TAG, "Daily summary generation failed.", error)
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = "タグまたは日次サマリー生成に失敗しました",
-                                isError = true
-                            )
-                        )
-                    }
+            },
+            successMessage = { result ->
+                if (result.generatedSummaryCount == 0) {
+                    "生成対象の日次サマリーはありません"
+                } else {
+                    "タグ${result.generatedTagCount}件、日次サマリー${result.generatedSummaryCount}件を生成しました"
                 }
-            )
-        }
+            }
+        )
     }
 
     fun onGenerateWeeklySummaryClick() {
-        viewModelScope.launch {
-            _uiState.update { state ->
-                state.copy(
-                    summaryGeneration = SummaryGenerationUiState(
-                        isGenerating = true,
-                        message = "週次サマリー生成中..."
-                    )
-                )
+        runSummaryGeneration(
+            loadingMessage = "週次サマリー生成中...",
+            errorMessage = "週次サマリー生成に失敗しました",
+            generate = {
+                generateWeeklySummaryUseCase.generateRecentMissingWeeks()
+            },
+            successMessage = { summaries ->
+                if (summaries.isEmpty()) {
+                    "生成対象の週次サマリーはありません"
+                } else {
+                    "週次サマリー${summaries.size}件を生成しました"
+                }
             }
+        )
+    }
+
+    fun onGenerateMonthlySummaryClick() {
+        runSummaryGeneration(
+            loadingMessage = "月次サマリー生成中...",
+            errorMessage = "月次サマリー生成に失敗しました",
+            generate = {
+                generateMonthlySummaryUseCase.generateRecentMissingMonths()
+            },
+            successMessage = { summaries ->
+                if (summaries.isEmpty()) {
+                    "生成対象の月次サマリーはありません"
+                } else {
+                    "月次サマリー${summaries.size}件を生成しました"
+                }
+            }
+        )
+    }
+
+    private fun <T> runSummaryGeneration(
+        loadingMessage: String,
+        errorMessage: String,
+        generate: suspend () -> T,
+        successMessage: (T) -> String
+    ) {
+        viewModelScope.launch {
+            updateSummaryGeneration(OperationState.Loading(loadingMessage))
 
             runCatching {
-                generateWeeklySummaryUseCase.generateRecentMissingWeeks()
+                generate()
             }.fold(
-                onSuccess = { summaries ->
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = if (summaries.isEmpty()) {
-                                    "生成対象の週次サマリーはありません"
-                                } else {
-                                    "週次サマリー${summaries.size}件を生成しました"
-                                }
-                            )
-                        )
-                    }
+                onSuccess = { result ->
+                    updateSummaryGeneration(
+                        OperationState.Success(successMessage(result))
+                    )
                 },
                 onFailure = { error ->
-                    Log.e(TAG, "Weekly summary generation failed.", error)
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = "週次サマリー生成に失敗しました",
-                                isError = true
-                            )
-                        )
-                    }
+                    Log.e(TAG, errorMessage, error)
+                    updateSummaryGeneration(OperationState.Error(errorMessage))
                 }
             )
         }
     }
 
-    fun onGenerateMonthlySummaryClick() {
-        viewModelScope.launch {
-            _uiState.update { state ->
-                state.copy(
-                    summaryGeneration = SummaryGenerationUiState(
-                        isGenerating = true,
-                        message = "月次サマリー生成中..."
-                    )
-                )
-            }
-
-            runCatching {
-                generateMonthlySummaryUseCase.generateRecentMissingMonths()
-            }.fold(
-                onSuccess = { summaries ->
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = if (summaries.isEmpty()) {
-                                    "生成対象の月次サマリーはありません"
-                                } else {
-                                    "月次サマリー${summaries.size}件を生成しました"
-                                }
-                            )
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    Log.e(TAG, "Monthly summary generation failed.", error)
-                    _uiState.update { state ->
-                        state.copy(
-                            summaryGeneration = SummaryGenerationUiState(
-                                message = "月次サマリー生成に失敗しました",
-                                isError = true
-                            )
-                        )
-                    }
-                }
-            )
+    private fun updateSummaryGeneration(operation: OperationState) {
+        _uiState.update { state ->
+            state.copy(summaryGeneration = SummaryGenerationUiState(operation))
         }
     }
 

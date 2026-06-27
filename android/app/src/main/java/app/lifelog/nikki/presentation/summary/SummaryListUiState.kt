@@ -1,5 +1,6 @@
 package app.lifelog.nikki.presentation.summary
 
+import app.lifelog.nikki.presentation.OperationState
 import java.time.LocalDate
 
 data class SummaryListUiState(
@@ -35,7 +36,14 @@ data class SummaryMetricItemUi(
 )
 
 data class SummaryGenerationUiState(
-    val isGenerating: Boolean = false,
-    val message: String? = null,
-    val isError: Boolean = false
-)
+    val operation: OperationState = OperationState.Idle
+) {
+    val isGenerating: Boolean get() = operation is OperationState.Loading
+    val message: String? get() = when (operation) {
+        OperationState.Idle -> null
+        is OperationState.Loading -> operation.message
+        is OperationState.Success -> operation.message
+        is OperationState.Error -> operation.message
+    }
+    val isError: Boolean get() = operation is OperationState.Error
+}
