@@ -50,7 +50,7 @@ describe("openai chat provider", () => {
     });
 
     expect(messages[0].content).toContain(
-      "nikki は、ユーザーが自分だけに向けて"
+      "ユーザーの話をよく読み、自然に返事をしてください。"
     );
   });
 
