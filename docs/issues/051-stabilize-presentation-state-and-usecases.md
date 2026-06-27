@@ -37,27 +37,27 @@ ViewModelを表示状態とイベント処理へ集中させ、実時刻・実�
 
 ## 実装タスク
 
-- [ ] 共通または機能別のsealed Operation Stateを定義する
-- [ ] チャット送信UseCaseを追加する
-- [ ] 単日タグ生成UseCaseを追加する
-- [ ] 直近未生成タグ一括生成UseCaseを追加する
-- [ ] ViewModelのユースケース相当処理を移動する
-- [ ] `LogDateCalculator`とClockを今日画面でも使用する
-- [ ] AI接続未設定をユーザー向けError状態へ変換する
-- [ ] サマリー生成の重複状態更新を共通化する
-- [ ] ViewModelとUseCaseのUnit Testを追加する
-- [ ] Android unit testとlintを実行する
-- [ ] 関連Docsを更新する
+- [x] 共通または機能別のsealed Operation Stateを定義する
+- [x] チャット送信UseCaseを追加する
+- [x] 単日タグ生成UseCaseを追加する
+- [x] 直近未生成タグ一括生成UseCaseを追加する
+- [x] ViewModelのユースケース相当処理を移動する
+- [x] `LogDateCalculator`とClockを今日画面でも使用する
+- [x] AI接続未設定をユーザー向けError状態へ変換する
+- [x] サマリー生成の重複状態更新を共通化する
+- [x] ViewModelとUseCaseのUnit Testを追加する
+- [x] Android unit testとlintを実行する
+- [x] 関連Docsを更新する
 
 ## 受け入れ条件
 
-- [ ] 非同期状態で不正なBoolean組み合わせを作れない
-- [ ] ViewModelがTag Generation Repositoryを直接組み立てて呼ばない
-- [ ] チャット送信処理をUIなしでUnit Testできる
-- [ ] 朝4時区切りのlogDateを今日画面でも使う
-- [ ] AI接続未設定時にユーザー向けError状態が表示可能になる
-- [ ] 既存のチャット、タグ、サマリー生成結果が変わらない
-- [ ] Android unit testとlintが成功する
+- [x] 非同期状態で不正なBoolean組み合わせを作れない
+- [x] ViewModelがTag Generation Repositoryを直接組み立てて呼ばない
+- [x] チャット送信処理をUIなしでUnit Testできる
+- [x] 朝4時区切りのlogDateを今日画面でも使う
+- [x] AI接続未設定時にユーザー向けError状態が表示可能になる
+- [x] 既存のチャット、タグ、サマリー生成結果が変わらない
+- [x] Android unit testとlintが成功する
 - [ ] ユーザが現行機能の挙動が変わっていないことを確認する
 
 ## 確認方法
@@ -79,5 +79,14 @@ ViewModelを表示状態とイベント処理へ集中させ、実時刻・実�
 
 ## 未決事項
 
-- Operation Stateを全機能共通にするか、機能別sealed interfaceにするか
-- チャット送信UseCaseがPrompt設定取得まで担当するか
+- なし
+
+## 実装結果
+
+- Presentation共通の`OperationState`を追加し、チャット・タグ・サマリーの非同期状態を統一した
+- `SendChatMessageUseCase`がPrompt設定取得、ユーザー発言保存、AI応答取得・保存を担当する
+- `GenerateTagsForLogDateUseCase`と`GenerateRecentMissingTagsUseCase`へタグ生成ルールを移した
+- Today ViewModelへClockを注入し、`LogDateCalculator`による朝4時境界へ統一した
+- AI未設定時は生ログ保存後に画面へError状態を公開する
+- `:app:testDebugUnitTest :app:lintDebug`の成功を確認した
+- 実機でのチャット、タグ、サマリー生成確認は未実施

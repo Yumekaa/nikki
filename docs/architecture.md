@@ -80,6 +80,15 @@ app/ui/theme
 
 Presentation Layerは、UIに必要な表示モデルを作ります。ただし、保存形式やAPIレスポンス形式をそのまま露出しません。
 
+非同期操作は、複数のBooleanではなく共通の`OperationState`で表現します。
+
+- `Idle`
+- `Loading`
+- `Success`
+- `Error`
+
+チャット送信とAI応答保存、単日タグ生成、直近未生成タグの一括生成はDomain UseCaseが担当します。ViewModelは入力を受け取り、UseCaseの結果を`OperationState`へ変換することに集中します。
+
 想定パッケージ:
 
 ```text

@@ -62,6 +62,10 @@
 - EntityとDomain Modelの変換
 - DTOとDomain Modelの変換
 - 4タブの選択と、履歴・サマリー詳細でのBack操作
+- チャット送信時のユーザー発言・AI応答保存と、返信不要時のAIスキップ
+- AI接続未設定時もユーザー発言が保存され、画面がError状態になること
+- 単日タグ生成の既存候補範囲と、直近未生成タグ一括生成の対象日判定
+- Today ViewModelへ固定Clockを注入した3:59・4:00のlogDate境界
 
 ### Room Test
 

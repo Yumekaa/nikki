@@ -179,7 +179,7 @@
 - [x] `050-extract-android-app-composition-root.md`
   - Composition RootとNavigation境界を分離し、Fake依存で起動できるようにする
 
-- [ ] `051-stabilize-presentation-state-and-usecases.md`
+- [x] `051-stabilize-presentation-state-and-usecases.md`
   - 非同期状態を型安全にし、ViewModel内のUseCase相当処理を分離する
 
 - [ ] `052-split-compose-feature-structure.md`
